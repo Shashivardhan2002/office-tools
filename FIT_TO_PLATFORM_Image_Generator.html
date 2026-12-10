@@ -510,6 +510,185 @@ body.dark-mode .site-footer {
 body.dark-mode .site-footer strong {
     color: #38BCF7;
 }
+
+    
+/* =================================
+   PROFESSIONAL DARK MODE TOGGLE
+================================= */
+
+.theme-toggle {
+    position: relative;
+    isolation: isolate;
+    width: 104px;
+    height: 54px;
+    padding: 4px;
+    border: 2px solid transparent;
+    border-radius: 40px;
+
+    /* Three-colour gradient border */
+    background:
+        linear-gradient(#ffffff, #ffffff) padding-box,
+        linear-gradient(
+            110deg,
+            #F03783 0%,
+            #38BCF7 50%,
+            #00129A 100%
+        ) border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    overflow: hidden;
+
+    box-shadow: 0 3px 12px rgba(0, 18, 154, .14);
+    transition: background .35s ease, box-shadow .35s ease;
+}
+
+/* Remove old border masking */
+.theme-toggle::before {
+    content: none;
+}
+
+/* Sun and moon side icons */
+.theme-icon {
+    width: 40px;
+    z-index: 1;
+    text-align: center;
+    font-size: 21px;
+    transition: opacity .3s ease;
+}
+
+.sun-icon {
+    color: #FFD43B;
+    opacity: 0;
+}
+
+.moon-icon {
+    color: #38BCF7;
+    opacity: 1;
+}
+
+/* Sliding circular button */
+.theme-thumb {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #F03783;
+    border: 2px solid #ffffff;
+
+    box-shadow: 0 2px 9px rgba(0, 18, 154, .2);
+
+    display: grid;
+    place-items: center;
+
+    transition:
+        transform .45s cubic-bezier(.4, 0, .2, 1),
+        background .35s ease;
+
+    z-index: 2;
+}
+
+/* Inner sun and moon icons */
+.thumb-sun,
+.thumb-moon {
+    position: absolute;
+    font-size: 23px;
+    transition: opacity .25s ease, transform .3s ease;
+}
+
+.thumb-sun {
+    color: #FFD43B;
+    opacity: 1;
+}
+
+.thumb-moon {
+    color: #38BCF7;
+    opacity: 0;
+    transform: scale(.7);
+}
+
+/* =================================
+   LIGHT MODE
+================================= */
+
+body:not(.dark-mode) .theme-toggle {
+    background:
+        linear-gradient(#ffffff, #ffffff) padding-box,
+        linear-gradient(
+            110deg,
+            #F03783,
+            #38BCF7,
+            #00129A
+        ) border-box;
+}
+
+body:not(.dark-mode) .theme-thumb {
+    background: #F03783;
+}
+
+/* =================================
+   DARK MODE
+================================= */
+
+body.dark-mode .theme-toggle {
+    background:
+        linear-gradient(#00129A, #00129A) padding-box,
+        linear-gradient(
+            110deg,
+            #F03783,
+            #38BCF7,
+            #00129A
+        ) border-box;
+
+    box-shadow: 0 0 12px rgba(56, 188, 247, .16);
+}
+
+body.dark-mode .theme-thumb {
+    transform: translateX(48px);
+    background: #00129A;
+    border-color: #38BCF7;
+}
+
+body.dark-mode .thumb-sun {
+    opacity: 0;
+    transform: scale(.7);
+}
+
+body.dark-mode .thumb-moon {
+    opacity: 1;
+    transform: scale(1);
+}
+
+body.dark-mode .sun-icon {
+    opacity: 1;
+}
+
+body.dark-mode .moon-icon {
+    opacity: 0;
+}
+
+/* =================================
+   HOVER AND INTERACTION
+================================= */
+
+.theme-toggle:hover {
+    box-shadow: 0 4px 15px rgba(56, 188, 247, .2);
+}
+
+.theme-toggle:active {
+    transform: scale(.97);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid #F03783;
+    outline-offset: 4px;
+}
+
+    
 </style>
 </head>
 
@@ -535,13 +714,14 @@ body.dark-mode .site-footer strong {
 
     <h1>FIT TO PLATFORM Image Generator</h1>
 </div>
-        <button class="theme-toggle" id="themeToggle" type="button"
-                aria-label="Switch to dark mode" aria-pressed="false"
-                title="Switch theme">
-            <span class="theme-icon sun-icon" aria-hidden="true">☀</span>
-            <span class="theme-icon moon-icon" aria-hidden="true">☾</span>
-            <span class="toggle-thumb" aria-hidden="true"></span>
-        </button>
+           <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode">
+    <span class="theme-icon sun-icon">☀</span>
+    <span class="theme-icon moon-icon">☾</span>
+    <span class="theme-thumb">
+        <span class="thumb-sun">☀</span>
+        <span class="thumb-moon">☾</span>
+    </span>
+</button>
     </div>
 
     <div class="input-section">
