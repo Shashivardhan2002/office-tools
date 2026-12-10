@@ -470,6 +470,40 @@ body.dark-mode .download:hover {
 .brand h1 {
     margin: 0;
 }
+    .site-footer {
+    margin-top: 35px;
+    padding: 18px 15px;
+    text-align: center;
+    border-top: 1px solid rgba(56, 188, 247, 0.3);
+    color: #64748b;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.site-footer strong {
+    color: #00129A;
+}
+
+.heart {
+    color: #F03783;
+}
+
+.footer-subtitle {
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+/* Dark mode */
+body.dark-mode .site-footer {
+    border-top-color: rgba(56, 188, 247, 0.25);
+    color: #aab6ca;
+}
+
+body.dark-mode .site-footer strong {
+    color: #38BCF7;
+}
 </style>
 </head>
 
@@ -962,5 +996,10 @@ function downloadImage() {
     img.src = svgUrl;
 }
 </script>
+
+    <footer class="site-footer">
+    <span>Made with <span class="heart">♥</span> by <strong>SP-BE US Team</strong></span>
+    <span class="footer-subtitle">FIT TO PLATFORM Image Generator</span>
+</footer>
 </body>
 </html>
