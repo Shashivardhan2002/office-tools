@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id);
 let frames = [];
 let videoUrl = null;
 let currentMode = "manual";
-let modeChosen = false;
+let modeChosen = true;
 let autoRunning = false;
 let autoCancelled = false;
 let storyboardGenerated = false;
@@ -154,24 +154,27 @@ function setMode(mode) {
 
     currentMode = mode;
 
+    // Show stills-per-second dropdown only in Automatic Mode.
+    $("autoRateControl").hidden = mode !== "auto";
+
     $("manualMode").classList.toggle(
         "active",
-        modeChosen && mode === "manual"
+        mode === "manual"
     );
 
     $("autoMode").classList.toggle(
         "active",
-        modeChosen && mode === "auto"
+        mode === "auto"
     );
 
     $("manualMode").setAttribute(
         "aria-pressed",
-        String(modeChosen && mode === "manual")
+        String(mode === "manual")
     );
 
     $("autoMode").setAttribute(
         "aria-pressed",
-        String(modeChosen && mode === "auto")
+        String(mode === "auto")
     );
 
     const videoReady =
@@ -191,14 +194,18 @@ function setMode(mode) {
             "<strong>Manual Mode:</strong> Play, pause or seek through the video and capture the exact frame you want.";
 
         setStatus(
-            "Manual mode selected. Play or seek the video and capture frames."
+            videoReady
+                ? "Manual mode selected. Play or seek the video and capture frames."
+                : "Manual mode selected. Upload a video to begin capturing frames."
         );
     } else {
         $("modeDescription").innerHTML =
             "<strong>Automatic Mode:</strong> Select the number of stills per second and generate frames throughout the video.";
 
         setStatus(
-            "Automatic mode selected. Choose how many stills per second to capture."
+            videoReady
+                ? "Automatic mode selected. Choose how many stills per second to capture."
+                : "Automatic mode selected. Upload a video to begin automatic capture."
         );
     }
 }
@@ -304,14 +311,11 @@ $("videoFile").addEventListener("change", e => {
 
 // --------------------------------------------------
 // VIDEO READY
+// Uses the browser's built-in video controls.
+// No separate seek slider or time display.
 // --------------------------------------------------
 
 player.addEventListener("loadedmetadata", () => {
-    $("seek").value = 0;
-
-    $("timeLabel").textContent =
-        clock(0) + " / " + clock(player.duration);
-
     setStatus(
         "Video loaded successfully. Select Manual Mode or Automatic Mode."
     );
@@ -321,28 +325,6 @@ player.addEventListener("loadedmetadata", () => {
 
 player.addEventListener("canplay", () => {
     setMode(currentMode);
-});
-
-player.addEventListener("timeupdate", () => {
-    if (player.duration) {
-        $("seek").value =
-            Math.round(
-                player.currentTime / player.duration * 1000
-            );
-
-        $("timeLabel").textContent =
-            clock(player.currentTime) +
-            " / " +
-            clock(player.duration);
-    }
-});
-
-$("seek").addEventListener("input", () => {
-    if (player.duration) {
-        player.currentTime =
-            Number($("seek").value) / 1000 *
-            player.duration;
-    }
 });
 
 // --------------------------------------------------
@@ -890,21 +872,11 @@ function render() {
         checkbox.title =
             "Select this still for the storyboard";
 
-        checkbox.style.position = "absolute";
-        checkbox.style.top = "10px";
-        checkbox.style.left = "10px";
-        checkbox.style.zIndex = "10";
-        checkbox.style.width = "22px";
-        checkbox.style.height = "22px";
-        checkbox.style.cursor = "pointer";
-        checkbox.style.accentColor = "#F03783";
-
         checkbox.addEventListener("change", () => {
             updateSingleSelection(index, checkbox.checked);
         });
 
         // INDIVIDUAL DOWNLOAD BUTTON
-        // DOWN ARROW ONLY - NO DOWNLOAD TEXT
         const link = document.createElement("a");
 
         link.className = "dl still-download";
@@ -914,12 +886,9 @@ function render() {
         link.setAttribute("aria-label", "Download still");
         link.textContent = "↓";
 
-        // Use CSS theme colours instead of inline gradients
-        link.style.position = "relative";
-        link.style.zIndex = "5";
-        link.style.display = "inline-block";
-        link.style.textDecoration = "none";
-        link.style.cursor = "pointer";
+        // IMPORTANT:
+        // Do not set position: relative here.
+        // CSS positions this button absolutely at the top-right.
 
         item.append(img, checkbox, link);
 
