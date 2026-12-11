@@ -12,6 +12,18 @@
 <link rel="stylesheet" href="site.css">
 
 <style>
+:root {
+    --accent-pink: #F03783;
+    --accent-blue: #2878E5;
+    --accent-yellow: #F5BD35;
+    --tool-progress-gradient: linear-gradient(
+        90deg,
+        var(--accent-pink),
+        var(--accent-blue),
+        var(--accent-yellow)
+    );
+}
+
 .tool-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -117,11 +129,11 @@
 }
 
 .result-item.success {
-    border-color: #249b60;
+    border-color: var(--accent-blue);
 }
 
 .result-item.cancelled {
-    border-color: #c58b32;
+    border-color: var(--accent-yellow);
 }
 
 .result-item strong {
@@ -135,18 +147,13 @@
 }
 
 .success-text {
-    color: #249b60;
+    color: var(--accent-blue);
     font-weight: 700;
 }
 
-.preview-video {
-    display: block;
-    width: 100%;
-    max-height: 260px;
-    background: #000;
-    border-radius: 9px;
-    margin-top: 12px;
-}
+/* =========================================
+   VIDEO NAME + SIZE PREVIEW
+========================================= */
 
 .preview-card {
     border: 1px solid var(--border, #ccc);
@@ -154,10 +161,19 @@
     padding: 12px;
     margin-top: 12px;
     min-width: 0;
+    overflow: hidden;
 }
 
-.preview-card strong {
+.preview-file-name {
     display: block;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+.preview-file-size {
+    margin-top: 5px;
+    font-size: 12px;
+    opacity: .7;
     overflow-wrap: anywhere;
 }
 
@@ -179,6 +195,10 @@
     margin: 0;
 }
 
+/* =========================================
+   THREE-COLOUR PROGRESS BAR
+========================================= */
+
 .preview-progress {
     height: 9px;
     background: var(--border, #ccc);
@@ -191,18 +211,71 @@
     display: block;
     width: 0%;
     height: 100%;
-    background: #249b60;
+    border-radius: 20px;
+    background: var(--tool-progress-gradient) !important;
     transition: width .2s ease;
 }
 
 .preview-progress span.indeterminate {
     width: 35%;
-    animation: loadingSlide 1.2s ease-in-out infinite alternate;
+    background: var(--tool-progress-gradient) !important;
+    background-size: 200% 100% !important;
+    animation:
+        loadingSlide 1.2s ease-in-out infinite alternate,
+        loadingColours 2s linear infinite;
+}
+
+.progress {
+    overflow: hidden;
+    border-radius: 20px;
+}
+
+.progress span {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 20px;
+    background: var(--tool-progress-gradient) !important;
+    transition: width .2s ease;
 }
 
 @keyframes loadingSlide {
     from { transform: translateX(0); }
     to { transform: translateX(185%); }
+}
+
+@keyframes loadingColours {
+    from { background-position: 0% 50%; }
+    to { background-position: 100% 50%; }
+}
+
+.progress-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.completed-card {
+    border-color: var(--accent-blue);
+}
+
+.cancel-one-btn {
+    border-color: var(--accent-pink);
+}
+
+.cancel-all-area {
+    margin-top: 12px;
+}
+
+.cancel-all-area button {
+    width: 100%;
+}
+
+.locked-controls {
+    opacity: .65;
+    pointer-events: none;
 }
 
 .hidden {
@@ -267,7 +340,10 @@
 
 <div class="tool-grid">
 
-    <!-- VIDEO CONVERTER -->
+    <!-- ==================================
+         VIDEO CONVERTER
+    =================================== -->
+
     <section class="card tool-card">
 
         <h2 class="section-title">Video file type converter</h2>
@@ -286,13 +362,14 @@
             Choose a video and select your desired output format.
         </p>
 
-        <!-- Converter preview and progress -->
-        <div id="convertPreviewArea" class="hidden">
+        <!-- Filename, size and conversion progress only -->
+        <div id="convertTask" class="preview-card hidden">
 
-            <video id="convertPreview"
-                   class="preview-video"
-                   controls
-                   playsinline></video>
+            <strong id="convertItemName" class="preview-file-name">
+                Selected video
+            </strong>
+
+            <div class="preview-file-size" id="convertItemSize"></div>
 
             <div class="preview-progress">
                 <span id="convertItemProgress"></span>
@@ -303,7 +380,9 @@
                 <span id="convertItemPercent">0%</span>
             </div>
 
-            <p id="convertItemStatus" class="preview-status"></p>
+            <p id="convertItemStatus" class="preview-status">
+                Ready to convert.
+            </p>
 
             <div class="preview-actions">
 
@@ -357,14 +436,16 @@
     </section>
 
 
-    <!-- VIDEO COMPRESSOR -->
+    <!-- ==================================
+         VIDEO COMPRESSOR
+    =================================== -->
+
     <section class="card tool-card">
 
         <h2 class="section-title">Video compressor</h2>
 
         <p class="hint">
-            Select up to 15 videos and choose how you want to control
-            the compressed file size.
+            Select up to 15 videos and choose the target size for each video.
         </p>
 
         <label class="dropzone" for="compressFiles">
@@ -382,7 +463,7 @@
             No videos selected.
         </div>
 
-        <!-- Individual video previews -->
+        <!-- Each video has its own progress, cancel and download -->
         <div id="compressionPreviews"></div>
 
         <h3 style="font-size:15px;margin-top:18px">
@@ -411,8 +492,8 @@
                     value="combined">
 
                 <span>
-                    <strong>Combined size</strong>
-                    <small>Set one total target size for all videos.</small>
+                    <strong>Same size for all videos</strong>
+                    <small>Apply the entered target size separately to every video.</small>
                 </span>
             </label>
 
@@ -429,7 +510,7 @@
         <div id="combinedTargets" class="combined-target hidden">
 
             <label for="combinedTargetMb">
-                Total target size for all videos (MB)
+                Target size per video (MB)
             </label>
 
             <input
@@ -440,8 +521,8 @@
                 value="10">
 
             <p class="hint">
-                The total target will be distributed between videos
-                according to their durations.
+                This target applies separately to every selected video.
+                For example, 50 MB with 3 videos means 50 MB per video.
             </p>
 
         </div>
@@ -449,6 +530,14 @@
         <button id="compressBtn" disabled style="width:100%">
             Compress selected videos
         </button>
+
+        <div class="cancel-all-area">
+            <button id="cancelAllBtn"
+                    type="button"
+                    class="secondary hidden">
+                Cancel All
+            </button>
+        </div>
 
         <div class="progress" style="margin-top:15px">
             <span id="compressProgress"></span>
@@ -492,6 +581,19 @@
 <script src="ffmpeg-helper.js"></script>
 
 <script src="compress-convert.js"></script>
+
+<script>
+/* Keep converter's selected filename and size in its preview card. */
+document.getElementById("convertFile").addEventListener("change", function () {
+    const file = this.files && this.files[0];
+
+    document.getElementById("convertItemName").textContent =
+        file ? file.name : "Selected video";
+
+    document.getElementById("convertItemSize").textContent =
+        file ? "Original size: " + (file.size / (1024 * 1024)).toFixed(2) + " MB" : "";
+});
+</script>
 
 </body>
 </html>
