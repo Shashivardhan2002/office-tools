@@ -58,6 +58,10 @@ function setStatus(message) {
     $("sceneStatus").textContent = message;
 }
 
+function getSelectedFrames() {
+    return frames.filter(frame => frame.selected);
+}
+
 function revokeFrames() {
     frames.forEach(frame => {
         if (
@@ -69,6 +73,55 @@ function revokeFrames() {
     });
 }
 
+// --------------------------------------------------
+// BUTTON AND SELECTION STATE
+// --------------------------------------------------
+
+function updateSelectionControls() {
+    const selectedCount = getSelectedFrames().length;
+    const allSelected =
+        frames.length > 0 &&
+        selectedCount === frames.length;
+
+    $("selectAllStills").disabled =
+        !frames.length || allSelected;
+
+    $("deselectAllStills").disabled =
+        !selectedCount;
+
+    $("selectAllStills").classList.toggle(
+        "active",
+        allSelected
+    );
+
+    $("deselectAllStills").classList.toggle(
+        "active",
+        frames.length > 0 && selectedCount === 0
+    );
+
+    $("selectAllStills").setAttribute(
+        "aria-pressed",
+        String(allSelected)
+    );
+
+    $("deselectAllStills").setAttribute(
+        "aria-pressed",
+        String(frames.length > 0 && selectedCount === 0)
+    );
+
+    $("generateStoryboard").disabled =
+        selectedCount === 0;
+
+    $("generateStoryboard").textContent =
+        selectedCount > 0
+            ? `Generate Storyboard (${selectedCount} selected)`
+            : "Generate Storyboard";
+}
+
+// --------------------------------------------------
+// STORYBOARD INVALIDATION
+// --------------------------------------------------
+
 function invalidateStoryboard() {
     storyboardGenerated = false;
 
@@ -77,15 +130,17 @@ function invalidateStoryboard() {
     $("downloadOriginal").disabled = true;
     $("download684").disabled = true;
 
-    if ($("generateStoryboard")) {
-        $("generateStoryboard").disabled = !frames.length;
-    }
+    updateSelectionControls();
 
     if ($("storyStatus")) {
+        const selectedCount = getSelectedFrames().length;
+
         $("storyStatus").textContent =
-            frames.length
-                ? "Click Generate Storyboard to create the preview."
-                : "";
+            selectedCount > 0
+                ? `${selectedCount} still(s) selected. Click Generate Storyboard when ready.`
+                : frames.length
+                    ? "Select at least one still to generate a storyboard."
+                    : "";
     }
 }
 
@@ -121,10 +176,16 @@ function setMode(mode) {
     $("stopAuto").disabled = true;
 
     if (mode === "manual") {
+        $("modeDescription").innerHTML =
+            "<strong>Manual Mode:</strong> Play, pause or seek through the video and capture the exact frame you want.";
+
         setStatus(
             "Manual mode selected. Play or seek the video and capture frames."
         );
     } else {
+        $("modeDescription").innerHTML =
+            "<strong>Automatic Mode:</strong> Select the number of stills per second and generate frames throughout the video.";
+
         setStatus(
             "Automatic mode selected. Choose how many stills per second to capture."
         );
@@ -158,7 +219,8 @@ function addFrame(
         w,
         h,
         sourceName,
-        blob
+        blob,
+        selected: false
     });
 
     invalidateStoryboard();
@@ -311,7 +373,6 @@ function trimSideBars(canvas) {
     let left = 0;
     let right = w - 1;
 
-    // Limit cropping to the outer 20% of each side.
     const limit = Math.floor(w * 0.2);
 
     while (left < limit && columnIsBlack(left)) {
@@ -322,12 +383,7 @@ function trimSideBars(canvas) {
         right--;
     }
 
-    // Keep the original image if cropping is unnecessary
-    // or would remove too much of the actual content.
-    if (
-        left === 0 &&
-        right === w - 1
-    ) {
+    if (left === 0 && right === w - 1) {
         return canvas;
     }
 
@@ -380,7 +436,6 @@ function captureCurrentFrame() {
         canvas.height
     );
 
-    // Crop side bars only. Preserve top and bottom.
     const clean = trimSideBars(canvas);
 
     return {
@@ -505,6 +560,9 @@ async function generateAutomaticStills() {
     $("stopAuto").disabled = false;
     $("autoRate").disabled = true;
 
+    $("autoProgress").hidden = false;
+    $("autoProgressBar").style.width = "0%";
+
     const totalDuration = player.duration;
     const interval = 1 / rate;
 
@@ -540,7 +598,6 @@ async function generateAutomaticStills() {
 
             detected++;
 
-            // Update the stills display periodically.
             if (detected % 5 === 0) {
                 render();
             }
@@ -549,6 +606,9 @@ async function generateAutomaticStills() {
                 100,
                 Math.round(time / totalDuration * 100)
             );
+
+            $("autoProgressBar").style.width =
+                progress + "%";
 
             setStatus(
                 "Generating stills... " +
@@ -560,6 +620,8 @@ async function generateAutomaticStills() {
         }
 
         render();
+
+        $("autoProgressBar").style.width = "100%";
 
         if (autoCancelled) {
             setStatus(
@@ -602,6 +664,8 @@ async function generateAutomaticStills() {
         $("autoMode").disabled = false;
         $("autoRate").disabled = false;
         $("stopAuto").disabled = true;
+
+        $("autoProgress").hidden = true;
 
         setMode(currentMode);
 
@@ -691,8 +755,84 @@ $("clearScenes").addEventListener("click", () => {
 });
 
 // --------------------------------------------------
+// SELECT ALL / DESELECT ALL
+// --------------------------------------------------
+
+$("selectAllStills").addEventListener("click", () => {
+    if (!frames.length) return;
+
+    frames.forEach(frame => {
+        frame.selected = true;
+    });
+
+    render();
+
+    $("storyStatus").textContent =
+        `All ${frames.length} still(s) selected.`;
+});
+
+$("deselectAllStills").addEventListener("click", () => {
+    frames.forEach(frame => {
+        frame.selected = false;
+    });
+
+    render();
+
+    $("storyStatus").textContent =
+        "All stills deselected. Select the stills you want in your storyboard.";
+});
+
+// --------------------------------------------------
+// INDIVIDUAL STILL SELECTION
+// --------------------------------------------------
+
+function updateSingleSelection(index, checked) {
+    if (!frames[index]) return;
+
+    frames[index].selected = checked;
+
+    const item = $("stills").querySelector(
+        `[data-frame-index="${index}"]`
+    );
+
+    if (item) {
+        item.classList.toggle("selected", checked);
+
+        const checkbox = item.querySelector(
+            ".still-checkbox"
+        );
+
+        if (checkbox) {
+            checkbox.checked = checked;
+        }
+    }
+
+    invalidateStoryboard();
+}
+
+// --------------------------------------------------
+// STILL DOWNLOAD FILENAME
+// --------------------------------------------------
+
+function getStillFilename(frame, index) {
+    const extensionMatch =
+        (frame.sourceName || "").match(/\.(jpg|jpeg|png|webp)$/i);
+
+    const extension = extensionMatch
+        ? extensionMatch[1].toLowerCase()
+        : "jpg";
+
+    return (
+        "office-tools-scene-" +
+        String(index + 1).padStart(2, "0") +
+        "." +
+        extension
+    );
+}
+
+// --------------------------------------------------
 // RENDER INDIVIDUAL STILLS
-// STORYBOARD IS NOT GENERATED HERE
+// EACH STILL HAS CHECKBOX + DOWNLOAD BUTTON
 // --------------------------------------------------
 
 function render() {
@@ -712,26 +852,72 @@ function render() {
         const item = document.createElement("div");
 
         item.className = "still";
+        item.dataset.frameIndex = index;
 
+        item.style.position = "relative";
+
+        if (frame.selected) {
+            item.classList.add("selected");
+        }
+
+        // STILL IMAGE
         const img = document.createElement("img");
 
         img.src = frame.url;
         img.alt = "Scene " + (index + 1);
 
+        // CHECKBOX OVERLAY
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.className = "still-checkbox";
+        checkbox.checked = !!frame.selected;
+
+        checkbox.setAttribute(
+            "aria-label",
+            "Select scene " + (index + 1) + " for storyboard"
+        );
+
+        checkbox.title =
+            "Select this still for the storyboard";
+
+        checkbox.addEventListener("change", () => {
+            updateSingleSelection(index, checkbox.checked);
+        });
+
+        // INDIVIDUAL DOWNLOAD BUTTON
         const link = document.createElement("a");
 
-        link.className = "dl";
+        link.className = "dl still-download";
         link.href = frame.url;
 
-        link.download =
-            "office-tools-scene-" +
-            String(index + 1).padStart(2, "0") +
-            ".jpg";
+        link.download = getStillFilename(frame, index);
 
-        link.title = "Download scene";
-        link.textContent = "↓";
+        link.title = "Download this still";
+        link.textContent = "Download";
 
-        item.append(img, link);
+        link.style.background =
+            "linear-gradient(120deg, #001B70, #000A45)";
+
+        link.style.color = "#fff";
+        link.style.border = "1px solid #001B70";
+        link.style.display = "inline-block";
+        link.style.textDecoration = "none";
+        link.style.cursor = "pointer";
+
+        link.addEventListener("mouseenter", () => {
+            link.style.background =
+                "linear-gradient(120deg, #38BCF7, #159BD8)";
+            link.style.borderColor = "#38BCF7";
+        });
+
+        link.addEventListener("mouseleave", () => {
+            link.style.background =
+                "linear-gradient(120deg, #001B70, #000A45)";
+            link.style.borderColor = "#001B70";
+        });
+
+        item.append(img, checkbox, link);
 
         $("stills").appendChild(item);
     });
@@ -749,7 +935,7 @@ function getCols() {
 
 // --------------------------------------------------
 // STORYBOARD PREVIEW
-// ONLY GENERATED WHEN BUTTON IS CLICKED
+// ONLY SELECTED STILLS ARE INCLUDED
 // --------------------------------------------------
 
 function drawStoryboard() {
@@ -757,7 +943,11 @@ function drawStoryboard() {
 
     host.innerHTML = "";
 
-    if (!frames.length) return;
+    const selectedFrames = getSelectedFrames();
+
+    if (!selectedFrames.length) {
+        return false;
+    }
 
     const cols = getCols();
 
@@ -767,7 +957,11 @@ function drawStoryboard() {
     host.style.margin = "0";
     host.style.padding = "0";
 
-    for (let i = 0; i < frames.length; i += cols) {
+    for (
+        let i = 0;
+        i < selectedFrames.length;
+        i += cols
+    ) {
         const row = document.createElement("div");
 
         row.className = "story-row";
@@ -781,7 +975,7 @@ function drawStoryboard() {
         row.style.margin = "0";
         row.style.padding = "0";
 
-        const batch = frames.slice(i, i + cols);
+        const batch = selectedFrames.slice(i, i + cols);
 
         const offset = batch.length < cols
             ? Math.floor((cols - batch.length) / 2)
@@ -821,13 +1015,32 @@ function drawStoryboard() {
 
         host.appendChild(row);
     }
+
+    return true;
 }
 
-// Generate storyboard only on button click.
-$("generateStoryboard").addEventListener("click", () => {
-    if (!frames.length) return;
+// --------------------------------------------------
+// GENERATE STORYBOARD BUTTON
+// --------------------------------------------------
 
-    drawStoryboard();
+$("generateStoryboard").addEventListener("click", () => {
+    const selectedFrames = getSelectedFrames();
+
+    if (!selectedFrames.length) {
+        $("storyStatus").textContent =
+            "Please select at least one still before generating the storyboard.";
+
+        return;
+    }
+
+    const generated = drawStoryboard();
+
+    if (!generated) {
+        $("storyStatus").textContent =
+            "No selected stills are available.";
+
+        return;
+    }
 
     storyboardGenerated = true;
 
@@ -835,27 +1048,41 @@ $("generateStoryboard").addEventListener("click", () => {
     $("download684").disabled = false;
 
     $("storyStatus").textContent =
-        "Storyboard generated successfully.";
+        `Storyboard generated successfully using ${selectedFrames.length} selected still(s).`;
 });
 
-// Update the preview layout only if it has already been generated.
+// --------------------------------------------------
+// UPDATE STORYBOARD LAYOUT
+// --------------------------------------------------
+
 $("layout").addEventListener("change", () => {
     if (!storyboardGenerated) return;
 
-    drawStoryboard();
+    const generated = drawStoryboard();
+
+    if (!generated) {
+        invalidateStoryboard();
+        return;
+    }
+
+    $("storyStatus").textContent =
+        "Storyboard layout updated.";
 });
 
 // --------------------------------------------------
 // CREATE STORYBOARD CANVAS
+// ONLY SELECTED STILLS ARE USED
 // --------------------------------------------------
 
 async function makeBoard(width = null) {
+    const selectedFrames = getSelectedFrames();
+
     const imgs = await Promise.all(
-        frames.map(frame => loadImg(frame.url))
+        selectedFrames.map(frame => loadImg(frame.url))
     );
 
     if (!imgs.length) {
-        throw new Error("No scenes available.");
+        throw new Error("No selected scenes available.");
     }
 
     const cols = getCols();
@@ -927,6 +1154,12 @@ async function saveBoard(width, name) {
         return;
     }
 
+    if (!getSelectedFrames().length) {
+        $("storyStatus").textContent =
+            "Select at least one still first.";
+        return;
+    }
+
     $("storyStatus").textContent =
         "Preparing storyboard...";
 
@@ -944,7 +1177,7 @@ async function saveBoard(width, name) {
         setTimeout(() => URL.revokeObjectURL(url), 1500);
 
         $("storyStatus").textContent =
-            "Storyboard downloaded.";
+            "Storyboard downloaded successfully.";
     } catch (error) {
         $("storyStatus").textContent =
             "Could not create storyboard: " + error.message;
