@@ -67,6 +67,10 @@
             font-weight: 600;
         }
 
+        .auto-rate-control[hidden] {
+            display: none !important;
+        }
+
         /* ----------------------------------------
            STILLS TOOLBAR
         ---------------------------------------- */
@@ -353,32 +357,6 @@
 
             </div>
 
-            <!-- VIDEO SEEK -->
-            <div style="margin-top:14px">
-
-                <label for="seek">
-                    Video position
-                </label>
-
-                <input
-                    id="seek"
-                    type="range"
-                    min="0"
-                    max="1000"
-                    value="0"
-                    style="padding:0"
-                >
-
-                <div class="row">
-
-                    <span id="timeLabel" class="hint">
-                        00:00 / 00:00
-                    </span>
-
-                </div>
-
-            </div>
-
             <!-- MODE SELECTION -->
             <div class="mode-buttons">
 
@@ -410,7 +388,12 @@
             </div>
 
             <!-- AUTOMATIC STILLS RATE -->
-            <div class="auto-rate-control">
+            <!-- HIDDEN UNTIL AUTOMATIC MODE IS SELECTED -->
+            <div
+                class="auto-rate-control"
+                id="autoRateControl"
+                hidden
+            >
 
                 <label for="autoRate">
                     Stills per second
