@@ -8,13 +8,15 @@
 
 <title>LOGO Resizer | OFFICE TOOLS</title>
 
-<!-- LOGO SVG favicon -->
 <link rel="icon" type="image/svg+xml" href="logo-resizer.svg">
-
-<!-- Existing website stylesheet -->
 <link rel="stylesheet" href="site.css">
 
 <style>
+
+/* =========================================
+   OUTPUT SIZE OPTIONS
+========================================= */
+
 .logo-options {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -26,6 +28,7 @@
     position: relative;
     display: block;
     cursor: pointer;
+    min-width: 0;
 }
 
 .size-option input {
@@ -59,69 +62,144 @@
     border-color: var(--pink);
 }
 
+/* =========================================
+   UPLOAD GRID
+========================================= */
+
 .upload-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
 }
 
+/* =========================================
+   PREVIEW GRID
+========================================= */
+
 .preview-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
     gap: 14px;
-}
-
-.logo-preview {
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    background: var(--card);
+    width: 100%;
     min-width: 0;
 }
 
+/* =========================================
+   PREVIEW CARD
+========================================= */
+
+.logo-preview {
+    position: relative;
+    box-sizing: border-box;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    overflow: hidden;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+
+    background: var(--card);
+}
+
+.logo-preview * {
+    box-sizing: border-box;
+}
+
+/* Square image preview */
+
 .logo-preview canvas {
     display: block;
+
     width: 100%;
+    max-width: 100%;
     height: auto;
-    aspect-ratio: 1;
+
+    aspect-ratio: 1 / 1;
     object-fit: contain;
-    background: #fff;
+
+    background: #FFFFFF;
     border: 1px solid #e5e7eb;
     border-radius: 5px;
 }
 
+/* Filename */
+
 .logo-preview h3 {
     font-size: 13px;
     overflow-wrap: anywhere;
+    word-break: break-word;
     margin: 9px 0 3px;
 }
+
+/* Image information */
 
 .logo-preview p {
     font-size: 11px;
     color: var(--muted);
+    overflow-wrap: anywhere;
+    word-break: break-word;
     margin: 0 0 5px;
 }
 
+/* =========================================
+   DOWNLOAD BUTTON - FIXED WIDTH
+========================================= */
+
 .logo-preview .download-one {
-    min-width: 0;
-    width: 100%;
-    min-height: 38px;
-    padding: 8px 10px;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+
+    box-sizing: border-box !important;
+
+    min-height: 42px;
+
+    padding: 9px 8px !important;
+    margin: 10px 0 0 !important;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+
+    text-align: center;
     font-size: 12px;
-    margin: 8px 0 0;
+    line-height: 1.35;
+
+    flex-shrink: 1;
 }
+
+/* =========================================
+   FILE SUMMARY
+========================================= */
 
 #fileSummary {
     margin-top: 8px;
 }
 
+/* =========================================
+   RESPONSIVE
+========================================= */
+
 @media(max-width:800px) {
+
     .logo-options {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+
 }
 
 @media(max-width:600px) {
+
     .upload-grid {
         grid-template-columns: 1fr;
     }
@@ -129,7 +207,31 @@
     .logo-options {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+
+    .preview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .logo-preview {
+        padding: 9px;
+    }
+
+    .logo-preview .download-one {
+        font-size: 11px;
+        padding: 8px 5px !important;
+    }
+
 }
+
+@media(max-width:360px) {
+
+    .preview-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
 </style>
 </head>
 
@@ -137,14 +239,22 @@
 
 <main class="container">
 
+<!-- =========================================
+     HEADER
+========================================= -->
+
 <header class="header">
+
     <div class="brand-lockup">
+
         <img
             class="brand-logo"
             src="logo-resizer.svg"
             alt="LOGO Resizer"
         >
+
         <h1>LOGO Resizer</h1>
+
     </div>
 
     <button
@@ -154,14 +264,22 @@
         aria-pressed="false"
         type="button"
     >
+
         <span class="theme-icon sun-icon">☀</span>
         <span class="theme-icon moon-icon">☾</span>
+
         <span class="toggle-thumb"></span>
+
     </button>
+
 </header>
 
+<!-- =========================================
+     INTRODUCTION
+========================================= -->
 
 <section class="card" style="margin-bottom:20px">
+
     <h2 class="section-title">
         Resize logos to a standard square size
     </h2>
@@ -173,11 +291,16 @@
     </p>
 
     <div class="note">
-        Images are never stretched or enlarged. For example,
-        a 500 × 90 image resized to 200 × 200 is reduced
-        proportionally and centred, with white space above and below.
+        Images are never stretched or enlarged. A 500 × 90 image
+        resized to 200 × 200 becomes approximately 190 × 34,
+        centred on a white square canvas with white space around it.
     </div>
+
 </section>
+
+<!-- =========================================
+     OUTPUT SIZE
+========================================= -->
 
 <section class="panel" style="margin-bottom:20px">
 
@@ -220,9 +343,14 @@
     <p class="hint" style="margin-top:10px">
         Default output: 200 × 200 pixels.
         Output format: PNG. Background: white.
+        Minimum white margin: 5 pixels on each side.
     </p>
 
 </section>
+
+<!-- =========================================
+     FILE UPLOAD
+========================================= -->
 
 <section class="panel" style="margin-bottom:20px">
 
@@ -231,6 +359,7 @@
     <div class="upload-grid">
 
         <div>
+
             <label for="imageFiles">Images</label>
 
             <input
@@ -243,9 +372,11 @@
             <small>
                 PNG, JPG/JPEG, WebP, GIF, BMP and SVG images.
             </small>
+
         </div>
 
         <div>
+
             <label for="archiveFiles">ZIP or PowerPoint</label>
 
             <input
@@ -260,13 +391,21 @@
                 embedded images. Legacy .ppt files are not supported
                 in this browser-only version.
             </small>
+
         </div>
 
     </div>
 
     <div class="row" style="margin-top:14px">
-        <button id="processBtn" type="button">Process files</button>
-        <button id="clearBtn" class="secondary" type="button">Clear all</button>
+
+        <button id="processBtn" type="button">
+            Process files
+        </button>
+
+        <button id="clearBtn" class="secondary" type="button">
+            Clear all
+        </button>
+
     </div>
 
     <p id="fileSummary" class="status" aria-live="polite">
@@ -277,16 +416,22 @@
 
 </section>
 
+<!-- =========================================
+     RESULTS
+========================================= -->
+
 <section class="panel hidden" id="resultsPanel">
 
     <div class="row" style="justify-content:space-between">
 
         <div>
+
             <h2 class="section-title" style="margin-bottom:4px">
                 3. Resized logos
             </h2>
 
             <p id="resultSummary" class="muted"></p>
+
         </div>
 
         <button id="downloadAllBtn" type="button">
@@ -299,20 +444,35 @@
 
 </section>
 
+<!-- =========================================
+     FOOTER
+========================================= -->
+
 <footer class="footer">
+
     <a href="home.html">← Office Tools Home</a>
+
     <br>
+
     Made with ♥ by <strong>SP-BE US Team</strong>
     · OFFICE TOOLS | LOGO Resizer
+
 </footer>
 
 </main>
 
-<!-- ZIP library -->
+<!-- =========================================
+     ZIP LIBRARY
+========================================= -->
+
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 
-<!-- Existing website theme script -->
+<!-- EXISTING WEBSITE THEME SCRIPT -->
 <script src="site.js"></script>
+
+<!-- =========================================
+     LOGO RESIZER SCRIPT
+========================================= -->
 
 <script>
 'use strict';
@@ -327,13 +487,25 @@ let outputItems = [];
 
 const IMAGE_EXT = /\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i;
 
+/* =========================================
+   SELECTED OUTPUT SIZE
+========================================= */
+
 function selectedSize() {
-    return Number(
-        document.querySelector('input[name="outputSize"]:checked').value
+
+    const selected = document.querySelector(
+        'input[name="outputSize"]:checked'
     );
+
+    return selected ? Number(selected.value) : 200;
 }
 
+/* =========================================
+   FILE NAME UTILITIES
+========================================= */
+
 function safeName(name) {
+
     return (name || 'logo')
         .replace(/\\/g, '/')
         .split('/')
@@ -344,12 +516,15 @@ function safeName(name) {
 }
 
 function uniqueName(name, used) {
+
     let base = safeName(name);
     let candidate = base;
     let n = 2;
 
     while (used.has(candidate.toLowerCase())) {
+
         candidate = base + '_' + n++;
+
     }
 
     used.add(candidate.toLowerCase());
@@ -358,43 +533,72 @@ function uniqueName(name, used) {
 }
 
 function fileFromBlob(blob, name) {
+
     return new File(
         [blob],
         name,
-        { type: blob.type || 'application/octet-stream' }
+        {
+            type: blob.type || 'application/octet-stream'
+        }
     );
 }
 
 function addSource(file, origin) {
-    sourceFiles.push({ file, origin });
+
+    sourceFiles.push({
+        file,
+        origin
+    });
 }
 
+/* =========================================
+   STATUS MESSAGE
+========================================= */
+
 function setMessage(message) {
+
     $('message').textContent = message;
 }
+
+/* =========================================
+   COLLECT UPLOADED FILES
+========================================= */
 
 async function collectInputs() {
 
     sourceFiles = [];
 
     for (const file of imageFiles.files) {
+
         if (IMAGE_EXT.test(file.name)) {
-            addSource(file, 'image');
+
+            addSource(file, 'Image upload');
+
         } else {
-            setMessage('Some selected image files have unsupported extensions.');
+
+            console.warn(
+                'Unsupported image extension:',
+                file.name
+            );
+
         }
+
     }
 
     for (const file of archiveFiles.files) {
 
         const lower = file.name.toLowerCase();
 
+        /* ZIP ARCHIVE */
+
         if (lower.endsWith('.zip')) {
 
             if (!window.JSZip) {
+
                 throw new Error(
                     'ZIP library could not be loaded. Check your internet connection and refresh the page.'
                 );
+
             }
 
             const zip = await JSZip.loadAsync(file);
@@ -404,20 +608,28 @@ async function collectInputs() {
             );
 
             for (const entry of entries) {
+
                 const blob = await entry.async('blob');
 
                 addSource(
                     fileFromBlob(blob, entry.name),
                     'ZIP: ' + file.name
                 );
+
             }
 
-        } else if (lower.endsWith('.pptx')) {
+        }
+
+        /* POWERPOINT PPTX */
+
+        else if (lower.endsWith('.pptx')) {
 
             if (!window.JSZip) {
+
                 throw new Error(
                     'PowerPoint reader could not be loaded. Check your internet connection and refresh the page.'
                 );
+
             }
 
             const zip = await JSZip.loadAsync(file);
@@ -429,45 +641,71 @@ async function collectInputs() {
             );
 
             for (const entry of entries) {
+
                 const blob = await entry.async('blob');
 
                 addSource(
                     fileFromBlob(blob, entry.name),
                     'PPTX: ' + file.name
                 );
+
             }
 
-        } else if (lower.endsWith('.ppt')) {
+        }
+
+        /* LEGACY PPT */
+
+        else if (lower.endsWith('.ppt')) {
 
             throw new Error(
                 'Legacy .ppt files cannot be read directly in this browser-only tool. Please save the presentation as .pptx and upload it again.'
             );
+
         }
+
     }
 
     return sourceFiles;
 }
+
+/* =========================================
+   LOAD IMAGE
+========================================= */
 
 function loadImage(file) {
 
     return new Promise((resolve, reject) => {
 
         const url = URL.createObjectURL(file);
+
         const img = new Image();
 
         img.onload = () => {
+
             URL.revokeObjectURL(url);
+
             resolve(img);
+
         };
 
         img.onerror = () => {
+
             URL.revokeObjectURL(url);
-            reject(new Error('Could not read image: ' + file.name));
+
+            reject(
+                new Error('Could not read image: ' + file.name)
+            );
+
         };
 
         img.src = url;
+
     });
 }
+
+/* =========================================
+   CANVAS TO PNG
+========================================= */
 
 function canvasBlob(canvas) {
 
@@ -476,14 +714,25 @@ function canvasBlob(canvas) {
         canvas.toBlob(blob => {
 
             if (blob) {
+
                 resolve(blob);
+
             } else {
-                reject(new Error('PNG export failed.'));
+
+                reject(
+                    new Error('PNG export failed.')
+                );
+
             }
 
         }, 'image/png');
+
     });
 }
+
+/* =========================================
+   RESIZE IMAGE
+========================================= */
 
 async function resizeOne(item, size) {
 
@@ -494,49 +743,118 @@ async function resizeOne(item, size) {
     canvas.width = size;
     canvas.height = size;
 
-    const ctx = canvas.getContext('2d', { alpha: false });
+    const ctx = canvas.getContext(
+        '2d',
+        { alpha: false }
+    );
+
+    if (!ctx) {
+
+        throw new Error('Canvas is not supported by this browser.');
+
+    }
+
+    /* -------------------------------------
+       WHITE SQUARE BACKGROUND
+    ------------------------------------- */
 
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, size, size);
 
-    // Preserve aspect ratio and never enlarge.
+    ctx.fillRect(
+        0,
+        0,
+        size,
+        size
+    );
+
+    /* -------------------------------------
+       5 PIXEL WHITE MARGIN ON EACH SIDE
+    ------------------------------------- */
+
+    const padding = 5;
+
+    const availableSize = Math.max(
+        1,
+        size - (padding * 2)
+    );
+
+    /* -------------------------------------
+       PRESERVE ASPECT RATIO
+       NEVER ENLARGE THE IMAGE
+    ------------------------------------- */
+
+    const originalWidth = img.naturalWidth;
+    const originalHeight = img.naturalHeight;
+
     const scale = Math.min(
         1,
-        size / img.naturalWidth,
-        size / img.naturalHeight
+        availableSize / originalWidth,
+        availableSize / originalHeight
     );
 
-    const width = Math.max(
-        1,
-        Math.round(img.naturalWidth * scale)
-    );
+    /* -------------------------------------
+       CALCULATE FINAL DIMENSIONS
+    ------------------------------------- */
 
-    const height = Math.max(
-        1,
-        Math.round(img.naturalHeight * scale)
-    );
+    const width = originalWidth * scale;
+    const height = originalHeight * scale;
 
-    const x = Math.round((size - width) / 2);
-    const y = Math.round((size - height) / 2);
+    /* -------------------------------------
+       CENTRE HORIZONTALLY AND VERTICALLY
+    ------------------------------------- */
+
+    const x = (size - width) / 2;
+    const y = (size - height) / 2;
+
+    /* -------------------------------------
+       HIGH QUALITY IMAGE SCALING
+    ------------------------------------- */
 
     ctx.imageSmoothingEnabled = true;
+
     ctx.imageSmoothingQuality = 'high';
 
-    ctx.drawImage(img, x, y, width, height);
+    ctx.drawImage(
+        img,
+        x,
+        y,
+        width,
+        height
+    );
+
+    /* -------------------------------------
+       RETURN RESULT
+    ------------------------------------- */
 
     return {
+
         blob: await canvasBlob(canvas),
+
         canvas,
+
         name: '',
+
         source: item.file.name,
+
         origin: item.origin,
-        originalWidth: img.naturalWidth,
-        originalHeight: img.naturalHeight,
-        scaledWidth: width,
-        scaledHeight: height,
+
+        originalWidth,
+
+        originalHeight,
+
+        scaledWidth: Math.round(width),
+
+        scaledHeight: Math.round(height),
+
         size
+
     };
+
 }
+
+/* =========================================
+   PROCESS FILES
+========================================= */
 
 async function processFiles() {
 
@@ -545,6 +863,7 @@ async function processFiles() {
     setMessage('Reading files…');
 
     $('resultsPanel').classList.add('hidden');
+
     $('previewGrid').innerHTML = '';
 
     outputItems = [];
@@ -554,12 +873,15 @@ async function processFiles() {
         const inputs = await collectInputs();
 
         if (!inputs.length) {
+
             throw new Error(
                 'Please choose at least one supported image, ZIP archive or PPTX file.'
             );
+
         }
 
         const size = selectedSize();
+
         const used = new Set();
 
         let skipped = 0;
@@ -568,15 +890,25 @@ async function processFiles() {
 
             try {
 
-                const result = await resizeOne(inputs[i], size);
+                const result = await resizeOne(
+                    inputs[i],
+                    size
+                );
 
                 result.name =
-                    uniqueName(inputs[i].file.name, used) + '.png';
+                    uniqueName(
+                        inputs[i].file.name,
+                        used
+                    ) + '.png';
 
                 outputItems.push(result);
 
                 setMessage(
-                    'Processing ' + (i + 1) + ' of ' + inputs.length + '…'
+                    'Processing ' +
+                    (i + 1) +
+                    ' of ' +
+                    inputs.length +
+                    '…'
                 );
 
             } catch (error) {
@@ -584,13 +916,17 @@ async function processFiles() {
                 skipped++;
 
                 console.warn(error);
+
             }
+
         }
 
         if (!outputItems.length) {
+
             throw new Error(
                 'No images could be processed. Check that your files contain supported image formats.'
             );
+
         }
 
         renderResults();
@@ -607,7 +943,7 @@ async function processFiles() {
             (skipped ? ' · ' + skipped + ' skipped' : '');
 
         setMessage(
-            'Completed. Each image has been centred on a white square canvas without stretching or enlarging.'
+            'Completed. Images are centred on white square canvases, with a minimum 5-pixel margin and no stretching or enlargement.'
         );
 
     } catch (error) {
@@ -617,8 +953,14 @@ async function processFiles() {
     } finally {
 
         $('processBtn').disabled = false;
+
     }
+
 }
+
+/* =========================================
+   DISPLAY PREVIEWS
+========================================= */
 
 function renderResults() {
 
@@ -632,6 +974,8 @@ function renderResults() {
 
         card.className = 'logo-preview';
 
+        /* CANVAS PREVIEW */
+
         const canvas = item.canvas;
 
         canvas.setAttribute(
@@ -639,9 +983,13 @@ function renderResults() {
             'Preview ' + item.name
         );
 
+        /* FILE NAME */
+
         const heading = document.createElement('h3');
 
         heading.textContent = item.name;
+
+        /* DIMENSION DETAILS */
 
         const detail = document.createElement('p');
 
@@ -650,24 +998,41 @@ function renderResults() {
             ' × ' +
             item.originalHeight +
             ' → ' +
+            item.scaledWidth +
+            ' × ' +
+            item.scaledHeight +
+            ' → ' +
             item.size +
             ' × ' +
             item.size +
             ' PNG';
 
+        /* SOURCE DETAILS */
+
         const source = document.createElement('p');
 
         source.textContent = item.origin;
 
+        /* INDIVIDUAL DOWNLOAD BUTTON */
+
         const button = document.createElement('button');
 
         button.type = 'button';
+
         button.className = 'download-one';
+
         button.textContent = 'Download PNG';
 
         button.addEventListener('click', () => {
-            downloadBlob(item.blob, item.name);
+
+            downloadBlob(
+                item.blob,
+                item.name
+            );
+
         });
+
+        /* ADD CONTENT TO CARD */
 
         card.append(
             canvas,
@@ -678,8 +1043,14 @@ function renderResults() {
         );
 
         grid.appendChild(card);
+
     });
+
 }
+
+/* =========================================
+   DOWNLOAD INDIVIDUAL PNG
+========================================= */
 
 function downloadBlob(blob, name) {
 
@@ -688,6 +1059,7 @@ function downloadBlob(blob, name) {
     const a = document.createElement('a');
 
     a.href = url;
+
     a.download = name;
 
     document.body.appendChild(a);
@@ -696,29 +1068,48 @@ function downloadBlob(blob, name) {
 
     a.remove();
 
-    setTimeout(() => URL.revokeObjectURL(url), 1200);
+    setTimeout(() => {
+
+        URL.revokeObjectURL(url);
+
+    }, 1200);
+
 }
+
+/* =========================================
+   DOWNLOAD ALL AS ZIP
+========================================= */
 
 async function downloadAll() {
 
     if (!outputItems.length) return;
 
     if (!window.JSZip) {
+
         setMessage('ZIP library is unavailable.');
+
         return;
+
     }
 
     const zip = new JSZip();
 
     outputItems.forEach(item => {
-        zip.file(item.name, item.blob);
+
+        zip.file(
+            item.name,
+            item.blob
+        );
+
     });
 
     $('downloadAllBtn').disabled = true;
 
     try {
 
-        const blob = await zip.generateAsync({ type: 'blob' });
+        const blob = await zip.generateAsync({
+            type: 'blob'
+        });
 
         downloadBlob(
             blob,
@@ -731,20 +1122,30 @@ async function downloadAll() {
 
     } catch (e) {
 
-        setMessage('Unable to create the ZIP download.');
+        setMessage(
+            'Unable to create the ZIP download.'
+        );
 
     } finally {
 
         $('downloadAllBtn').disabled = false;
+
     }
+
 }
+
+/* =========================================
+   CLEAR ALL
+========================================= */
 
 function clearAll() {
 
     imageFiles.value = '';
+
     archiveFiles.value = '';
 
     sourceFiles = [];
+
     outputItems = [];
 
     $('previewGrid').innerHTML = '';
@@ -754,7 +1155,12 @@ function clearAll() {
     $('fileSummary').textContent = 'No files selected.';
 
     setMessage('');
+
 }
+
+/* =========================================
+   UPDATE FILE SUMMARY
+========================================= */
 
 function updateFileSummary() {
 
@@ -763,16 +1169,40 @@ function updateFileSummary() {
         archiveFiles.files.length;
 
     $('fileSummary').textContent = count
-        ? count + ' file(s) selected. Click Process files to extract and resize the images.'
+        ? count +
+          ' file(s) selected. Click Process files to extract and resize the images.'
         : 'No files selected.';
+
 }
 
-imageFiles.addEventListener('change', updateFileSummary);
-archiveFiles.addEventListener('change', updateFileSummary);
+/* =========================================
+   EVENT LISTENERS
+========================================= */
 
-$('processBtn').addEventListener('click', processFiles);
-$('clearBtn').addEventListener('click', clearAll);
-$('downloadAllBtn').addEventListener('click', downloadAll);
+imageFiles.addEventListener(
+    'change',
+    updateFileSummary
+);
+
+archiveFiles.addEventListener(
+    'change',
+    updateFileSummary
+);
+
+$('processBtn').addEventListener(
+    'click',
+    processFiles
+);
+
+$('clearBtn').addEventListener(
+    'click',
+    clearAll
+);
+
+$('downloadAllBtn').addEventListener(
+    'click',
+    downloadAll
+);
 
 </script>
 
