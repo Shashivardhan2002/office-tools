@@ -1,3 +1,4 @@
+
 "use strict";
 
 const el = id => document.getElementById(id);
@@ -8,39 +9,17 @@ const MAX_FILES = 15;
 let convertFile = null;
 let selectedFiles = [];
 let compressedFiles = [];
-let singleDownloadUrl = null;
 
-let compressionCancelled = false;
 let compressionRunning = false;
+let compressionCancelled = false;
 
+let convertRunning = false;
+let convertCancelled = false;
 
-// ==========================================
-// CANCEL BUTTON
-// ==========================================
+let compressionUI = [];
+let convertPreviewUrl = null;
 
-const cancelButton = document.createElement("button");
-
-cancelButton.type = "button";
-cancelButton.textContent = "Cancel Compression";
-cancelButton.className = el("compressBtn").className;
-cancelButton.style.marginLeft = "10px";
-cancelButton.classList.add("hidden");
-
-el("compressBtn").insertAdjacentElement("afterend", cancelButton);
-
-cancelButton.addEventListener("click", () => {
-
-    if (!compressionRunning || compressionCancelled) return;
-
-    compressionCancelled = true;
-
-    cancelButton.textContent = "Cancelling...";
-    cancelButton.disabled = true;
-
-    el("compressStatus").textContent =
-        "Cancellation requested. Finishing the current operation...";
-
-});
+let activeCompressionIndex = -1;
 
 
 // ==========================================
@@ -69,7 +48,6 @@ function getExtension(name) {
 }
 
 function setProgress(type, percentage, message) {
-
     const value = Math.max(0, Math.min(100, percentage));
 
     el(type + "Progress").style.width = value + "%";
@@ -78,20 +56,16 @@ function setProgress(type, percentage, message) {
         Math.round(value) + "%";
 
     el(type + "ProgressText").textContent = message;
-
 }
 
 function getDuration(file) {
-
     return new Promise(resolve => {
-
         const url = URL.createObjectURL(file);
         const video = document.createElement("video");
 
         video.preload = "metadata";
 
         video.onloadedmetadata = () => {
-
             const duration = video.duration;
 
             URL.revokeObjectURL(url);
@@ -101,101 +75,159 @@ function getDuration(file) {
                     ? duration
                     : 60
             );
-
         };
 
         video.onerror = () => {
-
             URL.revokeObjectURL(url);
             resolve(60);
-
         };
 
         video.src = url;
-
     });
-
 }
 
 function getMode() {
-
     return document.querySelector(
         'input[name="compressionMode"]:checked'
     ).value;
-
 }
 
 function clearOldDownloads() {
-
-    if (singleDownloadUrl) {
-
-        URL.revokeObjectURL(singleDownloadUrl);
-        singleDownloadUrl = null;
-
-    }
-
     el("downloadArea").classList.add("hidden");
     el("downloadSingle").classList.add("hidden");
     el("downloadCompressed").classList.add("hidden");
+}
 
+function setItemProgress(ui, percentage, message) {
+    ui.progressBar.classList.remove("indeterminate");
+
+    ui.progressBar.style.width =
+        Math.max(0, Math.min(100, percentage)) + "%";
+
+    ui.percent.textContent = Math.round(percentage) + "%";
+    ui.progressText.textContent = message;
+}
+
+function setItemLoading(ui, message) {
+    ui.progressBar.style.width = "35%";
+    ui.progressBar.classList.add("indeterminate");
+
+    ui.percent.textContent = "…";
+    ui.progressText.textContent = message;
 }
 
 
 // ==========================================
-// VIDEO CONVERTER
+// VIDEO CONVERTER PREVIEW
 // ==========================================
 
+function clearConvertPreview() {
+    if (convertPreviewUrl) {
+        URL.revokeObjectURL(convertPreviewUrl);
+        convertPreviewUrl = null;
+    }
+
+    el("convertPreview").removeAttribute("src");
+    el("convertPreview").load();
+
+    el("convertPreviewArea").classList.add("hidden");
+    el("convertDownload").classList.add("hidden");
+    el("cancelConvertBtn").classList.add("hidden");
+}
+
 el("convertFile").addEventListener("change", event => {
+    if (convertRunning) return;
 
     convertFile = event.target.files[0] || null;
 
-    el("convertDownload").classList.add("hidden");
+    clearConvertPreview();
 
     if (!convertFile) {
-
         el("convertInfo").textContent = "No video selected.";
         el("convertBtn").disabled = true;
-
         return;
-
     }
 
     if (convertFile.size > MAX_SIZE) {
-
         alert("Video exceeds the maximum 3 GB limit.");
 
         convertFile = null;
         event.target.value = "";
 
         el("convertBtn").disabled = true;
-
         return;
-
     }
+
+    convertPreviewUrl = URL.createObjectURL(convertFile);
+
+    el("convertPreview").src = convertPreviewUrl;
+    el("convertPreviewArea").classList.remove("hidden");
 
     el("convertInfo").textContent =
         convertFile.name + " · " + formatBytes(convertFile.size);
 
     el("convertBtn").disabled = false;
-
     el("convertStatus").textContent = "";
 
-    setProgress("convert", 0, "Ready");
+    el("convertItemStatus").textContent = "Ready to convert.";
 
+    el("convertItemProgress").classList.remove("indeterminate");
+    el("convertItemProgress").style.width = "0%";
+
+    el("convertItemProgressText").textContent = "Ready";
+    el("convertItemPercent").textContent = "0%";
+
+    setProgress("convert", 0, "Ready");
 });
 
 
-el("convertBtn").addEventListener("click", async () => {
+// ==========================================
+// CONVERTER CANCELLATION
+// ==========================================
 
-    if (!convertFile) return;
+el("cancelConvertBtn").addEventListener("click", () => {
+    if (!convertRunning || convertCancelled) return;
+
+    convertCancelled = true;
+
+    el("cancelConvertBtn").disabled = true;
+    el("cancelConvertBtn").textContent = "Cancelling...";
+
+    el("convertItemStatus").textContent =
+        "Cancellation requested. Waiting for the current operation to finish...";
+
+    el("convertStatus").textContent =
+        "Cancelling conversion...";
+});
+
+
+// ==========================================
+// VIDEO CONVERTER
+// ==========================================
+
+el("convertBtn").addEventListener("click", async () => {
+    if (!convertFile || convertRunning) return;
 
     const button = el("convertBtn");
+
+    convertRunning = true;
+    convertCancelled = false;
 
     button.disabled = true;
 
     el("convertDownload").classList.add("hidden");
 
-    el("convertStatus").textContent = "Loading video engine...";
+    el("cancelConvertBtn").classList.remove("hidden");
+    el("cancelConvertBtn").disabled = false;
+    el("cancelConvertBtn").textContent = "Cancel Conversion";
+
+    el("convertItemStatus").textContent = "Loading video engine...";
+
+    el("convertItemProgress").classList.remove("indeterminate");
+    el("convertItemProgress").style.width = "0%";
+
+    el("convertItemProgressText").textContent = "Initializing";
+    el("convertItemPercent").textContent = "0%";
 
     setProgress("convert", 0, "Initializing");
 
@@ -204,21 +236,29 @@ el("convertBtn").addEventListener("click", async () => {
     let output;
 
     try {
-
         ffmpeg = await getFFmpeg(
             percentage => {
+                if (convertCancelled) return;
 
-                setProgress(
-                    "convert",
-                    percentage,
-                    "Processing video"
-                );
+                const value = Math.max(0, Math.min(100, percentage));
 
+                el("convertItemProgress").classList.remove("indeterminate");
+                el("convertItemProgress").style.width = value + "%";
+
+                el("convertItemPercent").textContent =
+                    Math.round(value) + "%";
+
+                el("convertItemProgressText").textContent =
+                    "Converting video";
+
+                setProgress("convert", value, "Converting video");
             },
-            message => {
-                console.log("FFmpeg:", message);
-            }
+            message => console.log("FFmpeg:", message)
         );
+
+        if (convertCancelled) {
+            throw new Error("CONVERSION_CANCELLED");
+        }
 
         const extension = getExtension(convertFile.name);
 
@@ -228,13 +268,22 @@ el("convertBtn").addEventListener("click", async () => {
 
         output = "converted_video." + format;
 
-        el("convertStatus").textContent =
-            "Converting " + convertFile.name + "...";
+        el("convertItemStatus").textContent =
+            "Preparing " + convertFile.name + "...";
 
-        await ffmpeg.writeFile(
-            input,
-            new Uint8Array(await convertFile.arrayBuffer())
+        const inputData = new Uint8Array(
+            await convertFile.arrayBuffer()
         );
+
+        if (convertCancelled) {
+            throw new Error("CONVERSION_CANCELLED");
+        }
+
+        await ffmpeg.writeFile(input, inputData);
+
+        if (convertCancelled) {
+            throw new Error("CONVERSION_CANCELLED");
+        }
 
         let args = [
             "-i", input,
@@ -243,7 +292,6 @@ el("convertBtn").addEventListener("click", async () => {
         ];
 
         if (format === "mp4" || format === "mov") {
-
             args.push(
                 "-c:v", "libx264",
                 "-preset", "ultrafast",
@@ -252,9 +300,7 @@ el("convertBtn").addEventListener("click", async () => {
                 "-c:a", "aac",
                 "-movflags", "+faststart"
             );
-
         } else {
-
             args.push(
                 "-c:v", "libvpx-vp9",
                 "-crf", "34",
@@ -264,14 +310,30 @@ el("convertBtn").addEventListener("click", async () => {
                 "-row-mt", "1",
                 "-c:a", "libopus"
             );
-
         }
 
         args.push(output);
 
+        el("convertItemStatus").textContent =
+            "Converting video. Please wait...";
+
+        setItemLoading({
+            progressBar: el("convertItemProgress"),
+            percent: el("convertItemPercent"),
+            progressText: el("convertItemProgressText")
+        }, "Converting");
+
         await ffmpeg.exec(args);
 
+        if (convertCancelled) {
+            throw new Error("CONVERSION_CANCELLED");
+        }
+
         const data = await ffmpeg.readFile(output);
+
+        if (convertCancelled) {
+            throw new Error("CONVERSION_CANCELLED");
+        }
 
         const mime =
             format === "webm"
@@ -293,25 +355,58 @@ el("convertBtn").addEventListener("click", async () => {
 
         download.classList.remove("hidden");
 
-        el("convertStatus").textContent =
-            "✓ Conversion successful! Final size: " +
+        el("convertItemStatus").textContent =
+            "✓ Conversion successful. Final size: " +
             formatBytes(blob.size);
+
+        el("convertItemProgress").classList.remove("indeterminate");
+        el("convertItemProgress").style.width = "100%";
+
+        el("convertItemProgressText").textContent = "Completed";
+        el("convertItemPercent").textContent = "100%";
 
         setProgress("convert", 100, "Completed");
 
-    } catch (error) {
+        el("convertStatus").textContent = "Conversion successful!";
 
+    } catch (error) {
         console.error(error);
 
-        el("convertStatus").textContent =
-            "Conversion failed: " + error.message;
+        if (
+            error.message === "CONVERSION_CANCELLED" ||
+            convertCancelled
+        ) {
+            el("convertItemStatus").textContent =
+                "Conversion cancelled. No download was created.";
 
-        setProgress("convert", 0, "Failed");
+            el("convertItemProgress").classList.remove("indeterminate");
+            el("convertItemProgress").style.width = "0%";
+
+            el("convertItemProgressText").textContent = "Cancelled";
+            el("convertItemPercent").textContent = "0%";
+
+            setProgress("convert", 0, "Cancelled");
+
+            el("convertStatus").textContent = "Conversion cancelled.";
+
+        } else {
+            el("convertItemStatus").textContent =
+                "Conversion failed: " + error.message;
+
+            el("convertItemProgress").classList.remove("indeterminate");
+            el("convertItemProgress").style.width = "0%";
+
+            el("convertItemProgressText").textContent = "Failed";
+            el("convertItemPercent").textContent = "0%";
+
+            el("convertStatus").textContent =
+                "Conversion failed: " + error.message;
+
+            setProgress("convert", 0, "Failed");
+        }
 
     } finally {
-
         if (ffmpeg) {
-
             if (input) {
                 try {
                     await ffmpeg.deleteFile(input);
@@ -323,13 +418,15 @@ el("convertBtn").addEventListener("click", async () => {
                     await ffmpeg.deleteFile(output);
                 } catch (_) {}
             }
-
         }
 
+        convertRunning = false;
         button.disabled = false;
 
+        el("cancelConvertBtn").classList.add("hidden");
+        el("cancelConvertBtn").disabled = false;
+        el("cancelConvertBtn").textContent = "Cancel Conversion";
     }
-
 });
 
 
@@ -340,9 +437,7 @@ el("convertBtn").addEventListener("click", async () => {
 document.querySelectorAll(
     'input[name="compressionMode"]'
 ).forEach(radio => {
-
     radio.addEventListener("change", () => {
-
         const individual = getMode() === "individual";
 
         el("individualTargets").classList.toggle(
@@ -354,10 +449,122 @@ document.querySelectorAll(
             "hidden",
             individual
         );
+    });
+});
 
+
+// ==========================================
+// CREATE COMPRESSION PREVIEW CARDS
+// ==========================================
+
+function createCompressionPreview(file, index) {
+    const card = document.createElement("div");
+    card.className = "preview-card";
+
+    const title = document.createElement("strong");
+    title.textContent = (index + 1) + ". " + file.name;
+
+    const video = document.createElement("video");
+    video.className = "preview-video";
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+
+    const previewUrl = URL.createObjectURL(file);
+    video.src = previewUrl;
+
+    const progressWrapper = document.createElement("div");
+    progressWrapper.className = "preview-progress";
+
+    const progressBar = document.createElement("span");
+    progressWrapper.appendChild(progressBar);
+
+    const progressLabel = document.createElement("div");
+    progressLabel.className = "progress-label";
+
+    const progressText = document.createElement("span");
+    progressText.textContent = "Waiting";
+
+    const percent = document.createElement("span");
+    percent.textContent = "0%";
+
+    progressLabel.append(progressText, percent);
+
+    const status = document.createElement("p");
+    status.className = "preview-status";
+    status.textContent = "Waiting for compression.";
+
+    const actions = document.createElement("div");
+    actions.className = "preview-actions";
+
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "secondary";
+    cancel.textContent = "Cancel";
+    cancel.disabled = false;
+
+    const download = document.createElement("button");
+    download.type = "button";
+    download.textContent = "Download";
+    download.classList.add("hidden");
+
+    actions.append(cancel, download);
+
+    card.append(
+        title,
+        video,
+        progressWrapper,
+        progressLabel,
+        status,
+        actions
+    );
+
+    const ui = {
+        card,
+        video,
+        previewUrl,
+        progressBar,
+        progressText,
+        percent,
+        status,
+        cancel,
+        download,
+        cancelled: false,
+        completed: false,
+        result: null
+    };
+
+    cancel.addEventListener("click", () => {
+        if (ui.completed || ui.cancelled || !compressionRunning) {
+            return;
+        }
+
+        ui.cancelled = true;
+
+        cancel.disabled = true;
+        cancel.textContent = "Cancelling...";
+
+        if (activeCompressionIndex === index) {
+            status.textContent =
+                "Cancellation requested. Waiting for the current operation to finish...";
+        } else {
+            status.textContent =
+                "This video has been cancelled and will be skipped.";
+
+            setItemProgress(ui, 0, "Cancelled");
+
+            cancel.classList.add("hidden");
+        }
     });
 
-});
+    download.addEventListener("click", () => {
+        if (ui.result) {
+            downloadVideo(ui.result);
+        }
+    });
+
+    return ui;
+}
 
 
 // ==========================================
@@ -365,59 +572,62 @@ document.querySelectorAll(
 // ==========================================
 
 el("compressFiles").addEventListener("change", event => {
-
     if (compressionRunning) return;
 
     let files = Array.from(event.target.files);
 
     if (files.length > MAX_FILES) {
-
         alert("You can select a maximum of 15 videos.");
-
         files = files.slice(0, MAX_FILES);
-
     }
 
-    const oversized = files.filter(
-        file => file.size > MAX_SIZE
-    );
+    const oversized = files.filter(file => file.size > MAX_SIZE);
 
     if (oversized.length) {
-
         alert(
             "Files larger than 3 GB will be excluded:\n" +
             oversized.map(file => file.name).join("\n")
         );
 
-        files = files.filter(
-            file => file.size <= MAX_SIZE
-        );
-
+        files = files.filter(file => file.size <= MAX_SIZE);
     }
 
     selectedFiles = files;
-
     compressedFiles = [];
+
+    compressionUI.forEach(ui => {
+        if (ui.previewUrl) {
+            URL.revokeObjectURL(ui.previewUrl);
+        }
+    });
+
+    compressionUI = [];
 
     clearOldDownloads();
 
+    el("compressionPreviews").replaceChildren();
     el("compressionResults").replaceChildren();
 
     el("compressStatus").textContent = "";
-
     el("compressStatus").classList.remove("success-text");
 
     setProgress("compress", 0, "Ready");
 
     el("compressList").textContent = files.length
-        ? files.length + " video(s) selected: " +
-          files.map(file => file.name).join(" · ")
+        ? files.length + " video(s) selected."
         : "No videos selected.";
 
     el("compressBtn").disabled = !files.length;
 
     renderIndividualTargets();
 
+    files.forEach((file, index) => {
+        const ui = createCompressionPreview(file, index);
+
+        compressionUI.push(ui);
+
+        el("compressionPreviews").appendChild(ui.card);
+    });
 });
 
 
@@ -426,25 +636,20 @@ el("compressFiles").addEventListener("change", event => {
 // ==========================================
 
 function renderIndividualTargets() {
-
     const container = el("individualTargetList");
 
     container.replaceChildren();
 
     selectedFiles.forEach((file, index) => {
-
         const item = document.createElement("div");
-
         item.className = "target-item";
 
         const details = document.createElement("div");
 
         const name = document.createElement("strong");
-
         name.textContent = file.name;
 
         const size = document.createElement("small");
-
         size.textContent = "Original: " + formatBytes(file.size);
 
         details.append(name, document.createElement("br"), size);
@@ -466,9 +671,7 @@ function renderIndividualTargets() {
         item.append(details, input);
 
         container.appendChild(item);
-
     });
-
 }
 
 
@@ -477,11 +680,9 @@ function renderIndividualTargets() {
 // ==========================================
 
 async function calculateTargets() {
-
     const mode = getMode();
 
     if (mode === "individual") {
-
         const inputs = Array.from(
             document.querySelectorAll(".individual-size")
         );
@@ -489,29 +690,23 @@ async function calculateTargets() {
         const targets = inputs.map(input => Number(input.value));
 
         if (
+            targets.length !== selectedFiles.length ||
             targets.some(value =>
                 !Number.isFinite(value) || value <= 0
             )
         ) {
-
             throw new Error(
                 "Enter a valid target size for every video."
             );
-
         }
 
         return targets;
-
     }
 
-    const totalTarget = Number(
-        el("combinedTargetMb").value
-    );
+    const totalTarget = Number(el("combinedTargetMb").value);
 
     if (!Number.isFinite(totalTarget) || totalTarget <= 0) {
-
         throw new Error("Enter a valid combined target size.");
-
     }
 
     el("compressStatus").textContent =
@@ -526,12 +721,9 @@ async function calculateTargets() {
         0
     );
 
-    return durations.map(duration => {
-
-        return totalTarget * (duration / totalDuration);
-
-    });
-
+    return durations.map(duration =>
+        totalTarget * (duration / totalDuration)
+    );
 }
 
 
@@ -540,11 +732,9 @@ async function calculateTargets() {
 // ==========================================
 
 function downloadVideo(file) {
-
     if (!file || !file.blob) return;
 
     const url = URL.createObjectURL(file.blob);
-
     const anchor = document.createElement("a");
 
     anchor.href = url;
@@ -553,107 +743,75 @@ function downloadVideo(file) {
     document.body.appendChild(anchor);
 
     anchor.click();
-
     anchor.remove();
 
-    setTimeout(() => {
-        URL.revokeObjectURL(url);
-    }, 60000);
-
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
 
 // ==========================================
-// COMPRESSION RESULTS
+// SHOW COMPRESSION RESULT
 // ==========================================
 
-function showResult(file, output, target) {
-
+function showResult(file, output, target, ui) {
     const originalSize = file.size;
-
     const finalSize = output.finalSize;
 
     const percentage =
         ((originalSize - finalSize) / originalSize) * 100;
 
-    const item = document.createElement("div");
-
-    item.className = "result-item success";
-
-    const title = document.createElement("strong");
-
-    title.textContent = file.name;
-
     const details = document.createElement("div");
-
     details.className = "result-details";
 
     const original = document.createElement("div");
-
     original.textContent =
         "Original size: " + formatBytes(originalSize);
 
     const final = document.createElement("div");
-
     final.textContent =
         "Final size: " + formatBytes(finalSize);
 
     const targetLine = document.createElement("div");
-
     targetLine.textContent =
         "Target size: " + target.toFixed(2) + " MB";
 
     const reduction = document.createElement("div");
 
-    if (percentage >= 0) {
+    reduction.textContent = percentage >= 0
+        ? "Size reduced by: " + percentage.toFixed(1) + "%"
+        : "Size increased by: " + Math.abs(percentage).toFixed(1) + "%";
 
-        reduction.textContent =
-            "Size reduced by: " + percentage.toFixed(1) + "%";
+    details.append(original, final, targetLine, reduction);
 
-    } else {
+    ui.status.textContent = "✓ Compression successful";
+    ui.status.classList.add("success-text");
 
-        reduction.textContent =
-            "Size increased by: " +
-            Math.abs(percentage).toFixed(1) + "%";
+    setItemProgress(ui, 100, "Completed");
 
-    }
+    ui.completed = true;
+    ui.result = output;
 
-    const success = document.createElement("div");
+    ui.cancel.classList.add("hidden");
+    ui.download.classList.remove("hidden");
 
-    success.className = "success-text";
+    const resultItem = document.createElement("div");
+    resultItem.className = "result-item success";
 
-    success.textContent = "✓ Compression successful";
+    const title = document.createElement("strong");
+    title.textContent = file.name;
 
     const downloadButton = document.createElement("button");
-
     downloadButton.type = "button";
-
     downloadButton.textContent = "Download this video";
-
     downloadButton.style.marginTop = "10px";
 
     downloadButton.addEventListener("click", () => {
-
         downloadVideo(output);
-
     });
 
-    details.append(
-        original,
-        final,
-        targetLine,
-        reduction,
-        success
-    );
+    resultItem.append(title, details, downloadButton);
 
-    item.append(
-        title,
-        details,
-        downloadButton
-    );
-
-    el("compressionResults").appendChild(item);
-
+    el("compressionResults").appendChild(resultItem);
 }
 
 
@@ -662,7 +820,6 @@ function showResult(file, output, target) {
 // ==========================================
 
 el("compressBtn").addEventListener("click", async () => {
-
     if (!selectedFiles.length || compressionRunning) return;
 
     const button = el("compressBtn");
@@ -671,10 +828,7 @@ el("compressBtn").addEventListener("click", async () => {
 
     compressionRunning = true;
     compressionCancelled = false;
-
-    cancelButton.classList.remove("hidden");
-    cancelButton.disabled = false;
-    cancelButton.textContent = "Cancel Compression";
+    activeCompressionIndex = -1;
 
     compressedFiles = [];
 
@@ -683,63 +837,88 @@ el("compressBtn").addEventListener("click", async () => {
     el("compressionResults").replaceChildren();
 
     el("compressStatus").textContent = "";
-
     el("compressStatus").classList.remove("success-text");
+
+    compressionUI.forEach(ui => {
+        ui.cancelled = false;
+        ui.completed = false;
+        ui.result = null;
+
+        ui.cancel.classList.remove("hidden");
+        ui.cancel.disabled = false;
+        ui.cancel.textContent = "Cancel";
+
+        ui.download.classList.add("hidden");
+
+        ui.status.textContent = "Waiting for compression.";
+
+        ui.status.classList.remove("success-text");
+
+        setItemProgress(ui, 0, "Waiting");
+    });
 
     setProgress("compress", 0, "Preparing");
 
     let ffmpeg;
 
     try {
-
         const targets = await calculateTargets();
 
         if (compressionCancelled) {
             throw new Error("COMPRESSION_CANCELLED");
         }
 
-        el("compressStatus").textContent =
-            "Loading video engine...";
+        el("compressStatus").textContent = "Loading video engine...";
 
         ffmpeg = await getFFmpeg(
-            percentage => {
-                // Overall progress is updated in the loop below.
-            },
-            message => {
-                console.log("FFmpeg:", message);
-            }
+            () => {},
+            message => console.log("FFmpeg:", message)
         );
 
         if (compressionCancelled) {
             throw new Error("COMPRESSION_CANCELLED");
         }
 
-        for (
-            let index = 0;
-            index < selectedFiles.length;
-            index++
-        ) {
-
-            if (compressionCancelled) break;
-
+        for (let index = 0; index < selectedFiles.length; index++) {
             const file = selectedFiles[index];
-
             const targetMB = targets[index];
+            const ui = compressionUI[index];
+
+            if (ui.cancelled) {
+                ui.status.textContent = "Video skipped.";
+                setItemProgress(ui, 0, "Cancelled");
+                ui.cancel.classList.add("hidden");
+                continue;
+            }
+
+            activeCompressionIndex = index;
+
+            ui.cancel.disabled = false;
+
+            el("compressStatus").textContent =
+                "Compressing " + (index + 1) +
+                " of " + selectedFiles.length +
+                ": " + file.name;
+
+            ui.status.textContent = "Preparing video...";
+            setItemLoading(ui, "Preparing");
 
             const duration = await getDuration(file);
 
-            if (compressionCancelled) break;
+            if (ui.cancelled) {
+                ui.status.textContent = "Video cancelled.";
+                setItemProgress(ui, 0, "Cancelled");
+                ui.cancel.classList.add("hidden");
+                continue;
+            }
 
             const input =
-                "source_" + index + "." +
-                getExtension(file.name);
+                "source_" + index + "." + getExtension(file.name);
 
-            const output =
-                "compressed_" + (index + 1) + ".mp4";
+            const output = "compressed_" + (index + 1) + ".mp4";
 
             const audioKbps = 96;
 
-            // Approximate target bitrate.
             const videoKbps = Math.max(
                 100,
                 Math.floor(
@@ -749,24 +928,34 @@ el("compressBtn").addEventListener("click", async () => {
                 )
             );
 
-            el("compressStatus").textContent =
-                "Compressing " + (index + 1) +
-                " of " + selectedFiles.length +
-                ": " + file.name;
-
             try {
+                ui.status.textContent = "Loading video into processor...";
+                setItemLoading(ui, "Loading video");
 
-                await ffmpeg.writeFile(
-                    input,
-                    new Uint8Array(await file.arrayBuffer())
+                const inputData = new Uint8Array(
+                    await file.arrayBuffer()
                 );
 
-                if (compressionCancelled) {
-                    throw new Error("COMPRESSION_CANCELLED");
+                if (ui.cancelled) {
+                    ui.status.textContent = "Video cancelled.";
+                    setItemProgress(ui, 0, "Cancelled");
+                    continue;
                 }
 
-                await ffmpeg.exec([
+                await ffmpeg.writeFile(input, inputData);
 
+                if (ui.cancelled) {
+                    ui.status.textContent = "Video cancelled.";
+                    setItemProgress(ui, 0, "Cancelled");
+                    continue;
+                }
+
+                ui.status.textContent =
+                    "Compressing video. Please wait...";
+
+                setItemLoading(ui, "Compressing");
+
+                await ffmpeg.exec([
                     "-i", input,
 
                     "-map", "0:v:0?",
@@ -786,42 +975,48 @@ el("compressBtn").addEventListener("click", async () => {
                     "-movflags", "+faststart",
 
                     output
-
                 ]);
 
-                if (compressionCancelled) {
-                    throw new Error("COMPRESSION_CANCELLED");
+                if (ui.cancelled) {
+                    ui.status.textContent =
+                        "Video cancelled. Output discarded.";
+
+                    setItemProgress(ui, 0, "Cancelled");
+                    continue;
                 }
 
                 const data = await ffmpeg.readFile(output);
+
+                if (ui.cancelled) {
+                    ui.status.textContent =
+                        "Video cancelled. Output discarded.";
+
+                    setItemProgress(ui, 0, "Cancelled");
+                    continue;
+                }
 
                 const outputBlob = new Blob(
                     [data],
                     { type: "video/mp4" }
                 );
 
-                const outputName =
-                    safeFilename(file.name) + "-compressed.mp4";
-
                 const result = {
-                    name: outputName,
+                    name: safeFilename(file.name) + "-compressed.mp4",
                     blob: outputBlob,
                     originalSize: file.size,
                     finalSize: outputBlob.size,
-                    targetMB: targetMB
+                    targetMB
                 };
 
                 compressedFiles.push(result);
 
-                showResult(file, result, targetMB);
+                showResult(file, result, targetMB, ui);
 
                 el("compressStatus").textContent =
-                    "Completed " + (index + 1) +
-                    " of " + selectedFiles.length +
-                    " videos.";
+                    "Completed " + compressedFiles.length +
+                    " video(s).";
 
             } finally {
-
                 try {
                     await ffmpeg.deleteFile(input);
                 } catch (_) {}
@@ -829,33 +1024,40 @@ el("compressBtn").addEventListener("click", async () => {
                 try {
                     await ffmpeg.deleteFile(output);
                 } catch (_) {}
-
             }
+
+            const finishedCount = index + 1;
 
             setProgress(
                 "compress",
-                ((index + 1) / selectedFiles.length) * 100,
-                "Completed " + (index + 1) +
+                (finishedCount / selectedFiles.length) * 100,
+                "Processed " + finishedCount +
                 " of " + selectedFiles.length
             );
 
+            if (ui.cancelled && !ui.completed) {
+                ui.cancel.classList.add("hidden");
+            }
         }
 
-        if (compressionCancelled) {
+        const cancelledCount = compressionUI.filter(
+            ui => ui.cancelled
+        ).length;
 
+        if (cancelledCount) {
             el("compressStatus").textContent =
-                "Compression cancelled. " +
+                "Finished with " + cancelledCount +
+                " video(s) cancelled. " +
                 compressedFiles.length +
                 " video(s) completed successfully.";
 
             setProgress(
                 "compress",
                 (compressedFiles.length / selectedFiles.length) * 100,
-                "Cancelled"
+                "Finished"
             );
 
         } else {
-
             el("compressStatus").textContent =
                 "✓ Successfully compressed " +
                 compressedFiles.length + " video(s)!";
@@ -863,7 +1065,6 @@ el("compressBtn").addEventListener("click", async () => {
             el("compressStatus").classList.add("success-text");
 
             setProgress("compress", 100, "Completed");
-
         }
 
         if (compressedFiles.length) {
@@ -871,14 +1072,12 @@ el("compressBtn").addEventListener("click", async () => {
         }
 
     } catch (error) {
-
         console.error("Compression error:", error);
 
         if (
             error.message === "COMPRESSION_CANCELLED" ||
             compressionCancelled
         ) {
-
             el("compressStatus").textContent =
                 "Compression cancelled. " +
                 compressedFiles.length +
@@ -891,16 +1090,10 @@ el("compressBtn").addEventListener("click", async () => {
             );
 
         } else {
-
             el("compressStatus").textContent =
                 "Compression stopped: " + error.message;
 
-            setProgress(
-                "compress",
-                0,
-                "Compression failed"
-            );
-
+            setProgress("compress", 0, "Compression failed");
         }
 
         if (compressedFiles.length) {
@@ -908,17 +1101,16 @@ el("compressBtn").addEventListener("click", async () => {
         }
 
     } finally {
-
         compressionRunning = false;
+        activeCompressionIndex = -1;
 
         button.disabled = false;
 
-        cancelButton.classList.add("hidden");
-        cancelButton.disabled = false;
-        cancelButton.textContent = "Cancel Compression";
-
+        compressionUI.forEach(ui => {
+            ui.cancel.disabled = false;
+            ui.cancel.classList.add("hidden");
+        });
     }
-
 });
 
 
@@ -927,7 +1119,6 @@ el("compressBtn").addEventListener("click", async () => {
 // ==========================================
 
 function prepareDownload() {
-
     if (!compressedFiles.length) return;
 
     clearOldDownloads();
@@ -935,15 +1126,10 @@ function prepareDownload() {
     el("downloadArea").classList.remove("hidden");
 
     if (compressedFiles.length === 1) {
-
         el("downloadSingle").classList.remove("hidden");
-
     } else {
-
         el("downloadCompressed").classList.remove("hidden");
-
     }
-
 }
 
 
@@ -952,11 +1138,9 @@ function prepareDownload() {
 // ==========================================
 
 el("downloadSingle").addEventListener("click", () => {
-
     if (compressedFiles.length !== 1) return;
 
     downloadVideo(compressedFiles[0]);
-
 });
 
 
@@ -965,33 +1149,24 @@ el("downloadSingle").addEventListener("click", () => {
 // ==========================================
 
 el("downloadCompressed").addEventListener("click", async () => {
-
     if (!compressedFiles.length) return;
 
     if (!window.JSZip) {
-
         alert("ZIP library unavailable. Please refresh the page.");
-
         return;
-
     }
 
     const button = el("downloadCompressed");
 
     button.disabled = true;
-
     button.textContent = "Preparing ZIP...";
 
     try {
-
         const zip = new JSZip();
-
         const folder = zip.folder("compressed-videos");
 
         compressedFiles.forEach(file => {
-
             folder.file(file.name, file.blob);
-
         });
 
         const blob = await zip.generateAsync(
@@ -1000,36 +1175,27 @@ el("downloadCompressed").addEventListener("click", async () => {
                 compression: "STORE"
             },
             metadata => {
-
                 button.textContent =
                     "Preparing ZIP: " +
                     Math.round(metadata.percent) + "%";
-
             }
         );
 
         const url = URL.createObjectURL(blob);
-
         const anchor = document.createElement("a");
 
         anchor.href = url;
-
         anchor.download = "compressed-videos.zip";
 
         document.body.appendChild(anchor);
-
         anchor.click();
-
         anchor.remove();
 
-        setTimeout(() => {
-            URL.revokeObjectURL(url);
-        }, 60000);
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
 
         button.textContent = "Download all compressed videos (ZIP)";
 
     } catch (error) {
-
         console.error(error);
 
         alert("ZIP creation failed: " + error.message);
@@ -1037,9 +1203,6 @@ el("downloadCompressed").addEventListener("click", async () => {
         button.textContent = "Download all compressed videos (ZIP)";
 
     } finally {
-
         button.disabled = false;
-
     }
-
 });
