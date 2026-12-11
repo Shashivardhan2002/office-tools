@@ -24,7 +24,7 @@
             margin-top: 14px;
         }
 
-        /* Both buttons initially have blue gradient */
+        /* Both buttons initially blue */
         .mode-buttons button {
             flex: 1;
             min-width: 130px;
@@ -44,7 +44,7 @@
                 transform 0.2s ease;
         }
 
-        /* Selected button changes to pink gradient */
+        /* Selected mode becomes pink */
         .mode-buttons button.active {
             background: linear-gradient(
                 120deg,
@@ -56,7 +56,6 @@
             border-color: #F03783;
         }
 
-        /* Hover effect */
         .mode-buttons button:hover:not(:disabled) {
             filter: brightness(1.08);
         }
@@ -69,12 +68,18 @@
 
         /* Disabled buttons */
         .mode-buttons button:disabled,
-        .capture-controls button:disabled {
+        .capture-controls button:disabled,
+        .stills-toolbar button:disabled,
+        #generateStoryboard:disabled,
+        .storyboard-downloads button:disabled {
             opacity: 0.5;
             cursor: not-allowed;
         }
 
-        /* Mode description */
+        /* ----------------------------------------
+           MODE DESCRIPTION
+        ---------------------------------------- */
+
         .mode-description {
             margin-top: 10px;
             padding: 12px;
@@ -85,7 +90,84 @@
             line-height: 1.5;
         }
 
-        /* Automatic progress */
+        /* ----------------------------------------
+           AUTOMATIC RATE CONTROL
+        ---------------------------------------- */
+
+        .auto-rate-control {
+            margin-top: 14px;
+            max-width: 280px;
+        }
+
+        .auto-rate-control label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+        }
+
+        /* ----------------------------------------
+           DARK BLUE ACTION BUTTONS
+        ---------------------------------------- */
+
+        #downloadAll,
+        #generateStoryboard,
+        #downloadOriginal,
+        #download684,
+        #clearScenes {
+            background: linear-gradient(
+                120deg,
+                #001B70 0%,
+                #000A45 100%
+            );
+
+            color: #fff;
+            border: 1px solid #001B70;
+        }
+
+        #downloadAll:hover:not(:disabled),
+        #generateStoryboard:hover:not(:disabled),
+        #downloadOriginal:hover:not(:disabled),
+        #download684:hover:not(:disabled),
+        #clearScenes:hover:not(:disabled) {
+            filter: brightness(1.2);
+        }
+
+        /* ----------------------------------------
+           STILLS TOOLBAR
+        ---------------------------------------- */
+
+        .stills-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            gap: 10px;
+            margin: 14px 0 18px;
+        }
+
+        /* ----------------------------------------
+           STORYBOARD BUTTON
+        ---------------------------------------- */
+
+        #generateStoryboard {
+            margin: 14px 0;
+        }
+
+        .storyboard-downloads {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .storyboard-downloads button {
+            flex: 1;
+            min-width: 190px;
+        }
+
+        /* ----------------------------------------
+           AUTOMATIC PROGRESS
+        ---------------------------------------- */
+
         .auto-progress {
             width: 100%;
             height: 8px;
@@ -102,7 +184,10 @@
             transition: width 0.15s ease;
         }
 
-        /* Mobile */
+        /* ----------------------------------------
+           MOBILE
+        ---------------------------------------- */
+
         @media (max-width: 600px) {
             .mode-buttons,
             .capture-controls {
@@ -111,6 +196,14 @@
 
             .mode-buttons button,
             .capture-controls button {
+                width: 100%;
+            }
+
+            .storyboard-downloads {
+                flex-direction: column;
+            }
+
+            .storyboard-downloads button {
                 width: 100%;
             }
         }
@@ -186,7 +279,7 @@
             </label>
 
             <p id="fileInfo" class="hint">
-                MP4 and MOV files. Capture individual frames manually or automatically detect scene changes.
+                MP4 and MOV files. Capture individual frames manually or generate a selected number of stills per second.
             </p>
 
             <!-- VIDEO PLAYER -->
@@ -232,7 +325,6 @@
 
                 <button
                     id="manualMode"
-                    class="active"
                     type="button"
                 >
                     Manual Mode
@@ -240,7 +332,6 @@
 
                 <button
                     id="autoMode"
-                    class="secondary"
                     type="button"
                 >
                     Automatic Mode
@@ -257,6 +348,41 @@
                 Play, pause or seek through the video and capture the exact frame you want.
             </div>
 
+            <!-- AUTOMATIC STILLS RATE -->
+            <div class="auto-rate-control">
+
+                <label for="autoRate">
+                    Stills per second
+                </label>
+
+                <select id="autoRate">
+                    <option value="1">
+                        1 still per second
+                    </option>
+
+                    <option value="2" selected>
+                        2 stills per second
+                    </option>
+
+                    <option value="3">
+                        3 stills per second
+                    </option>
+
+                    <option value="4">
+                        4 stills per second
+                    </option>
+
+                    <option value="5">
+                        5 stills per second
+                    </option>
+
+                    <option value="10">
+                        10 stills per second
+                    </option>
+                </select>
+
+            </div>
+
             <!-- CAPTURE CONTROLS -->
             <div class="capture-controls">
 
@@ -270,16 +396,14 @@
 
                 <button
                     id="generateAuto"
-                    class="secondary"
                     type="button"
                     disabled
                 >
-                    Generate Stills Automatically
+                    Generate N Stills Per Second
                 </button>
 
                 <button
                     id="stopAuto"
-                    class="secondary"
                     type="button"
                     disabled
                 >
@@ -328,14 +452,13 @@
             </label>
 
             <p class="hint">
-                Add existing scene images directly. They will be included with any manually captured or automatically detected video stills, in the order they are added.
+                Add existing scene images directly. They will be included with manually captured or automatically generated stills.
             </p>
 
             <div class="row" style="margin-top:12px">
 
                 <button
                     id="clearScenes"
-                    class="secondary"
                     type="button"
                     disabled
                 >
@@ -354,32 +477,36 @@
 
     </div>
 
-    <!-- STORYBOARD SCENES -->
+    <!-- CAPTURED STILLS -->
     <section class="card" style="margin-top:20px">
 
         <h2 class="section-title">
-            3. Storyboard scenes
+            3. Captured Stills
         </h2>
 
         <p class="hint">
-            Captured video frames and uploaded images appear together below. Hover over a still to download it.
+            Captured video frames and uploaded images appear here. Hover over an individual still to download it.
         </p>
 
+        <!-- DOWNLOAD BUTTON ABOVE IMAGES -->
+        <div class="stills-toolbar">
+
+            <button
+                id="downloadAll"
+                type="button"
+                disabled
+            >
+                Download All Stills
+            </button>
+
+        </div>
+
+        <!-- STILLS DISPLAY -->
         <div id="stills" class="preview-list"></div>
 
         <p id="emptyStills" class="hint">
             Your captured frames will appear here.
         </p>
-
-        <button
-            id="downloadAll"
-            class="secondary"
-            type="button"
-            disabled
-            style="margin-top:14px"
-        >
-            Download all stills
-        </button>
 
     </section>
 
@@ -390,11 +517,11 @@
 
             <div>
                 <h2 class="section-title">
-                    4. Storyboard preview
+                    4. Storyboard Preview
                 </h2>
 
                 <p class="hint">
-                    No gaps or padding between frames. Additional scenes continue in centred rows.
+                    Generate your storyboard only when you are ready. No gaps or padding between frames. Additional scenes continue in centred rows.
                 </p>
             </div>
 
@@ -414,25 +541,35 @@
 
         </div>
 
+        <!-- MANUAL STORYBOARD GENERATION -->
+        <button
+            id="generateStoryboard"
+            type="button"
+            disabled
+        >
+            Generate Storyboard
+        </button>
+
+        <!-- STORYBOARD DISPLAY -->
         <div id="storyboard" class="storyboard"></div>
 
-        <div class="row" style="margin-top:18px">
+        <!-- STORYBOARD DOWNLOADS -->
+        <div class="storyboard-downloads">
 
             <button
                 id="downloadOriginal"
                 type="button"
                 disabled
             >
-                Download original-size storyboard
+                Download Original-Size Storyboard
             </button>
 
             <button
                 id="download684"
-                class="secondary"
                 type="button"
                 disabled
             >
-                Download storyboard · 684px wide
+                Download Storyboard · 684px Wide
             </button>
 
         </div>
