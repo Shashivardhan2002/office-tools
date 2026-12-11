@@ -74,11 +74,12 @@ function revokeFrames() {
 }
 
 // --------------------------------------------------
-// BUTTON AND SELECTION STATE
+// SELECTION CONTROLS
 // --------------------------------------------------
 
 function updateSelectionControls() {
     const selectedCount = getSelectedFrames().length;
+
     const allSelected =
         frames.length > 0 &&
         selectedCount === frames.length;
@@ -832,7 +833,7 @@ function getStillFilename(frame, index) {
 
 // --------------------------------------------------
 // RENDER INDIVIDUAL STILLS
-// EACH STILL HAS CHECKBOX + DOWNLOAD BUTTON
+// CHECKBOX OVERLAY + INDIVIDUAL DOWNLOAD
 // --------------------------------------------------
 
 function render() {
@@ -853,8 +854,6 @@ function render() {
 
         item.className = "still";
         item.dataset.frameIndex = index;
-
-        item.style.position = "relative";
 
         if (frame.selected) {
             item.classList.add("selected");
@@ -881,6 +880,16 @@ function render() {
         checkbox.title =
             "Select this still for the storyboard";
 
+        // CHECKBOX POSITION AND APPEARANCE
+        checkbox.style.position = "absolute";
+        checkbox.style.top = "10px";
+        checkbox.style.left = "10px";
+        checkbox.style.zIndex = "10";
+        checkbox.style.width = "22px";
+        checkbox.style.height = "22px";
+        checkbox.style.cursor = "pointer";
+        checkbox.style.accentColor = "#F03783";
+
         checkbox.addEventListener("change", () => {
             updateSingleSelection(index, checkbox.checked);
         });
@@ -890,32 +899,16 @@ function render() {
 
         link.className = "dl still-download";
         link.href = frame.url;
-
         link.download = getStillFilename(frame, index);
-
         link.title = "Download this still";
         link.textContent = "Download";
 
-        link.style.background =
-            "linear-gradient(120deg, #001B70, #000A45)";
-
-        link.style.color = "#fff";
-        link.style.border = "1px solid #001B70";
+        // Use CSS theme colours instead of inline gradients
+        link.style.position = "relative";
+        link.style.zIndex = "5";
         link.style.display = "inline-block";
         link.style.textDecoration = "none";
         link.style.cursor = "pointer";
-
-        link.addEventListener("mouseenter", () => {
-            link.style.background =
-                "linear-gradient(120deg, #38BCF7, #159BD8)";
-            link.style.borderColor = "#38BCF7";
-        });
-
-        link.addEventListener("mouseleave", () => {
-            link.style.background =
-                "linear-gradient(120deg, #001B70, #000A45)";
-            link.style.borderColor = "#001B70";
-        });
 
         item.append(img, checkbox, link);
 
@@ -1217,7 +1210,7 @@ async function frameToPNG(frame) {
 
 // --------------------------------------------------
 // DOWNLOAD ALL STILLS AS ZIP
-// DOES NOT ADD STORYBOARD
+// INCLUDES ALL STILLS, SELECTED OR NOT
 // --------------------------------------------------
 
 $("downloadAll").addEventListener("click", async () => {
