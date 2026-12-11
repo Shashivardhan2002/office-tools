@@ -466,6 +466,34 @@ async function calculateTargets() {
 
 
 // ==========================================
+// INDIVIDUAL VIDEO DOWNLOAD
+// ==========================================
+
+function downloadVideo(file) {
+
+    if (!file || !file.blob) return;
+
+    const url = URL.createObjectURL(file.blob);
+
+    const anchor = document.createElement("a");
+
+    anchor.href = url;
+    anchor.download = file.name;
+
+    document.body.appendChild(anchor);
+
+    anchor.click();
+
+    anchor.remove();
+
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 60000);
+
+}
+
+
+// ==========================================
 // COMPRESSION RESULTS
 // ==========================================
 
@@ -473,7 +501,7 @@ function showResult(file, output, target) {
 
     const originalSize = file.size;
 
-    const finalSize = output.bytes.byteLength;
+    const finalSize = output.finalSize;
 
     const percentage =
         ((originalSize - finalSize) / originalSize) * 100;
@@ -526,6 +554,21 @@ function showResult(file, output, target) {
 
     success.textContent = "✓ Compression successful";
 
+    // Individual download button for this completed video.
+    const downloadButton = document.createElement("button");
+
+    downloadButton.type = "button";
+
+    downloadButton.textContent = "Download this video";
+
+    downloadButton.style.marginTop = "10px";
+
+    downloadButton.addEventListener("click", () => {
+
+        downloadVideo(output);
+
+    });
+
     details.append(
         original,
         final,
@@ -534,7 +577,11 @@ function showResult(file, output, target) {
         success
     );
 
-    item.append(title, details);
+    item.append(
+        title,
+        details,
+        downloadButton
+    );
 
     el("compressionResults").appendChild(item);
 
@@ -647,23 +694,29 @@ el("compressBtn").addEventListener("click", async () => {
 
                 ]);
 
+                // Read output and create a Blob.
                 const data = await ffmpeg.readFile(output);
 
-                const bytes = new Uint8Array(data);
+                const outputBlob = new Blob(
+                    [data],
+                    { type: "video/mp4" }
+                );
 
                 const outputName =
                     safeFilename(file.name) + "-compressed.mp4";
 
                 const result = {
                     name: outputName,
-                    bytes: bytes,
+                    blob: outputBlob,
                     originalSize: file.size,
-                    finalSize: bytes.byteLength,
+                    finalSize: outputBlob.size,
                     targetMB: targetMB
                 };
 
+                // Store completed video immediately.
                 compressedFiles.push(result);
 
+                // Display its individual download button immediately.
                 showResult(file, result, targetMB);
 
                 el("compressStatus").textContent =
@@ -673,6 +726,7 @@ el("compressBtn").addEventListener("click", async () => {
 
             } finally {
 
+                // Remove temporary FFmpeg files.
                 try {
                     await ffmpeg.deleteFile(input);
                 } catch (_) {}
@@ -713,6 +767,7 @@ el("compressBtn").addEventListener("click", async () => {
             "Compression failed"
         );
 
+        // Keep individual download buttons for completed videos.
         if (compressedFiles.length) {
             prepareDownload();
         }
@@ -759,29 +814,7 @@ el("downloadSingle").addEventListener("click", () => {
 
     if (compressedFiles.length !== 1) return;
 
-    const file = compressedFiles[0];
-
-    const blob = new Blob(
-        [file.bytes],
-        { type: "video/mp4" }
-    );
-
-    const url = URL.createObjectURL(blob);
-
-    const anchor = document.createElement("a");
-
-    anchor.href = url;
-    anchor.download = file.name;
-
-    document.body.appendChild(anchor);
-
-    anchor.click();
-
-    anchor.remove();
-
-    setTimeout(() => {
-        URL.revokeObjectURL(url);
-    }, 2000);
+    downloadVideo(compressedFiles[0]);
 
 });
 
@@ -813,12 +846,15 @@ el("downloadCompressed").addEventListener("click", async () => {
 
         compressedFiles.forEach(file => {
 
-            folder.file(file.name, file.bytes);
+            folder.file(file.name, file.blob);
 
         });
 
         const blob = await zip.generateAsync(
-            { type: "blob" },
+            {
+                type: "blob",
+                compression: "STORE"
+            },
             metadata => {
 
                 button.textContent =
@@ -844,7 +880,7 @@ el("downloadCompressed").addEventListener("click", async () => {
 
         setTimeout(() => {
             URL.revokeObjectURL(url);
-        }, 3000);
+        }, 60000);
 
         button.textContent = "Download all compressed videos (ZIP)";
 
