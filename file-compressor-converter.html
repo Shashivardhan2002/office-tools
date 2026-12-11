@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#00129A">
 
-<title>File Compressor & Converter</title>
+<title>File Compressor &amp; Converter</title>
 
 <link rel="icon" type="image/svg+xml" href="tt-favicon.svg">
 <link rel="stylesheet" href="site.css">
@@ -24,6 +24,10 @@
         var(--dark-blue)
     );
 }
+
+/* =========================================
+   TOOL LAYOUT
+========================================= */
 
 .tool-grid {
     display: grid;
@@ -51,6 +55,10 @@
     width: 100%;
     box-sizing: border-box;
 }
+
+/* =========================================
+   COMPRESSION OPTIONS
+========================================= */
 
 .mode-options {
     display: grid;
@@ -116,6 +124,10 @@
     opacity: .7;
 }
 
+/* =========================================
+   RESULTS
+========================================= */
+
 .result-list {
     display: grid;
     gap: 12px;
@@ -151,6 +163,10 @@
     color: var(--light-blue);
     font-weight: 700;
 }
+
+/* =========================================
+   TEXT-ONLY FILE DETAILS
+========================================= */
 
 .preview-card {
     border: 1px solid var(--border, #ccc);
@@ -218,6 +234,10 @@
         loadingColours 2s linear infinite;
 }
 
+/* =========================================
+   PROGRESS BARS
+========================================= */
+
 .progress {
     overflow: hidden;
     border-radius: 20px;
@@ -233,13 +253,23 @@
 }
 
 @keyframes loadingSlide {
-    from { transform: translateX(0); }
-    to { transform: translateX(185%); }
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(185%);
+    }
 }
 
 @keyframes loadingColours {
-    from { background-position: 0% 50%; }
-    to { background-position: 100% 50%; }
+    from {
+        background-position: 0% 50%;
+    }
+
+    to {
+        background-position: 100% 50%;
+    }
 }
 
 .progress-label {
@@ -249,6 +279,10 @@
     font-size: 12px;
     margin-top: 7px;
 }
+
+/* =========================================
+   BUTTONS AND DOWNLOADS
+========================================= */
 
 .completed-card {
     border-color: var(--light-blue);
@@ -266,6 +300,15 @@
     width: 100%;
 }
 
+.download-area {
+    margin-top: 15px;
+}
+
+.download-area a,
+.download-area button {
+    margin: 5px 5px 5px 0;
+}
+
 .locked-controls {
     opacity: .65;
     pointer-events: none;
@@ -275,14 +318,9 @@
     display: none !important;
 }
 
-.download-area {
-    margin-top: 15px;
-}
-
-.download-area a,
-.download-area button {
-    margin: 5px 5px 5px 0;
-}
+/* =========================================
+   RESPONSIVE
+========================================= */
 
 @media (max-width: 760px) {
     .tool-grid {
@@ -304,7 +342,7 @@
 
 <body>
 
-<!-- Restore the saved theme before the page content renders -->
+<!-- Restore saved theme before page content renders -->
 <script>
 (() => {
     try {
@@ -317,283 +355,377 @@
 
 <main class="container">
 
-<header class="header">
-    <div class="brand-lockup">
-        <img class="brand-logo"
-             src="convert-logo.svg"
-             alt="File Compressor &amp; Converter logo">
+    <!-- HEADER -->
+    <header class="header">
 
-        <h1>File Compressor & Converter</h1>
-    </div>
+        <div class="brand-lockup">
 
-    <button class="theme-toggle"
+            <img
+                class="brand-logo"
+                src="convert-logo.svg"
+                alt="File Compressor &amp; Converter logo"
+            >
+
+            <h1>File Compressor &amp; Converter</h1>
+
+        </div>
+
+        <button
+            class="theme-toggle"
             id="themeToggle"
             aria-label="Switch theme"
             aria-pressed="false"
-            type="button">
+            type="button"
+        >
 
-        <span class="theme-icon sun-icon">☀</span>
-        <span class="theme-icon moon-icon">☾</span>
-        <span class="toggle-thumb"></span>
-    </button>
-</header>
+            <span class="theme-icon sun-icon">☀</span>
+            <span class="theme-icon moon-icon">☾</span>
 
-<nav class="site-nav">
-    <a href="home.html">Home</a>
-</nav>
+            <span class="toggle-thumb"></span>
 
-<div class="tool-grid">
-
-    <!-- LEFT: VIDEO COMPRESSOR -->
-
-    <section class="card tool-card">
-
-        <h2 class="section-title">Video compressor</h2>
-
-        <p class="hint">
-            Select up to 15 videos and choose the target size for each video.
-        </p>
-
-        <label class="dropzone" for="compressFiles">
-            Choose up to 15 videos
-
-            <input
-                id="compressFiles"
-                type="file"
-                accept="video/*,.mov,.mp4,.m4v,.webm,.mkv,.avi"
-                multiple
-                hidden>
-        </label>
-
-        <div id="compressList" class="hint" style="margin:12px 0">
-            No videos selected.
-        </div>
-
-        <div id="compressionPreviews"></div>
-
-        <h3 style="font-size:15px;margin-top:18px">
-            Choose compression mode
-        </h3>
-
-        <div class="mode-options">
-
-            <label class="mode-option">
-                <input
-                    type="radio"
-                    name="compressionMode"
-                    value="individual"
-                    checked>
-
-                <span>
-                    <strong>Individual size</strong>
-                    <small>Set a separate target size for each video.</small>
-                </span>
-            </label>
-
-            <label class="mode-option">
-                <input
-                    type="radio"
-                    name="compressionMode"
-                    value="combined">
-
-                <span>
-                    <strong>Same size for all videos</strong>
-                    <small>Apply the entered target size separately to every video.</small>
-                </span>
-            </label>
-
-        </div>
-
-        <div id="individualTargets" class="individual-target">
-
-            <p class="hint">Target size for each video (MB)</p>
-
-            <div id="individualTargetList"></div>
-
-        </div>
-
-        <div id="combinedTargets" class="combined-target hidden">
-
-            <label for="combinedTargetMb">
-                Target size per video (MB)
-            </label>
-
-            <input
-                id="combinedTargetMb"
-                type="number"
-                min="1"
-                step="1"
-                value="10">
-
-            <p class="hint">
-                This target applies separately to every video.
-                For example, 50 MB with 3 videos means 50 MB per video.
-            </p>
-
-        </div>
-
-        <button id="compressBtn" disabled style="width:100%">
-            Compress selected videos
         </button>
 
-        <div class="cancel-all-area">
-            <button id="cancelAllBtn"
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav class="site-nav" aria-label="Main navigation">
+        <a href="home.html">Home</a>
+    </nav>
+
+    <div class="tool-grid">
+
+        <!-- =================================
+             LEFT: VIDEO COMPRESSOR
+        ================================== -->
+
+        <section class="card tool-card">
+
+            <h2 class="section-title">Video compressor</h2>
+
+            <p class="hint">
+                Select up to 15 videos and choose the target size for each video.
+            </p>
+
+            <label class="dropzone" for="compressFiles">
+                Choose up to 15 videos
+
+                <input
+                    id="compressFiles"
+                    type="file"
+                    accept="video/*,.mov,.mp4,.m4v,.webm,.mkv,.avi"
+                    multiple
+                    hidden
+                >
+            </label>
+
+            <div id="compressList" class="hint" style="margin:12px 0">
+                No videos selected.
+            </div>
+
+            <div id="compressionPreviews"></div>
+
+            <h3 style="font-size:15px;margin-top:18px">
+                Choose compression mode
+            </h3>
+
+            <div class="mode-options">
+
+                <label class="mode-option">
+
+                    <input
+                        type="radio"
+                        name="compressionMode"
+                        value="individual"
+                        checked
+                    >
+
+                    <span>
+                        <strong>Individual size</strong>
+                        <small>
+                            Set a separate target size for each video.
+                        </small>
+                    </span>
+
+                </label>
+
+                <label class="mode-option">
+
+                    <input
+                        type="radio"
+                        name="compressionMode"
+                        value="combined"
+                    >
+
+                    <span>
+                        <strong>Same size for all videos</strong>
+                        <small>
+                            Apply the entered target size separately to every video.
+                        </small>
+                    </span>
+
+                </label>
+
+            </div>
+
+            <div id="individualTargets" class="individual-target">
+
+                <p class="hint">
+                    Target size for each video (MB)
+                </p>
+
+                <div id="individualTargetList"></div>
+
+            </div>
+
+            <div id="combinedTargets" class="combined-target hidden">
+
+                <label for="combinedTargetMb">
+                    Target size per video (MB)
+                </label>
+
+                <input
+                    id="combinedTargetMb"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value="10"
+                >
+
+                <p class="hint">
+                    This target applies separately to every video.
+                    For example, 50 MB with 3 videos means 50 MB per video.
+                </p>
+
+            </div>
+
+            <button
+                id="compressBtn"
+                disabled
+                style="width:100%"
+            >
+                Compress selected videos
+            </button>
+
+            <div class="cancel-all-area">
+
+                <button
+                    id="cancelAllBtn"
                     type="button"
-                    class="secondary hidden">
-                Cancel All
-            </button>
-        </div>
+                    class="secondary hidden"
+                >
+                    Cancel All
+                </button>
 
-        <div class="progress" style="margin-top:15px">
-            <span id="compressProgress"></span>
-        </div>
+            </div>
 
-        <div class="progress-label">
-            <span id="compressProgressText">Ready</span>
-            <span id="compressProgressPercent">0%</span>
-        </div>
-
-        <p id="compressStatus" class="status"></p>
-
-        <div id="compressionResults" class="result-list"></div>
-
-        <div id="downloadArea" class="download-area hidden">
-
-            <button id="downloadSingle" class="hidden">
-                Download compressed video
-            </button>
-
-            <button id="downloadCompressed" class="secondary hidden">
-                Download all compressed videos (ZIP)
-            </button>
-
-        </div>
-
-    </section>
-
-
-    <!-- RIGHT: VIDEO CONVERTER -->
-
-    <section class="card tool-card">
-
-        <h2 class="section-title">Video file type converter</h2>
-
-        <label class="dropzone" for="convertFile">
-            Select a video (maximum upload size: 3 GB)
-
-            <input
-                id="convertFile"
-                type="file"
-                accept="video/*,.mov,.mp4,.m4v,.webm,.mkv,.avi"
-                hidden>
-        </label>
-
-        <p id="convertInfo" class="hint">
-            Choose a video and select your desired output format.
-        </p>
-
-        <!-- TEXT-ONLY FILE DETAILS: NO VISIBLE VIDEO PLAYER -->
-
-        <div id="convertTask" class="preview-card hidden">
-
-            <strong id="convertItemName" class="preview-file-name">
-                Selected video
-            </strong>
-
-            <div class="preview-file-size" id="convertItemSize"></div>
-
-            <div class="preview-progress">
-                <span id="convertItemProgress"></span>
+            <div class="progress" style="margin-top:15px">
+                <span id="compressProgress"></span>
             </div>
 
             <div class="progress-label">
-                <span id="convertItemProgressText">Ready</span>
-                <span id="convertItemPercent">0%</span>
+                <span id="compressProgressText">Ready</span>
+                <span id="compressProgressPercent">0%</span>
             </div>
 
-            <p id="convertItemStatus" class="preview-status">
-                Ready to convert.
+            <p id="compressStatus" class="status"></p>
+
+            <div id="compressionResults" class="result-list"></div>
+
+            <div id="downloadArea" class="download-area hidden">
+
+                <button id="downloadSingle" class="hidden">
+                    Download compressed video
+                </button>
+
+                <button id="downloadCompressed" class="secondary hidden">
+                    Download all compressed videos (ZIP)
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- =================================
+             RIGHT: VIDEO CONVERTER
+        ================================== -->
+
+        <section class="card tool-card">
+
+            <h2 class="section-title">
+                Video file type converter
+            </h2>
+
+            <label class="dropzone" for="convertFile">
+                Select a video (maximum upload size: 3 GB)
+
+                <input
+                    id="convertFile"
+                    type="file"
+                    accept="video/*,.mov,.mp4,.m4v,.webm,.mkv,.avi"
+                    hidden
+                >
+            </label>
+
+            <p id="convertInfo" class="hint">
+                Choose a video and select your desired output format.
             </p>
 
-            <div class="preview-actions">
+            <!-- TEXT-ONLY FILE DETAILS: NO VIDEO PLAYER -->
 
-                <button id="cancelConvertBtn"
+            <div id="convertTask" class="preview-card hidden">
+
+                <strong
+                    id="convertItemName"
+                    class="preview-file-name"
+                >
+                    Selected video
+                </strong>
+
+                <div
+                    class="preview-file-size"
+                    id="convertItemSize"
+                ></div>
+
+                <div class="preview-progress">
+                    <span id="convertItemProgress"></span>
+                </div>
+
+                <div class="progress-label">
+                    <span id="convertItemProgressText">Ready</span>
+                    <span id="convertItemPercent">0%</span>
+                </div>
+
+                <p
+                    id="convertItemStatus"
+                    class="preview-status"
+                >
+                    Ready to convert.
+                </p>
+
+                <div class="preview-actions">
+
+                    <button
+                        id="cancelConvertBtn"
                         type="button"
-                        class="secondary hidden">
-                    Cancel Conversion
-                </button>
+                        class="secondary hidden"
+                    >
+                        Cancel Conversion
+                    </button>
 
-                <a id="convertDownload"
-                   class="btn hidden"
-                   download>
-                    Download converted video
-                </a>
+                    <a
+                        id="convertDownload"
+                        class="btn hidden"
+                        download
+                    >
+                        Download converted video
+                    </a>
+
+                </div>
 
             </div>
 
-        </div>
+            <div class="row" style="margin-top:14px">
 
-        <div class="row" style="margin-top:14px">
+                <div>
 
-            <div>
-                <label for="convertFormat">Output format</label>
+                    <label for="convertFormat">
+                        Output format
+                    </label>
 
-                <select id="convertFormat">
-                    <option value="mp4">MP4</option>
-                    <option value="mov">MOV</option>
-                    <option value="webm">WEBM</option>
-                </select>
+                    <select id="convertFormat">
+                        <option value="mp4">MP4</option>
+                        <option value="mov">MOV</option>
+                        <option value="webm">WEBM</option>
+                    </select>
+
+                </div>
+
+                <div style="align-self:end">
+
+                    <button id="convertBtn" disabled>
+                        Convert video
+                    </button>
+
+                </div>
+
             </div>
 
-            <div style="align-self:end">
-                <button id="convertBtn" disabled>
-                    Convert video
-                </button>
+            <div class="progress" style="margin-top:15px">
+                <span id="convertProgress"></span>
             </div>
 
+            <div class="progress-label">
+                <span id="convertProgressText">Ready</span>
+                <span id="convertProgressPercent">0%</span>
+            </div>
+
+            <p id="convertStatus" class="status"></p>
+
+        </section>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+
+        <div>
+            Made with <span class="heart">♥</span> by
+            <strong>SP-BE US Team</strong>
         </div>
 
-        <div class="progress" style="margin-top:15px">
-            <span id="convertProgress"></span>
+        <div class="footer-subtitle">
+            OFFICE TOOLS | File Compressor &amp; Converter
         </div>
 
-        <div class="progress-label">
-            <span id="convertProgressText">Ready</span>
-            <span id="convertProgressPercent">0%</span>
-        </div>
-
-        <p id="convertStatus" class="status"></p>
-
-    </section>
-
-</div>
-
-<footer class="footer">
-    Made with ♥ by <strong>SP-BE US Team</strong> · OFFICE TOOLS
-</footer>
+    </footer>
 
 </main>
 
-<!-- Load shared theme handler only once -->
+<!-- =========================================
+     SHARED SITE SCRIPT
+     Load only once.
+========================================= -->
+
 <script src="site.js"></script>
 
-<!-- Required libraries and tool scripts -->
+<!-- =========================================
+     REQUIRED LIBRARIES AND TOOL SCRIPTS
+========================================= -->
+
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="ffmpeg-helper.js"></script>
 <script src="compress-convert.js"></script>
 
-<!-- Display selected converter file details as text only -->
+<!-- =========================================
+     CONVERTER FILE DETAILS
+     TEXT ONLY - NO VIDEO PREVIEW
+========================================= -->
+
 <script>
+"use strict";
+
 document.getElementById("convertFile").addEventListener("change", function () {
+
     const file = this.files && this.files[0];
 
-    document.getElementById("convertItemName").textContent =
-        file ? file.name : "Selected video";
+    const nameElement = document.getElementById("convertItemName");
+    const sizeElement = document.getElementById("convertItemSize");
+    const taskElement = document.getElementById("convertTask");
 
-    document.getElementById("convertItemSize").textContent =
-        file
-            ? "Original size: " + (file.size / (1024 * 1024)).toFixed(2) + " MB"
-            : "";
+    nameElement.textContent = file
+        ? file.name
+        : "Selected video";
+
+    sizeElement.textContent = file
+        ? "Original size: " + (file.size / (1024 * 1024)).toFixed(2) + " MB"
+        : "";
+
+    if (file) {
+        taskElement.classList.remove("hidden");
+    } else {
+        taskElement.classList.add("hidden");
+    }
+
 });
 </script>
 
