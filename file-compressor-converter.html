@@ -1,0 +1,126 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Compressor & Converter</title>
+<link rel="icon" type="image/svg+xml" href="tt-favicon.svg">
+<link rel="stylesheet" href="site.css">
+</head>
+
+<body>
+<main class="container">
+
+<header class="header">
+    <div class="brand-lockup">
+        <img class="brand-logo" src="convert-logo.svg" alt="File Compressor &amp; Converter logo">
+        <h1>File Compressor & Converter</h1>
+    </div>
+
+    <button class="theme-toggle" id="themeToggle" aria-label="Switch theme" aria-pressed="false" type="button">
+        <span class="theme-icon sun-icon">☀</span>
+        <span class="theme-icon moon-icon">☾</span>
+        <span class="toggle-thumb"></span>
+    </button>
+</header>
+
+<nav class="site-nav">
+    <a href="home.html">Home</a>
+    <a href="fit-to-platform-generator.html">FIT TO PLATFORM Image Generator</a>
+    <a href="video-scene-collector.html">VIDEO SCENE Collector</a>
+    <a href="file-compressor-converter.html" aria-current="page">File Compressor &amp; Converter</a>
+    <a href="video-black-frame-remover.html">Black Frame Remover</a>
+</nav>
+
+<section class="card">
+    <h2 class="section-title">Video file type converter</h2>
+
+    <label class="dropzone" for="convertFile">
+        Select a video (maximum upload size: 3 GB)
+        <input id="convertFile" type="file" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv,.avi" hidden>
+    </label>
+
+    <p id="convertInfo" class="hint">
+        Choose an output format below. Large files may exceed browser memory limits.
+    </p>
+
+    <div class="row" style="margin-top:14px">
+        <div>
+            <label for="convertFormat">Output format</label>
+            <select id="convertFormat">
+                <option value="mp4">MP4</option>
+                <option value="mov">MOV</option>
+                <option value="webm">WEBM</option>
+            </select>
+        </div>
+
+        <div style="align-self:end">
+            <button id="convertBtn" disabled>Convert video</button>
+        </div>
+    </div>
+
+    <div class="progress" style="margin-top:15px">
+        <span id="convertProgress"></span>
+    </div>
+
+    <p id="convertStatus" class="status"></p>
+
+    <a id="convertDownload" class="btn hidden" download>
+        Download converted video
+    </a>
+</section>
+
+<section class="card" style="margin-top:20px">
+    <h2 class="section-title">Video compressor</h2>
+
+    <p class="hint">
+        Select up to 15 videos. Set a target size in MB for each output.
+        The compressor estimates a bitrate from video duration; visual quality
+        depends on the source, duration and requested size.
+    </p>
+
+    <label class="dropzone" for="compressFiles">
+        Choose up to 15 videos
+        <input id="compressFiles" type="file" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv,.avi" multiple hidden>
+    </label>
+
+    <div id="compressList" class="hint" style="margin:12px 0"></div>
+
+    <div class="row">
+        <div>
+            <label for="targetMb">Target size per video (MB)</label>
+            <input id="targetMb" type="number" min="1" step="1" value="50">
+        </div>
+
+        <div style="align-self:end">
+            <button id="compressBtn" disabled>
+                Compress selected videos
+            </button>
+        </div>
+    </div>
+
+    <div class="progress" style="margin-top:15px">
+        <span id="compressProgress"></span>
+    </div>
+
+    <p id="compressStatus" class="status"></p>
+
+    <button id="downloadCompressed" class="secondary hidden">
+        Download all compressed videos (ZIP)
+    </button>
+</section>
+
+<footer class="footer">
+    Made with ♥ by <strong>SP-BE US Team</strong> · OFFICE TOOLS
+</footer>
+
+</main>
+
+<script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="ffmpeg-helper.js"></script>
+<script src="compress-convert.js"></script>
+
+</body>
+</html>

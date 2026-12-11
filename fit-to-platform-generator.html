@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIT TO PLATFORM Image Generator</title>
+<meta name="theme-color" content="#00129A">
+<!-- FTP favicon: self-contained SVG, so no separate image file is required -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F03783'/%3E%3Cstop offset='.52' stop-color='%2338BCF7'/%3E%3Cstop offset='1' stop-color='%2300129A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='%2300129A'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='url(%23g)'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-size='21' font-weight='900' letter-spacing='-1.5' fill='white'%3EFTP%3C/text%3E%3C/svg%3E">
+
+<style>
+button,
+input,
+textarea,
+select {
+    font-family: "Century Gothic", CenturyGothic, AppleGothic, sans-serif;
+}
+* { box-sizing: border-box; }
+
+:root {
+    --pink: #F03783;
+    --light-blue: #38BCF7;
+    --dark-blue: #00129A;
+    --background: #F7FAFF;
+    --card: #FFFFFF;
+    --text: #00129A;
+    --muted: #53658F;
+    --border: #38BCF7;
+    --field: #FFFFFF;
+    --field-border: #38BCF7;
+    --preview-placeholder: #FFFFFF;
+    --brand-gradient: linear-gradient(120deg, #F03783 0%, #38BCF7 52%, #00129A 100%);
+    --page-gradient: radial-gradient(ellipse at 8% 0%, rgba(240,55,131,.11), transparent 34%), radial-gradient(ellipse at 100% 8%, rgba(56,188,247,.15), transparent 38%), linear-gradient(135deg, #F9FBFF 0%, #EDF7FF 52%, #F8F3FA 100%);
+}
+
+body.dark-mode {
+    --pink: #F03783;
+    --light-blue: #38BCF7;
+    --dark-blue: #00129A;
+    --background: #0B1022;
+    --card: #151D35;
+    --text: #F0F5FF;
+    --muted: #B5C4E2;
+    --border: #38BCF7;
+    --field: #101A32;
+    --field-border: #315B91;
+    --preview-placeholder: #101A32;
+    --brand-gradient: linear-gradient(120deg, #F03783 0%, #38BCF7 52%, #00129A 100%);
+    --page-gradient: radial-gradient(ellipse at 8% 0%, rgba(240,55,131,.16), transparent 34%), radial-gradient(ellipse at 100% 8%, rgba(56,188,247,.14), transparent 38%), linear-gradient(135deg, #0B1022 0%, #111B38 52%, #17152E 100%);
+}
+
+body {
+    font-family: "Century Gothic", CenturyGothic, AppleGothic, sans-serif;
+    margin: 0;
+    padding: 25px;
+    background: var(--page-gradient);
+    background-attachment: fixed;
+    color: var(--text);
+    transition: background .25s ease, color .25s ease;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.header h1 {
+    margin: 0;
+    color: var(--text);
+    font-size: clamp(22px, 3vw, 30px);
+}
+
+ .theme-toggle {
+    width: 68px;
+    height: 36px;
+    padding: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    flex: 0 0 auto;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: linear-gradient(#EAF4FF, #EAF4FF) padding-box, var(--brand-gradient) border-box;
+    cursor: pointer;
+    box-shadow: inset 0 1px 2px rgba(20, 43, 89, .10);
+    transition: background .25s ease, border-color .25s ease;
+}
+
+.theme-toggle .theme-icon {
+    width: 28px;
+    z-index: 1;
+    text-align: center;
+    line-height: 28px;
+    font-size: 16px;
+    user-select: none;
+    transition: opacity .2s ease;
+}
+
+.theme-toggle .sun-icon { color: #C47A00; }
+.theme-toggle .moon-icon { color: #526783; }
+
+.theme-toggle .toggle-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(20, 43, 89, .25);
+    transition: transform .25s ease, background .25s ease;
+}
+
+body.dark-mode .theme-toggle {
+    background: linear-gradient(#172747, #172747) padding-box, var(--brand-gradient) border-box;
+}
+
+body.dark-mode .theme-toggle .toggle-thumb {
+    transform: translateX(32px);
+    background: #142238;
+}
+
+body.dark-mode .theme-toggle .sun-icon { opacity: .55; }
+body.dark-mode .theme-toggle .moon-icon { color: #DDEBFF; }
+body:not(.dark-mode) .theme-toggle .sun-icon { color: #A96800; }
+body:not(.dark-mode) .theme-toggle .moon-icon { opacity: .55; }
+
+button:hover {
+    filter: brightness(1.04);
+}
+
+.download:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(0, 18, 154, .25);
+}
+
+textarea:focus, input[type="text"]:focus {
+    border-color: var(--pink);
+    box-shadow: 0 0 0 3px rgba(240, 55, 131, .12);
+    outline: none;
+}
+
+.theme-toggle:focus-visible {
+    outline: 3px solid var(--pink);
+    outline-offset: 3px;
+}
+
+.input-section {
+    background: linear-gradient(var(--card), var(--card)) padding-box, var(--brand-gradient) border-box;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 10px 28px rgba(0, 18, 154, .07);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: var(--text);
+}
+
+textarea, input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--field-border);
+    border-radius: 8px;
+    font-size: 15px;
+    background: var(--field);
+    color: var(--text);
+}
+
+textarea {
+    height: 145px;
+    resize: vertical;
+}
+
+input::placeholder, textarea::placeholder {
+    color: var(--muted);
+    opacity: .8;
+}
+
+input[type="file"] {
+    width: 100%;
+    padding: 20px;
+    border: 2px dashed var(--pink);
+    border-radius: 8px;
+    background: var(--field);
+    color: var(--text);
+}
+
+
+small, .hint {
+    color: var(--muted);
+    display: inline-block;
+    margin-top: 7px;
+    line-height: 1.4;
+}
+
+#imageStatus {
+    min-height: 18px;
+    color: var(--muted);
+    font-size: 13px;
+    margin: 9px 0 0;
+}
+
+#imageStatus.status-success { color: #16834A; }
+#imageStatus.status-error { color: #D13C4B; }
+#imageStatus.status-checking { color: var(--muted); }
+
+.filename-section {
+    margin-top: 18px;
+    max-width: 100%;
+}
+
+button {
+    border: none;
+    border-radius: 7px;
+    padding: 12px 28px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--pink);
+    outline-offset: 2px;
+}
+
+.submit {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-width: 176px;
+    min-height: 48px;
+    margin: 22px auto;
+    padding: 12px 25px;
+    overflow: hidden;
+    border: 1px solid rgba(56, 188, 247, .55);
+    border-radius: 10px;
+    background: linear-gradient(112deg, #00129A 0%, #102BB5 58%, #1747B8 100%);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .25px;
+    box-shadow: 0 5px 13px rgba(0, 18, 154, .20),
+                0 0 0 3px rgba(56, 188, 247, .09);
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.submit::after {
+    content: "→";
+    display: inline-block;
+    font-size: 19px;
+    line-height: 1;
+    font-weight: 400;
+    transition: transform .2s ease;
+}
+
+.submit:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(112deg, #00129A 0%, #1236C5 58%, #167BCB 100%);
+    box-shadow: 0 9px 20px rgba(0, 18, 154, .24),
+                0 0 0 3px rgba(240, 55, 131, .10);
+}
+
+.submit:hover::after {
+    transform: translateX(4px);
+}
+
+.submit:active {
+    transform: translateY(0);
+    box-shadow: 0 3px 8px rgba(0, 18, 154, .20);
+}
+
+body.dark-mode .submit {
+    border-color: rgba(56, 188, 247, .65);
+    background: linear-gradient(112deg, #F03783 0%, #1746B8 55%, #00129A 100%);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .28),
+                0 0 0 3px rgba(56, 188, 247, .08);
+}
+
+body.dark-mode .submit:hover {
+    background: linear-gradient(112deg, #F34C91 0%, #2058D0 55%, #1238B8 100%);
+    box-shadow: 0 9px 22px rgba(0, 0, 0, .34),
+                0 0 0 3px rgba(240, 55, 131, .12);
+}
+
+.download {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 176px;
+    min-height: 48px;
+    padding: 12px 25px;
+    overflow: hidden;
+    border: 1px solid rgba(240, 55, 131, .48);
+    border-radius: 10px;
+    background: linear-gradient(112deg, #F03783 0%, #C52E91 42%, #00129A 100%);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    box-shadow: 0 5px 14px rgba(0, 18, 154, .18),
+                0 0 0 3px rgba(240, 55, 131, .07);
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+.download::before {
+    content: "↓";
+    display: inline-block;
+    font-size: 18px;
+    line-height: 1;
+    transition: transform .2s ease;
+}
+
+.download:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow: 0 9px 20px rgba(0, 18, 154, .22),
+                0 0 0 3px rgba(56, 188, 247, .12);
+}
+
+.download:hover::before {
+    transform: translateY(3px);
+}
+
+.download:active {
+    transform: translateY(0);
+}
+
+body.dark-mode .download {
+    border-color: rgba(56, 188, 247, .58);
+    background: linear-gradient(112deg, #F03783 0%, #1746B8 52%, #00129A 100%);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .28),
+                0 0 0 3px rgba(56, 188, 247, .08);
+}
+
+body.dark-mode .download:hover {
+    filter: brightness(1.12);
+    box-shadow: 0 9px 22px rgba(0, 0, 0, .34),
+                0 0 0 3px rgba(240, 55, 131, .12);
+}
+
+.preview {
+    background: linear-gradient(var(--card), var(--card)) padding-box, var(--brand-gradient) border-box;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 20px;
+    box-shadow: 0 10px 28px rgba(0, 18, 154, .07);
+}
+
+.preview h3 {
+    margin-top: 0;
+    color: var(--text);
+}
+
+.svg-wrapper {
+    width: 100%;
+    overflow: hidden;
+    background: var(--preview-placeholder);
+    border-radius: 6px;
+    min-height: 120px;
+}
+
+/* Keep the empty preview area aligned with the active theme. */
+#previewArea:not(.has-generated) .preview-placeholder-bg {
+    fill: var(--preview-placeholder);
+}
+
+.svg-wrapper svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 18px;
+}
+
+#message {
+    text-align: center;
+    color: #d33;
+    font-size: 14px;
+    min-height: 18px;
+}
+
+
+/* Smooth radial theme reveal, originating at the theme button. */
+::view-transition-group(root) {
+    animation-duration: .72s;
+    animation-timing-function: cubic-bezier(.22, .75, .2, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+    z-index: 1;
+}
+
+::view-transition-new(root) {
+    z-index: 2;
+    clip-path: circle(0 at var(--theme-origin-x, 96%) var(--theme-origin-y, 4%));
+    animation: themeReveal .72s cubic-bezier(.22, .75, .2, 1) forwards;
+}
+
+@keyframes themeReveal {
+    to {
+        clip-path: circle(150vmax at var(--theme-origin-x, 96%) var(--theme-origin-y, 4%));
+    }
+}
+
+/* Fallback for browsers without the View Transitions API. */
+.theme-reveal-fallback {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    background: var(--reveal-color);
+    clip-path: circle(0 at var(--theme-origin-x) var(--theme-origin-y));
+    animation: fallbackReveal .72s cubic-bezier(.22, .75, .2, 1) forwards;
+}
+
+@keyframes fallbackReveal {
+    to { clip-path: circle(150vmax at var(--theme-origin-x) var(--theme-origin-y)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(root) { animation-duration: .01ms; }
+    ::view-transition-new(root) { animation-duration: .01ms; }
+    .theme-reveal-fallback { animation-duration: .01ms; }
+}
+
+@media(max-width:700px) {
+    body { padding: 12px; }
+    .input-section { grid-template-columns: 1fr; }
+    .header { align-items: flex-start; }
+    .header h1 { max-width: 65%; }
+    .theme-toggle { width: 68px; height: 36px; padding: 3px; }
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-logo {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+}
+
+.brand h1 {
+    margin: 0;
+}
+    .site-footer {
+    margin-top: 35px;
+    padding: 18px 15px;
+    text-align: center;
+    border-top: 1px solid rgba(56, 188, 247, 0.3);
+    color: #64748b;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.site-footer strong {
+    color: #00129A;
+}
+
+.heart {
+    color: #F03783;
+}
+
+.footer-subtitle {
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+/* Dark mode */
+body.dark-mode .site-footer {
+    border-top-color: rgba(56, 188, 247, 0.25);
+    color: #aab6ca;
+}
+
+body.dark-mode .site-footer strong {
+    color: #38BCF7;
+}
+
+    
+/* =================================
+   PROFESSIONAL DARK MODE TOGGLE
+================================= */
+
+.theme-toggle {
+    position: relative;
+    isolation: isolate;
+    width: 104px;
+    height: 54px;
+    padding: 4px;
+    border: 2px solid transparent;
+    border-radius: 40px;
+
+    /* Three-colour gradient border */
+    background:
+        linear-gradient(#ffffff, #ffffff) padding-box,
+        linear-gradient(
+            110deg,
+            #F03783 0%,
+            #38BCF7 50%,
+            #00129A 100%
+        ) border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    overflow: hidden;
+
+    box-shadow: 0 3px 12px rgba(0, 18, 154, .14);
+    transition: background .35s ease, box-shadow .35s ease;
+}
+
+/* Remove old border masking */
+.theme-toggle::before {
+    content: none;
+}
+
+/* Sun and moon side icons */
+.theme-icon {
+    width: 40px;
+    z-index: 1;
+    text-align: center;
+    font-size: 21px;
+    transition: opacity .3s ease;
+}
+
+.sun-icon {
+    color: #FFD43B;
+    opacity: 0;
+}
+
+.moon-icon {
+    color: #38BCF7;
+    opacity: 1;
+}
+
+/* Sliding circular button */
+.theme-thumb {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #F03783;
+    border: 2px solid #ffffff;
+
+    box-shadow: 0 2px 9px rgba(0, 18, 154, .2);
+
+    display: grid;
+    place-items: center;
+
+    transition:
+        transform .45s cubic-bezier(.4, 0, .2, 1),
+        background .35s ease;
+
+    z-index: 2;
+}
+
+/* Inner sun and moon icons */
+.thumb-sun,
+.thumb-moon {
+    position: absolute;
+    font-size: 23px;
+    transition: opacity .25s ease, transform .3s ease;
+}
+
+.thumb-sun {
+    color: #FFD43B;
+    opacity: 1;
+}
+
+.thumb-moon {
+    color: #38BCF7;
+    opacity: 0;
+    transform: scale(.7);
+}
+
+/* =================================
+   LIGHT MODE
+================================= */
+
+body:not(.dark-mode) .theme-toggle {
+    background:
+        linear-gradient(#ffffff, #ffffff) padding-box,
+        linear-gradient(
+            110deg,
+            #F03783,
+            #38BCF7,
+            #00129A
+        ) border-box;
+}
+
+body:not(.dark-mode) .theme-thumb {
+    background: #F03783;
+}
+
+/* =================================
+   DARK MODE
+================================= */
+
+body.dark-mode .theme-toggle {
+    background:
+        linear-gradient(#00129A, #00129A) padding-box,
+        linear-gradient(
+            110deg,
+            #F03783,
+            #38BCF7,
+            #00129A
+        ) border-box;
+
+    box-shadow: 0 0 12px rgba(56, 188, 247, .16);
+}
+
+body.dark-mode .theme-thumb {
+    transform: translateX(48px);
+    background: #00129A;
+    border-color: #38BCF7;
+}
+
+body.dark-mode .thumb-sun {
+    opacity: 0;
+    transform: scale(.7);
+}
+
+body.dark-mode .thumb-moon {
+    opacity: 1;
+    transform: scale(1);
+}
+
+body.dark-mode .sun-icon {
+    opacity: 1;
+}
+
+body.dark-mode .moon-icon {
+    opacity: 0;
+}
+
+/* =================================
+   HOVER AND INTERACTION
+================================= */
+
+.theme-toggle:hover {
+    box-shadow: 0 4px 15px rgba(56, 188, 247, .2);
+}
+
+.theme-toggle:active {
+    transform: scale(.97);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid #F03783;
+    outline-offset: 4px;
+}
+
+    
+
+.site-nav{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 22px;padding:0;font-family:"Century Gothic",CenturyGothic,AppleGothic,sans-serif}.site-nav a{display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border:1px solid var(--light-blue);border-radius:999px;background:var(--card);color:var(--dark-blue);font-size:13px;font-weight:700;line-height:1.35;text-decoration:none;transition:background .2s,color .2s,border-color .2s}.site-nav a:visited{color:var(--dark-blue)}.site-nav a:hover{background:linear-gradient(120deg,var(--pink),var(--light-blue),var(--dark-blue));color:#fff;border-color:transparent}.site-nav a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}body.dark-mode .site-nav a{background:var(--card);color:#F0F5FF}body.dark-mode .site-nav a:visited{color:#F0F5FF}body.dark-mode .site-nav a:hover{color:#fff}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+              <div class="brand">
+    <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-label="FTP Logo">
+        <defs>
+            <linearGradient id="ftpGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#F03783"/>
+                <stop offset=".52" stop-color="#38BCF7"/>
+                <stop offset="1" stop-color="#00129A"/>
+            </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="15" fill="#00129A"/>
+        <rect x="3" y="3" width="58" height="58" rx="13" fill="url(#ftpGradient)"/>
+        <text x="32" y="40" text-anchor="middle"
+              font-family="Arial,sans-serif" font-size="21"
+              font-weight="900" letter-spacing="-1.5" fill="white">FTP</text>
+    </svg>
+
+    <h1>FIT TO PLATFORM Image Generator</h1>
+</div>
+           <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode">
+    <span class="theme-icon sun-icon">☀</span>
+    <span class="theme-icon moon-icon">☾</span>
+    <span class="theme-thumb">
+        <span class="thumb-sun">☀</span>
+        <span class="thumb-moon">☾</span>
+    </span>
+</button>
+    </div>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a href="home.html">Home</a><a href="video-scene-collector.html">Video Scene Collector</a><a href="file-compressor-converter.html">File Compressor &amp; Converter</a><a href="video-black-frame-remover.html">Black Frame Remover</a>
+    </nav>
+
+    <div class="input-section">
+        <div>
+            <label for="inputText">Enter Text<span style="color:red;">*</span></label>
+            <textarea id="inputText" placeholder="Enter your text here..."></textarea>
+        </div>
+
+        <div class="input-group">
+            <label for="imageInput">Upload Image<span style="color:red;">*</span></label>
+            <input type="file" id="imageInput"
+                   accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+            <small>Supported formats: PNG, JPG, JPEG. Maximum size: 10 MB.</small>
+            <p id="imageStatus" aria-live="polite"></p>
+        </div>
+    </div>
+
+    <div class="filename-section">
+        <label for="fileNameInput">Filename <i>(only if you want to)</i></label>
+        <input type="text" id="fileNameInput"
+               placeholder="Enter filename (optional)">
+        <small>Leave blank to use the default filename: FTP_image.png</small>
+    </div>
+
+    <button class="submit" id="generateButton" type="button" onclick="generatePreview()">
+        Submit
+    </button>
+
+    <div id="message" aria-live="polite"></div>
+
+    <div class="preview">
+        <h3>Generated Preview</h3>
+
+        <div class="svg-wrapper" id="previewArea">
+            <svg viewBox="0 0 1035 195" xmlns="http://www.w3.org/2000/svg">
+                <rect class="preview-placeholder-bg" width="1035" height="195" fill="white"/>
+            </svg>
+        </div>
+
+        <div class="actions">
+            <button class="submit" type="button" onclick="downloadImage()">
+                Download PNG
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+let uploadedImage = null; // A data URL used by the SVG and PNG export.
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+// Existing circle positions and output dimensions are retained.
+const circlePairs = [
+    { grayX: 102, blueX: 285 },
+    { grayX: 530, blueX: 615 },
+    { grayX: 860, blueX: 915 }
+];
+
+const centerY = 97.5;
+const radius = 90;
+
+// Dark mode: restore the saved theme and toggle it.
+(function initializeTheme() {
+    const savedTheme = localStorage.getItem("fitPlatformTheme");
+    if (savedTheme === "dark") {
+        document.body.classList.add("dark-mode");
+    }
+    updateThemeButton();
+})();
+
+document.getElementById("themeToggle").addEventListener("click", function () {
+    const toggle = this;
+    if (toggle.disabled) return;
+
+    const rect = toggle.getBoundingClientRect();
+    const originX = rect.left + rect.width / 2;
+    const originY = rect.top + rect.height / 2;
+    const goingDark = !document.body.classList.contains("dark-mode");
+    const root = document.documentElement;
+
+    // The new theme is revealed outward from the toggle, like a smooth expanding ripple.
+    root.style.setProperty("--theme-origin-x", originX + "px");
+    root.style.setProperty("--theme-origin-y", originY + "px");
+    toggle.disabled = true;
+
+    const applyTheme = () => {
+        document.body.classList.toggle("dark-mode", goingDark);
+        localStorage.setItem("fitPlatformTheme", goingDark ? "dark" : "light");
+        updateThemeButton();
+    };
+
+    if (document.startViewTransition) {
+        const viewTransition = document.startViewTransition(applyTheme);
+        viewTransition.finished.finally(() => {
+            toggle.disabled = false;
+        });
+    } else {
+        const reveal = document.createElement("div");
+        reveal.className = "theme-reveal-fallback";
+        reveal.style.setProperty("--theme-origin-x", originX + "px");
+        reveal.style.setProperty("--theme-origin-y", originY + "px");
+        reveal.style.setProperty("--reveal-color", goingDark ? "#0B1022" : "#F7FAFF");
+        document.body.appendChild(reveal);
+
+        window.setTimeout(() => {
+            applyTheme();
+            reveal.remove();
+            toggle.disabled = false;
+        }, 730);
+    }
+});
+
+function updateThemeButton() {
+    const isDark = document.body.classList.contains("dark-mode");
+    const toggle = document.getElementById("themeToggle");
+
+    toggle.setAttribute("aria-pressed", String(isDark));
+    toggle.setAttribute(
+        "aria-label",
+        isDark ? "Switch to light mode" : "Switch to dark mode"
+    );
+    toggle.title = isDark ? "Switch to light mode" : "Switch to dark mode";
+}
+
+// Read and validate an uploaded PNG/JPG file.
+document.getElementById("imageInput").addEventListener("change", function () {
+    const file = this.files && this.files[0];
+    uploadedImage = null;
+
+    if (!file) return;
+
+    const allowedTypes = ["image/png", "image/jpeg"];
+    const validExtension = /\.(png|jpe?g)$/i.test(file.name);
+
+    if (!allowedTypes.includes(file.type) || !validExtension) {
+        this.value = "";
+        document.getElementById("imageStatus").textContent = "";
+        document.getElementById("message").textContent =
+            "Please select a PNG or JPG image.";
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        this.value = "";
+        document.getElementById("imageStatus").textContent = "";
+        document.getElementById("message").textContent =
+            "Image size should be below 10 MB.";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+        const img = new Image();
+
+        img.onload = function () {
+            uploadedImage = event.target.result;
+            document.getElementById("imageStatus").textContent =
+                "Image uploaded successfully: " + file.name;
+            document.getElementById("message").textContent = "";
+        };
+
+        img.onerror = function () {
+            uploadedImage = null;
+            document.getElementById("message").textContent =
+                "Unable to read this image. Please try another file.";
+        };
+
+        img.src = event.target.result;
+    };
+
+    reader.onerror = function () {
+        uploadedImage = null;
+        document.getElementById("message").textContent =
+            "Unable to read the selected file.";
+    };
+
+    reader.readAsDataURL(file);
+});
+
+// Return the uploaded image as an embedded data URL.
+async function getSelectedImage() {
+    if (!uploadedImage) {
+        document.getElementById("message").textContent =
+            "Please upload a PNG or JPG image.";
+        return null;
+    }
+    return uploadedImage;
+}
+
+// Create an SVG element.
+function createSVG(tag, attributes = {}) {
+    const element = document.createElementNS(SVG_NS, tag);
+    Object.entries(attributes).forEach(([key, value]) => {
+        element.setAttribute(key, value);
+    });
+    return element;
+}
+
+// Add text inside each blue circle with automatic wrapping and font reduction.
+function addCircleText(svg, text, x, y, index) {
+    const textRadius = 90;
+    const padding = 13;
+    const maxTextWidth = (textRadius - padding) * 2;
+    const maxTextHeight = (textRadius - padding) * 1.5;
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+
+    if (!words.length) return;
+
+    let fontSize = 17;
+    let lines = [];
+    let lineHeight = 0;
+
+    function wrapAtSize(size) {
+        ctx.font = `bold ${size}px Arial`;
+        const result = [];
+        let currentLine = "";
+
+        words.forEach(word => {
+            const parts = [];
+            let remaining = word;
+
+            // Split a single very long word so it cannot exceed the circle width.
+            while (ctx.measureText(remaining).width > maxTextWidth) {
+                let cut = 1;
+                while (
+                    cut < remaining.length &&
+                    ctx.measureText(remaining.slice(0, cut + 1)).width <= maxTextWidth
+                ) {
+                    cut++;
+                }
+                parts.push(remaining.slice(0, cut));
+                remaining = remaining.slice(cut);
+            }
+            parts.push(remaining);
+
+            parts.forEach(part => {
+                const test = currentLine ? currentLine + " " + part : part;
+
+                if (ctx.measureText(test).width > maxTextWidth && currentLine) {
+                    result.push(currentLine);
+                    currentLine = part;
+                } else {
+                    currentLine = test;
+                }
+            });
+        });
+
+        if (currentLine) result.push(currentLine);
+        return result;
+    }
+
+    for (fontSize = 17; fontSize >= 5; fontSize--) {
+        lines = wrapAtSize(fontSize);
+        lineHeight = fontSize * 1.2;
+        const totalHeight = lines.length * lineHeight;
+
+        if (
+            totalHeight <= maxTextHeight &&
+            lines.every(line => ctx.measureText(line).width <= maxTextWidth)
+        ) {
+            break;
+        }
+    }
+
+    // If text is exceptionally long, retain the smallest font size and fit the lines.
+    ctx.font = `bold ${fontSize}px Arial`;
+    lineHeight = fontSize * 1.2;
+    const totalHeight = lines.length * lineHeight;
+    const startY = y - totalHeight / 2 + lineHeight / 2;
+
+    const textElement = createSVG("text", {
+        x: x,
+        y: y,
+        "text-anchor": "middle",
+        "dominant-baseline": "middle",
+        "font-family": "Arial, sans-serif",
+        "font-size": fontSize,
+        "font-weight": "bold",
+        fill: "#111111"
+    });
+
+    lines.forEach((line, i) => {
+        const tspan = createSVG("tspan", {
+            x: x,
+            y: startY + i * lineHeight
+        });
+        tspan.textContent = line;
+        textElement.appendChild(tspan);
+    });
+
+    svg.appendChild(textElement);
+}
+
+// Generate the three circle pairs.
+async function generatePreview() {
+    const text = document.getElementById("inputText").value.trim();
+    const message = document.getElementById("message");
+
+    if (!text) {
+        message.textContent = "Please enter some text.";
+        return;
+    }
+
+    message.textContent = "";
+    const generateButton = document.getElementById("generateButton");
+    generateButton.disabled = true;
+    generateButton.textContent = "Generating...";
+
+    try {
+        const selectedImage = await getSelectedImage();
+        if (!selectedImage) return;
+
+        uploadedImage = selectedImage;
+
+        const svg = createSVG("svg", {
+            viewBox: "0 0 1035 195",
+            xmlns: SVG_NS
+        });
+
+        // White output background.
+        svg.appendChild(createSVG("rect", {
+            x: 0, y: 0, width: 1035, height: 195, fill: "#FFFFFF"
+        }));
+
+        // Define circular image clipping paths.
+        const defs = createSVG("defs");
+
+        circlePairs.forEach((pair, index) => {
+            const clip = createSVG("clipPath", {
+                id: "imageClip" + index
+            });
+
+            clip.appendChild(createSVG("circle", {
+                cx: pair.grayX,
+                cy: centerY,
+                r: radius - 3
+            }));
+
+            defs.appendChild(clip);
+        });
+
+        svg.appendChild(defs);
+
+        circlePairs.forEach((pair, index) => {
+            // Grey circle.
+            svg.appendChild(createSVG("circle", {
+                cx: pair.grayX,
+                cy: centerY,
+                r: radius,
+                fill: "#FFFFFF",
+                stroke: "#C8C8CC",
+                "stroke-width": 3
+            }));
+
+            // Image inside grey circle.
+            svg.appendChild(createSVG("image", {
+                href: uploadedImage,
+                x: pair.grayX - 75.5,
+                y: centerY - 44,
+                width: 150,
+                height: 88,
+                preserveAspectRatio: "xMidYMid meet",
+                "clip-path": `url(#imageClip${index})`
+            }));
+
+            // Blue circle is drawn after the image to cover the overlap.
+            svg.appendChild(createSVG("circle", {
+                cx: pair.blueX,
+                cy: centerY,
+                r: radius,
+                fill: "#FFFFFF",
+                stroke: "#0875ED",
+                "stroke-width": 3
+            }));
+
+            addCircleText(svg, text, pair.blueX, centerY, index);
+        });
+
+        const previewArea = document.getElementById("previewArea");
+        previewArea.innerHTML = "";
+        previewArea.classList.add("has-generated");
+        previewArea.appendChild(svg);
+        message.textContent = "";
+    } finally {
+        generateButton.disabled = false;
+        generateButton.textContent = "Submit";
+    }
+}
+
+// Export the generated SVG as a 1035 x 195 PNG.
+function downloadImage() {
+    const svg = document.querySelector("#previewArea svg");
+
+    if (!svg || !uploadedImage) {
+        document.getElementById("message").textContent =
+            "Please generate the preview first.";
+        return;
+    }
+
+    const serializer = new XMLSerializer();
+    const svgString = serializer.serializeToString(svg);
+    const blob = new Blob([svgString], {
+        type: "image/svg+xml;charset=utf-8"
+    });
+    const svgUrl = URL.createObjectURL(blob);
+    const img = new Image();
+
+    img.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1035;
+        canvas.height = 195;
+
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob(function (pngBlob) {
+            URL.revokeObjectURL(svgUrl);
+
+            if (!pngBlob) {
+                document.getElementById("message").textContent =
+                    "Unable to create the PNG. Please try again.";
+                return;
+            }
+
+            let customName = document.getElementById("fileNameInput")
+                .value.trim();
+
+            customName = customName.replace(/[\\/:*?"<>|]/g, "_");
+            customName = customName.replace(/\.png$/i, "");
+
+            const finalFileName = (customName || "FTP_image") + ".png";
+            const pngUrl = URL.createObjectURL(pngBlob);
+            const link = document.createElement("a");
+
+            link.download = finalFileName;
+            link.href = pngUrl;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
+            document.getElementById("message").textContent = "";
+        }, "image/png");
+    };
+
+    img.onerror = function () {
+        URL.revokeObjectURL(svgUrl);
+        document.getElementById("message").textContent =
+            "Unable to export the image. Please generate the preview again.";
+    };
+
+    img.src = svgUrl;
+}
+</script>
+
+    <footer class="site-footer"><a href="home.html">← Office Tools Home</a>
+    <span>Made with <span class="heart">♥</span> by <strong>SP-BE US Team</strong></span>
+    <span class="footer-subtitle">FIT TO PLATFORM Image Generator</span>
+</footer>
+</body>
+</html>
