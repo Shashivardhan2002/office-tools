@@ -342,16 +342,6 @@
 
 <body>
 
-<!-- Restore saved theme before page content renders -->
-<script>
-(() => {
-    try {
-        if (localStorage.getItem("fitPlatformTheme") === "dark") {
-            document.body.classList.add("dark-mode");
-        }
-    } catch (error) {}
-})();
-</script>
 
 <main class="container">
 
