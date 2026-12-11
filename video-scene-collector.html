@@ -12,40 +12,9 @@
     <link rel="stylesheet" href="site.css">
 
     <style>
-        /* ----------------------------------------
-           BUTTON COLORS - ALL BUTTONS
-        ---------------------------------------- */
-
-        button {
-            background: linear-gradient(120deg, #001B70 0%, #000A45 100%);
-            color: #fff;
-            border: 1px solid #001B70;
-            transition:
-                background 0.2s ease,
-                border-color 0.2s ease,
-                transform 0.2s ease,
-                filter 0.2s ease;
-        }
-
-        button:not(:disabled):hover {
-            background: linear-gradient(120deg, #38BCF7 0%, #159BD8 100%);
-            border-color: #38BCF7;
-            color: #fff;
-            filter: none;
-        }
-
-        button.active,
-        button.selected,
-        button[aria-pressed="true"] {
-            background: linear-gradient(120deg, #F03783 0%, #D91668 100%);
-            border-color: #F03783;
-            color: #fff;
-        }
-
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+        /* ========================================
+           VIDEO SCENE COLLECTOR PAGE STYLES
+        ======================================== */
 
         /* ----------------------------------------
            VIDEO MODE CONTROLS
@@ -62,11 +31,6 @@
         .mode-buttons button {
             flex: 1;
             min-width: 130px;
-        }
-
-        .mode-buttons button.active {
-            background: linear-gradient(120deg, #F03783 0%, #D91668 100%);
-            border-color: #F03783;
         }
 
         .capture-controls button {
@@ -123,6 +87,7 @@
            INDIVIDUAL STILL CONTROLS
         ---------------------------------------- */
 
+        .still,
         .still-card {
             position: relative;
         }
@@ -131,22 +96,15 @@
             position: absolute;
             top: 10px;
             left: 10px;
-            z-index: 5;
+            z-index: 6;
+
             width: 25px;
             height: 25px;
+
+            margin: 0;
             accent-color: #F03783;
+
             cursor: pointer;
-        }
-
-        .still-download {
-            background: linear-gradient(120deg, #001B70 0%, #000A45 100%);
-            color: #fff;
-            border: 1px solid #001B70;
-        }
-
-        .still-download:hover {
-            background: linear-gradient(120deg, #38BCF7 0%, #159BD8 100%);
-            border-color: #38BCF7;
         }
 
         /* ----------------------------------------
@@ -194,6 +152,7 @@
         ---------------------------------------- */
 
         @media (max-width: 600px) {
+
             .mode-buttons,
             .capture-controls,
             .storyboard-downloads {
@@ -205,11 +164,15 @@
             .storyboard-downloads button {
                 width: 100%;
             }
+
+            .stills-toolbar button {
+                width: 100%;
+            }
         }
     </style>
 </head>
 
-<body>
+<body class="video-scene-page">
 
 <!-- RESTORE SAVED THEME BEFORE PAGE RENDER -->
 <script>
@@ -228,6 +191,7 @@
     <header class="header">
 
         <div class="brand-lockup">
+
             <img
                 class="brand-logo"
                 src="scene-logo.svg"
@@ -235,6 +199,7 @@
             >
 
             <h1>VIDEO SCENE Collector</h1>
+
         </div>
 
         <button
@@ -267,6 +232,7 @@
             </h2>
 
             <label class="dropzone" for="videoFile">
+
                 Choose or drop an MP4 or MOV video
 
                 <input
@@ -275,6 +241,7 @@
                     accept="video/mp4,video/quicktime,.mp4,.mov"
                     hidden
                 >
+
             </label>
 
             <p id="fileInfo" class="hint">
@@ -310,9 +277,11 @@
                 >
 
                 <div class="row">
+
                     <span id="timeLabel" class="hint">
                         00:00 / 00:00
                     </span>
+
                 </div>
 
             </div>
@@ -320,18 +289,27 @@
             <!-- MODE SELECTION -->
             <div class="mode-buttons">
 
-                <button id="manualMode" type="button">
+                <button
+                    id="manualMode"
+                    type="button"
+                >
                     Manual Mode
                 </button>
 
-                <button id="autoMode" type="button">
+                <button
+                    id="autoMode"
+                    type="button"
+                >
                     Automatic Mode
                 </button>
 
             </div>
 
             <!-- MODE DESCRIPTION -->
-            <div class="mode-description" id="modeDescription">
+            <div
+                class="mode-description"
+                id="modeDescription"
+            >
                 <strong>Manual Mode:</strong>
                 Play, pause or seek through the video and capture the exact frame you want.
             </div>
@@ -344,12 +322,31 @@
                 </label>
 
                 <select id="autoRate">
-                    <option value="1">1 still per second</option>
-                    <option value="2" selected>2 stills per second</option>
-                    <option value="3">3 stills per second</option>
-                    <option value="4">4 stills per second</option>
-                    <option value="5">5 stills per second</option>
-                    <option value="10">10 stills per second</option>
+
+                    <option value="1">
+                        1 still per second
+                    </option>
+
+                    <option value="2" selected>
+                        2 stills per second
+                    </option>
+
+                    <option value="3">
+                        3 stills per second
+                    </option>
+
+                    <option value="4">
+                        4 stills per second
+                    </option>
+
+                    <option value="5">
+                        5 stills per second
+                    </option>
+
+                    <option value="10">
+                        10 stills per second
+                    </option>
+
                 </select>
 
             </div>
@@ -357,23 +354,44 @@
             <!-- CAPTURE CONTROLS -->
             <div class="capture-controls">
 
-                <button id="capture" type="button" disabled>
+                <button
+                    id="capture"
+                    type="button"
+                    disabled
+                >
                     ＋ Capture current frame
                 </button>
 
-                <button id="generateAuto" type="button" disabled>
+                <button
+                    id="generateAuto"
+                    type="button"
+                    disabled
+                >
                     Generate N Stills Per Second
                 </button>
 
-                <button id="stopAuto" type="button" disabled>
+                <button
+                    id="stopAuto"
+                    type="button"
+                    disabled
+                >
                     Stop
                 </button>
 
             </div>
 
             <!-- AUTOMATIC PROGRESS -->
-            <div class="auto-progress" id="autoProgress" hidden>
-                <div class="auto-progress-bar" id="autoProgressBar"></div>
+            <div
+                class="auto-progress"
+                id="autoProgress"
+                hidden
+            >
+
+                <div
+                    class="auto-progress-bar"
+                    id="autoProgressBar"
+                ></div>
+
             </div>
 
             <div
@@ -392,6 +410,7 @@
             </h2>
 
             <label class="dropzone" for="sceneImages">
+
                 Choose multiple JPG, PNG or WEBP images
 
                 <input
@@ -401,6 +420,7 @@
                     multiple
                     hidden
                 >
+
             </label>
 
             <p class="hint">
@@ -409,7 +429,11 @@
 
             <div class="row" style="margin-top:12px">
 
-                <button id="clearScenes" type="button" disabled>
+                <button
+                    id="clearScenes"
+                    type="button"
+                    disabled
+                >
                     Clear all scenes
                 </button>
 
@@ -426,7 +450,10 @@
     </div>
 
     <!-- CAPTURED STILLS -->
-    <section class="card" style="margin-top:20px">
+    <section
+        class="card"
+        style="margin-top:20px"
+    >
 
         <h2 class="section-title">
             3. Captured Stills
@@ -439,7 +466,11 @@
         <!-- DOWNLOAD ALL -->
         <div class="stills-toolbar">
 
-            <button id="downloadAll" type="button" disabled>
+            <button
+                id="downloadAll"
+                type="button"
+                disabled
+            >
                 Download All Stills
             </button>
 
@@ -448,31 +479,49 @@
         <!-- SELECT / DESELECT ALL -->
         <div class="stills-toolbar">
 
-            <button id="selectAllStills" type="button" disabled>
+            <button
+                id="selectAllStills"
+                type="button"
+                disabled
+            >
                 Select All
             </button>
 
-            <button id="deselectAllStills" type="button" disabled>
+            <button
+                id="deselectAllStills"
+                type="button"
+                disabled
+            >
                 Deselect All
             </button>
 
         </div>
 
         <!-- STILLS DISPLAY -->
-        <div id="stills" class="preview-list"></div>
+        <div
+            id="stills"
+            class="preview-list"
+        ></div>
 
-        <p id="emptyStills" class="hint">
+        <p
+            id="emptyStills"
+            class="hint"
+        >
             Your captured frames will appear here.
         </p>
 
     </section>
 
     <!-- STORYBOARD PREVIEW -->
-    <section class="card" style="margin-top:20px">
+    <section
+        class="card"
+        style="margin-top:20px"
+    >
 
         <div class="row">
 
             <div>
+
                 <h2 class="section-title">
                     4. Storyboard Preview
                 </h2>
@@ -480,6 +529,7 @@
                 <p class="hint">
                     Select the stills you want to include, then generate your storyboard. No gaps or padding between frames. Additional scenes continue in centred rows.
                 </p>
+
             </div>
 
             <div style="max-width:210px">
@@ -489,9 +539,19 @@
                 </label>
 
                 <select id="layout">
-                    <option value="2x2">2 × 2</option>
-                    <option value="3x2">3 × 2</option>
-                    <option value="3x3" selected>3 × 3</option>
+
+                    <option value="2x2">
+                        2 × 2
+                    </option>
+
+                    <option value="3x2">
+                        3 × 2
+                    </option>
+
+                    <option value="3x3" selected>
+                        3 × 3
+                    </option>
+
                 </select>
 
             </div>
@@ -508,7 +568,10 @@
         </button>
 
         <!-- STORYBOARD DISPLAY -->
-        <div id="storyboard" class="storyboard"></div>
+        <div
+            id="storyboard"
+            class="storyboard"
+        ></div>
 
         <!-- STORYBOARD DOWNLOADS -->
         <div class="storyboard-downloads">
@@ -541,7 +604,10 @@
 
     <!-- FOOTER -->
     <footer class="footer">
-        Made with ♥ by <strong>SP-BE US Team</strong> · OFFICE TOOLS | VIDEO SCENE Collector Storyboard Generator
+
+        Made with ♥ by <strong>SP-BE US Team</strong>
+        · OFFICE TOOLS | VIDEO SCENE Collector Storyboard Generator
+
     </footer>
 
 </main>
