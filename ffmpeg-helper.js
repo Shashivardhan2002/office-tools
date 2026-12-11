@@ -9,11 +9,11 @@ async function getFFmpeg(onProgress = () => {}, onLog = () => {}) {
         ffmpegLoading = (async () => {
             if (location.protocol === "file:") {
                 throw new Error(
-                    "Please open this page through GitHub Pages or a local HTTP server."
+                    "Open this page through GitHub Pages or a local HTTP server."
                 );
             }
 
-            onLog("Downloading FFmpeg engine...");
+            onLog("Loading FFmpeg engine...");
 
             const { FFmpeg } = await import(
                 "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js"
@@ -38,10 +38,13 @@ async function getFFmpeg(onProgress = () => {}, onLog = () => {}) {
             const core =
                 "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
 
-            const worker =
-                "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js";
+            // Worker hosted on the same GitHub Pages domain.
+            const worker = new URL(
+                "./ffmpeg-worker/worker.js",
+                document.baseURI
+            ).href;
 
-            onLog("Preparing FFmpeg WebAssembly...");
+            onLog("Downloading FFmpeg WebAssembly...");
 
             const [coreURL, wasmURL] = await Promise.all([
                 toBlobURL(
@@ -54,7 +57,7 @@ async function getFFmpeg(onProgress = () => {}, onLog = () => {}) {
                 )
             ]);
 
-            onLog("Starting video engine...");
+            onLog("Initializing video engine...");
 
             await ffmpeg.load({
                 coreURL,
@@ -64,7 +67,7 @@ async function getFFmpeg(onProgress = () => {}, onLog = () => {}) {
 
             ffmpegInstance = ffmpeg;
 
-            onLog("Video engine ready!");
+            onLog("FFmpeg ready!");
 
             return ffmpeg;
         })().catch(error => {
