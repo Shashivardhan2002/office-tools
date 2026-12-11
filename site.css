@@ -6,6 +6,7 @@
    ========================================= */
 
 (() => {
+
     const THEME_KEY = "fitPlatformTheme";
 
     const body = document.body;
@@ -29,7 +30,7 @@
         try {
             localStorage.setItem(THEME_KEY, theme);
         } catch (error) {
-            // Storage may be unavailable in private browsing.
+            // Storage may be unavailable.
         }
     }
 
@@ -41,24 +42,23 @@
         if (themeToggle) {
             themeToggle.setAttribute("aria-pressed", String(isDark));
 
-            themeToggle.setAttribute(
-                "aria-label",
-                isDark ? "Switch to light mode" : "Switch to dark mode"
-            );
+            const label = isDark
+                ? "Switch to light mode"
+                : "Switch to dark mode";
 
-            themeToggle.setAttribute(
-                "title",
-                isDark ? "Switch to light mode" : "Switch to dark mode"
-            );
+            themeToggle.setAttribute("aria-label", label);
+            themeToggle.setAttribute("title", label);
         }
     }
 
     // Restore the saved theme on every page.
-    applyTheme(getSavedTheme());
+    const savedTheme = getSavedTheme();
+    applyTheme(savedTheme);
 
     // Theme toggle button.
     if (themeToggle) {
         themeToggle.addEventListener("click", () => {
+
             const newTheme = body.classList.contains("dark-mode")
                 ? "light"
                 : "dark";
@@ -68,7 +68,7 @@
                 saveTheme(newTheme);
             };
 
-            if (document.startViewTransition) {
+            if (typeof document.startViewTransition === "function") {
                 document.startViewTransition(updateTheme);
             } else {
                 updateTheme();
@@ -97,6 +97,7 @@
             } else {
                 link.removeAttribute("aria-current");
             }
+
         } catch (error) {
             // Ignore invalid navigation URLs.
         }
@@ -110,7 +111,24 @@
     const siteNav = document.querySelector(".site-nav");
 
     if (menuToggle && siteNav) {
+
+        // Set initial accessibility state.
+        const initiallyOpen = siteNav.classList.contains("open");
+
+        menuToggle.setAttribute(
+            "aria-expanded",
+            String(initiallyOpen)
+        );
+
+        menuToggle.setAttribute(
+            "aria-label",
+            initiallyOpen
+                ? "Close navigation menu"
+                : "Open navigation menu"
+        );
+
         menuToggle.addEventListener("click", () => {
+
             const isOpen = siteNav.classList.toggle("open");
 
             menuToggle.setAttribute(
@@ -120,15 +138,20 @@
 
             menuToggle.setAttribute(
                 "aria-label",
-                isOpen ? "Close navigation menu" : "Open navigation menu"
+                isOpen
+                    ? "Close navigation menu"
+                    : "Open navigation menu"
             );
         });
 
         siteNav.querySelectorAll("a").forEach(link => {
+
             link.addEventListener("click", () => {
+
                 siteNav.classList.remove("open");
 
                 menuToggle.setAttribute("aria-expanded", "false");
+
                 menuToggle.setAttribute(
                     "aria-label",
                     "Open navigation menu"
