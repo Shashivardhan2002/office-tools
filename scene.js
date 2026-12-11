@@ -129,7 +129,7 @@ function invalidateStoryboard() {
     $("storyboard").innerHTML = "";
 
     $("downloadOriginal").disabled = true;
-    $("download684").disabled = true;
+    $("download648").disabled = true;
 
     updateSelectionControls();
 
@@ -1054,7 +1054,7 @@ $("generateStoryboard").addEventListener("click", () => {
     storyboardGenerated = true;
 
     $("downloadOriginal").disabled = false;
-    $("download684").disabled = false;
+    $("download648").disabled = false;
 
     $("storyStatus").textContent =
         `Storyboard generated successfully using ${selectedFrames.length} selected still(s).`;
@@ -1206,10 +1206,10 @@ $("downloadOriginal").addEventListener("click", () => {
     );
 });
 
-$("download684").addEventListener("click", () => {
+$("download648").addEventListener("click", () => {
     saveBoard(
-        684,
-        "office-tools-storyboard-684px.png"
+        648,
+        "office-tools-storyboard-648px.png"
     );
 });
 
