@@ -6,15 +6,12 @@ const $ = id => document.getElementById(id);
 let frames = [];
 let videoUrl = null;
 let currentMode = "manual";
+let modeChosen = false;
 let autoRunning = false;
 let autoCancelled = false;
+let storyboardGenerated = false;
 
 const player = $("player");
-
-// More sensitive automatic detection
-const AUTO_SAMPLE_INTERVAL = 0.2;
-const SCENE_THRESHOLD = 0.015;
-const MIN_SCENE_GAP = 0.2;
 
 // --------------------------------------------------
 // UTILITIES
@@ -72,6 +69,26 @@ function revokeFrames() {
     });
 }
 
+function invalidateStoryboard() {
+    storyboardGenerated = false;
+
+    $("storyboard").innerHTML = "";
+
+    $("downloadOriginal").disabled = true;
+    $("download684").disabled = true;
+
+    if ($("generateStoryboard")) {
+        $("generateStoryboard").disabled = !frames.length;
+    }
+
+    if ($("storyStatus")) {
+        $("storyStatus").textContent =
+            frames.length
+                ? "Click Generate Storyboard to create the preview."
+                : "";
+    }
+}
+
 // --------------------------------------------------
 // MODE MANAGEMENT
 // --------------------------------------------------
@@ -83,12 +100,12 @@ function setMode(mode) {
 
     $("manualMode").classList.toggle(
         "active",
-        mode === "manual"
+        modeChosen && mode === "manual"
     );
 
     $("autoMode").classList.toggle(
         "active",
-        mode === "auto"
+        modeChosen && mode === "auto"
     );
 
     const videoReady =
@@ -109,16 +126,18 @@ function setMode(mode) {
         );
     } else {
         setStatus(
-            "Automatic mode selected. Generate stills from detected scene changes."
+            "Automatic mode selected. Choose how many stills per second to capture."
         );
     }
 }
 
 $("manualMode").addEventListener("click", () => {
+    modeChosen = true;
     setMode("manual");
 });
 
 $("autoMode").addEventListener("click", () => {
+    modeChosen = true;
     setMode("auto");
 });
 
@@ -141,6 +160,8 @@ function addFrame(
         sourceName,
         blob
     });
+
+    invalidateStoryboard();
 
     if (refresh) render();
 }
@@ -252,10 +273,11 @@ $("seek").addEventListener("input", () => {
 });
 
 // --------------------------------------------------
-// REMOVE LETTERBOX BARS
+// CROP BLACK BARS FROM SIDES ONLY
+// TOP AND BOTTOM ARE NEVER CROPPED
 // --------------------------------------------------
 
-function trimLetterbox(canvas) {
+function trimSideBars(canvas) {
     const ctx = canvas.getContext("2d", {
         willReadFrequently: true
     });
@@ -267,10 +289,10 @@ function trimLetterbox(canvas) {
         0, 0, w, h
     ).data;
 
-    const rowBlack = y => {
-        let count = 0;
+    function columnIsBlack(x) {
+        let blackPixels = 0;
 
-        for (let x = 0; x < w; x++) {
+        for (let y = 0; y < h; y++) {
             const i = (y * w + x) * 4;
 
             const luminance =
@@ -278,41 +300,56 @@ function trimLetterbox(canvas) {
                 0.7152 * data[i + 1] +
                 0.0722 * data[i + 2];
 
-            if (luminance < 16) count++;
+            if (luminance < 16) {
+                blackPixels++;
+            }
         }
 
-        return count / w > 0.995;
-    };
-
-    let top = 0;
-    let bottom = h - 1;
-
-    const limit = Math.floor(h * 0.2);
-
-    while (top < limit && rowBlack(top)) {
-        top++;
+        return blackPixels / h > 0.995;
     }
 
-    while (bottom > h - limit && rowBlack(bottom)) {
-        bottom--;
+    let left = 0;
+    let right = w - 1;
+
+    // Limit cropping to the outer 20% of each side.
+    const limit = Math.floor(w * 0.2);
+
+    while (left < limit && columnIsBlack(left)) {
+        left++;
     }
 
+    while (right > w - 1 - limit && columnIsBlack(right)) {
+        right--;
+    }
+
+    // Keep the original image if cropping is unnecessary
+    // or would remove too much of the actual content.
     if (
-        (top === 0 && bottom === h - 1) ||
-        bottom - top < h * 0.6
+        left === 0 &&
+        right === w - 1
     ) {
+        return canvas;
+    }
+
+    if (right - left + 1 < w * 0.6) {
         return canvas;
     }
 
     const output = document.createElement("canvas");
 
-    output.width = w;
-    output.height = bottom - top + 1;
+    output.width = right - left + 1;
+    output.height = h;
 
     output.getContext("2d").drawImage(
         canvas,
-        0, top, w, output.height,
-        0, 0, w, output.height
+        left,
+        0,
+        output.width,
+        h,
+        0,
+        0,
+        output.width,
+        h
     );
 
     return output;
@@ -343,9 +380,14 @@ function captureCurrentFrame() {
         canvas.height
     );
 
-    const clean = trimLetterbox(canvas);
+    // Crop side bars only. Preserve top and bottom.
+    const clean = trimSideBars(canvas);
 
-    return clean.toDataURL("image/jpeg", 0.94);
+    return {
+        url: clean.toDataURL("image/jpeg", 0.94),
+        width: clean.width,
+        height: clean.height
+    };
 }
 
 // --------------------------------------------------
@@ -356,12 +398,12 @@ $("capture").addEventListener("click", () => {
     if (currentMode !== "manual") return;
 
     try {
-        const url = captureCurrentFrame();
+        const captured = captureCurrentFrame();
 
         addFrame(
-            url,
-            player.videoWidth,
-            player.videoHeight,
+            captured.url,
+            captured.width,
+            captured.height,
             "video-scene-" + (frames.length + 1) + ".jpg"
         );
 
@@ -375,64 +417,6 @@ $("capture").addEventListener("click", () => {
         setStatus(error.message);
     }
 });
-
-// --------------------------------------------------
-// AUTOMATIC SCENE DETECTION
-// --------------------------------------------------
-
-const signatureCanvas = document.createElement("canvas");
-
-signatureCanvas.width = 64;
-signatureCanvas.height = 36;
-
-const signatureContext = signatureCanvas.getContext("2d", {
-    willReadFrequently: true
-});
-
-function getFrameSignature() {
-    signatureContext.drawImage(
-        player,
-        0,
-        0,
-        signatureCanvas.width,
-        signatureCanvas.height
-    );
-
-    const pixels = signatureContext.getImageData(
-        0,
-        0,
-        signatureCanvas.width,
-        signatureCanvas.height
-    ).data;
-
-    const signature = new Uint8Array(
-        signatureCanvas.width * signatureCanvas.height
-    );
-
-    for (let i = 0, p = 0; i < pixels.length; i += 4) {
-        signature[p++] = Math.round(
-            0.299 * pixels[i] +
-            0.587 * pixels[i + 1] +
-            0.114 * pixels[i + 2]
-        );
-    }
-
-    return signature;
-}
-
-function compareFrames(previous, current) {
-    if (!previous || !current) return 1;
-
-    let difference = 0;
-
-    for (let i = 0; i < previous.length; i++) {
-        difference += Math.abs(
-            previous[i] - current[i]
-        );
-    }
-
-    return difference / (previous.length * 255);
-}
 
 // --------------------------------------------------
 // WAIT FOR VIDEO SEEK
@@ -486,7 +470,8 @@ function seekTo(time) {
 }
 
 // --------------------------------------------------
-// AUTOMATIC GENERATION
+// AUTOMATIC STILL GENERATION
+// CAPTURES N FRAMES PER SECOND
 // --------------------------------------------------
 
 async function generateAutomaticStills() {
@@ -495,6 +480,13 @@ async function generateAutomaticStills() {
         !player.duration ||
         !player.videoWidth
     ) {
+        return;
+    }
+
+    const rate = Number($("autoRate").value);
+
+    if (!Number.isFinite(rate) || rate <= 0) {
+        setStatus("Please select a valid stills-per-second value.");
         return;
     }
 
@@ -511,20 +503,23 @@ async function generateAutomaticStills() {
     $("capture").disabled = true;
     $("generateAuto").disabled = true;
     $("stopAuto").disabled = false;
-
-    let lastCapturedSignature = null;
-    let lastCapturedTime = -Infinity;
-    let detected = 0;
+    $("autoRate").disabled = true;
 
     const totalDuration = player.duration;
+    const interval = 1 / rate;
+
+    let detected = 0;
 
     try {
-        setStatus("Starting sensitive scene detection...");
+        setStatus(
+            "Generating " + rate +
+            " still(s) per second..."
+        );
 
         for (
             let time = 0;
             time < totalDuration;
-            time += AUTO_SAMPLE_INTERVAL
+            time += interval
         ) {
             if (autoCancelled) break;
 
@@ -532,50 +527,22 @@ async function generateAutomaticStills() {
 
             if (autoCancelled) break;
 
-            const signature = getFrameSignature();
+            const captured = captureCurrentFrame();
 
-            // Compare with the LAST CAPTURED frame.
-            // This also detects gradual visual changes.
-            const difference = lastCapturedSignature
-                ? compareFrames(
-                    lastCapturedSignature,
-                    signature
-                )
-                : 1;
+            addFrame(
+                captured.url,
+                captured.width,
+                captured.height,
+                "auto-scene-" + (frames.length + 1) + ".jpg",
+                null,
+                false
+            );
 
-            const isFirstFrame =
-                lastCapturedSignature === null;
+            detected++;
 
-            const enoughTimePassed =
-                time - lastCapturedTime >= MIN_SCENE_GAP;
-
-            const isVisualChange =
-                difference >= SCENE_THRESHOLD;
-
-            if (
-                isFirstFrame ||
-                (enoughTimePassed && isVisualChange)
-            ) {
-                const url = captureCurrentFrame();
-
-                addFrame(
-                    url,
-                    player.videoWidth,
-                    player.videoHeight,
-                    "auto-scene-" + (frames.length + 1) + ".jpg",
-                    null,
-                    false
-                );
-
-                lastCapturedSignature = signature;
-                lastCapturedTime = time;
-                detected++;
-
-                // Refresh the stills display periodically
-                // instead of rebuilding it for every frame.
-                if (detected % 5 === 0) {
-                    render();
-                }
+            // Update the stills display periodically.
+            if (detected % 5 === 0) {
+                render();
             }
 
             const progress = Math.min(
@@ -584,70 +551,29 @@ async function generateAutomaticStills() {
             );
 
             setStatus(
-                "Detecting scene changes... " +
+                "Generating stills... " +
                 progress +
                 "% · " +
                 detected +
-                " still(s) found"
+                " still(s) captured"
             );
-        }
-
-        // Include the final video frame if it is different
-        // from the last captured frame.
-        if (!autoCancelled && totalDuration > 0) {
-            const finalTime = Math.max(
-                0,
-                totalDuration - 0.05
-            );
-
-            await seekTo(finalTime);
-
-            if (!autoCancelled) {
-                const finalSignature = getFrameSignature();
-
-                const finalDifference = lastCapturedSignature
-                    ? compareFrames(
-                        lastCapturedSignature,
-                        finalSignature
-                    )
-                    : 1;
-
-                if (
-                    !lastCapturedSignature ||
-                    (
-                        finalDifference >= SCENE_THRESHOLD &&
-                        finalTime - lastCapturedTime >= MIN_SCENE_GAP
-                    )
-                ) {
-                    const url = captureCurrentFrame();
-
-                    addFrame(
-                        url,
-                        player.videoWidth,
-                        player.videoHeight,
-                        "auto-scene-" + (frames.length + 1) + ".jpg",
-                        null,
-                        false
-                    );
-
-                    detected++;
-                }
-            }
         }
 
         render();
 
         if (autoCancelled) {
             setStatus(
-                "Automatic generation stopped. " +
+                "Generation stopped. " +
                 detected +
                 " still(s) were saved."
             );
         } else {
             setStatus(
-                "Automatic generation completed. " +
+                "Completed. " +
                 detected +
-                " still(s) detected."
+                " still(s) captured at " +
+                rate +
+                " still(s) per second."
             );
         }
     } catch (error) {
@@ -656,7 +582,7 @@ async function generateAutomaticStills() {
         render();
 
         setStatus(
-            "Scene detection error: " + error.message
+            "Generation error: " + error.message
         );
     } finally {
         try {
@@ -674,6 +600,7 @@ async function generateAutomaticStills() {
 
         $("manualMode").disabled = false;
         $("autoMode").disabled = false;
+        $("autoRate").disabled = false;
         $("stopAuto").disabled = true;
 
         setMode(currentMode);
@@ -699,7 +626,7 @@ $("stopAuto").addEventListener("click", () => {
     autoCancelled = true;
     $("stopAuto").disabled = true;
 
-    setStatus("Stopping scene detection...");
+    setStatus("Stopping still generation...");
 });
 
 // --------------------------------------------------
@@ -741,7 +668,7 @@ $("sceneImages").addEventListener("change", async e => {
     }
 
     $("imageStatus").textContent = added
-        ? `Added ${added} image(s) to the storyboard.`
+        ? `Added ${added} image(s).`
         : "No supported images were added.";
 
     e.target.value = "";
@@ -765,6 +692,7 @@ $("clearScenes").addEventListener("click", () => {
 
 // --------------------------------------------------
 // RENDER INDIVIDUAL STILLS
+// STORYBOARD IS NOT GENERATED HERE
 // --------------------------------------------------
 
 function render() {
@@ -773,10 +701,7 @@ function render() {
         frames.length > 0
     );
 
-    $("downloadAll").disabled =
-        $("downloadOriginal").disabled =
-        $("download684").disabled =
-        !frames.length;
+    $("downloadAll").disabled = !frames.length;
 
     $("clearScenes").disabled =
         !frames.length || autoRunning;
@@ -811,7 +736,7 @@ function render() {
         $("stills").appendChild(item);
     });
 
-    drawStoryboard();
+    invalidateStoryboard();
 }
 
 // --------------------------------------------------
@@ -824,6 +749,7 @@ function getCols() {
 
 // --------------------------------------------------
 // STORYBOARD PREVIEW
+// ONLY GENERATED WHEN BUTTON IS CLICKED
 // --------------------------------------------------
 
 function drawStoryboard() {
@@ -897,10 +823,27 @@ function drawStoryboard() {
     }
 }
 
-$("layout").addEventListener(
-    "change",
-    drawStoryboard
-);
+// Generate storyboard only on button click.
+$("generateStoryboard").addEventListener("click", () => {
+    if (!frames.length) return;
+
+    drawStoryboard();
+
+    storyboardGenerated = true;
+
+    $("downloadOriginal").disabled = false;
+    $("download684").disabled = false;
+
+    $("storyStatus").textContent =
+        "Storyboard generated successfully.";
+});
+
+// Update the preview layout only if it has already been generated.
+$("layout").addEventListener("change", () => {
+    if (!storyboardGenerated) return;
+
+    drawStoryboard();
+});
 
 // --------------------------------------------------
 // CREATE STORYBOARD CANVAS
@@ -978,6 +921,12 @@ async function makeBoard(width = null) {
 // --------------------------------------------------
 
 async function saveBoard(width, name) {
+    if (!storyboardGenerated) {
+        $("storyStatus").textContent =
+            "Generate the storyboard first.";
+        return;
+    }
+
     $("storyStatus").textContent =
         "Preparing storyboard...";
 
@@ -1034,10 +983,13 @@ async function frameToPNG(frame) {
 }
 
 // --------------------------------------------------
-// DOWNLOAD ALL SCENES AS ZIP
+// DOWNLOAD ALL STILLS AS ZIP
+// DOES NOT ADD STORYBOARD
 // --------------------------------------------------
 
 $("downloadAll").addEventListener("click", async () => {
+    if (!frames.length) return;
+
     if (!window.JSZip) {
         alert(
             "ZIP library could not load. Check your internet connection."
@@ -1046,9 +998,9 @@ $("downloadAll").addEventListener("click", async () => {
     }
 
     const zip = new JSZip();
-    const folder = zip.folder("office-tools");
+    const folder = zip.folder("office-tools-stills");
 
-    $("storyStatus").textContent = "Preparing ZIP...";
+    $("imageStatus").textContent = "Preparing stills ZIP...";
 
     try {
         for (let i = 0; i < frames.length; i++) {
@@ -1060,17 +1012,10 @@ $("downloadAll").addEventListener("click", async () => {
             );
         }
 
-        const storyboardBlob = await makeBoard();
-
-        folder.file(
-            "storyboard.png",
-            storyboardBlob
-        );
-
         const zipBlob = await zip.generateAsync(
             { type: "blob" },
             metadata => {
-                $("storyStatus").textContent =
+                $("imageStatus").textContent =
                     "Creating ZIP... " +
                     Math.round(metadata.percent) +
                     "%";
@@ -1082,17 +1027,17 @@ $("downloadAll").addEventListener("click", async () => {
         const link = document.createElement("a");
 
         link.href = url;
-        link.download = "office-tools-scenes.zip";
+        link.download = "office-tools-stills.zip";
         link.click();
 
         setTimeout(() => URL.revokeObjectURL(url), 1500);
 
-        $("storyStatus").textContent =
-            "ZIP downloaded successfully with numbered PNG scenes.";
+        $("imageStatus").textContent =
+            "All stills downloaded successfully as PNG files.";
     } catch (error) {
         console.error(error);
 
-        $("storyStatus").textContent =
+        $("imageStatus").textContent =
             "Could not create ZIP: " + error.message;
     }
 });
