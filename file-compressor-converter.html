@@ -302,7 +302,15 @@
 </head>
 
 <body>
-
+<script>
+(() => {
+    try {
+        if (localStorage.getItem("fitPlatformTheme") === "dark") {
+            document.body.classList.add("dark-mode");
+        }
+    } catch (error) {}
+})();
+</script>
 <main class="container">
 
 <header class="header">
@@ -580,6 +588,6 @@ document.getElementById("convertFile").addEventListener("change", function () {
             : "";
 });
 </script>
-
+<script src="site.js"></script>
 </body>
 </html>
