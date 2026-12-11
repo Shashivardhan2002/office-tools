@@ -24,27 +24,57 @@
             margin-top: 14px;
         }
 
+        /* Both buttons initially have blue gradient */
         .mode-buttons button {
             flex: 1;
             min-width: 130px;
-        }
 
-        .mode-buttons button.active {
-            background: var(--dark-blue);
+            background: linear-gradient(
+                120deg,
+                var(--light-blue) 0%,
+                var(--dark-blue) 100%
+            );
+
             color: #fff;
+            border: 1px solid var(--light-blue);
+
+            transition:
+                background 0.25s ease,
+                border-color 0.25s ease,
+                transform 0.2s ease;
         }
 
+        /* Selected button changes to pink gradient */
+        .mode-buttons button.active {
+            background: linear-gradient(
+                120deg,
+                #F03783 0%,
+                #D91668 100%
+            );
+
+            color: #fff;
+            border-color: #F03783;
+        }
+
+        /* Hover effect */
+        .mode-buttons button:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        /* Capture controls */
         .capture-controls button {
             flex: 1;
             min-width: 150px;
         }
 
+        /* Disabled buttons */
         .mode-buttons button:disabled,
         .capture-controls button:disabled {
             opacity: 0.5;
             cursor: not-allowed;
         }
 
+        /* Mode description */
         .mode-description {
             margin-top: 10px;
             padding: 12px;
@@ -55,6 +85,7 @@
             line-height: 1.5;
         }
 
+        /* Automatic progress */
         .auto-progress {
             width: 100%;
             height: 8px;
@@ -71,6 +102,7 @@
             transition: width 0.15s ease;
         }
 
+        /* Mobile */
         @media (max-width: 600px) {
             .mode-buttons,
             .capture-controls {
