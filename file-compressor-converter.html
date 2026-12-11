@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -285,7 +286,7 @@
             Choose a video and select your desired output format.
         </p>
 
-        <!-- Converter preview and individual progress -->
+        <!-- Converter preview and progress -->
         <div id="convertPreviewArea" class="hidden">
 
             <video id="convertPreview"
@@ -305,6 +306,7 @@
             <p id="convertItemStatus" class="preview-status"></p>
 
             <div class="preview-actions">
+
                 <button id="cancelConvertBtn"
                         type="button"
                         class="secondary hidden">
@@ -316,6 +318,7 @@
                    download>
                     Download converted video
                 </a>
+
             </div>
 
         </div>
@@ -483,8 +486,11 @@
 </main>
 
 <script src="site.js"></script>
+
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
 <script src="ffmpeg-helper.js"></script>
+
 <script src="compress-convert.js"></script>
 
 </body>
