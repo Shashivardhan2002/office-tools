@@ -995,9 +995,7 @@ textarea:focus-visible {
 ----------------------------------------- */
 
 body.video-scene-page button:not(.theme-toggle),
-body.video-scene-page .btn,
-body.video-scene-page button.secondary,
-body.video-scene-page .btn.secondary {
+body.video-scene-page .btn {
 
     background: #00129A !important;
     background-image: none !important;
@@ -1016,8 +1014,7 @@ body.video-scene-page .btn.secondary {
         transform .2s ease;
 }
 
-/* Remove decorative arrows and download symbols
-   added by the shared button stylesheet. */
+/* Remove shared decorative arrows and symbols. */
 
 body.video-scene-page button:not(.theme-toggle)::after,
 body.video-scene-page .btn::after,
@@ -1032,8 +1029,8 @@ body.video-scene-page .btn.secondary::before {
    HOVER - LIGHT BLUE
 ----------------------------------------- */
 
-body.video-scene-page button:not(.theme-toggle):not(:disabled):hover,
-body.video-scene-page .btn:not(:disabled):hover {
+body.video-scene-page button:not(.theme-toggle):not(:disabled):not(.active):not(.selected):not([aria-pressed="true"]):hover,
+body.video-scene-page .btn:not(:disabled):not(.active):not(.selected):not([aria-pressed="true"]):hover {
 
     background: #38BCF7 !important;
     background-image: none !important;
@@ -1068,7 +1065,7 @@ body.video-scene-page .btn[aria-pressed="true"] {
     box-shadow: none !important;
 }
 
-/* Keep selected buttons pink on hover. */
+/* Selected buttons stay pink on hover. */
 
 body.video-scene-page button.active:hover,
 body.video-scene-page button.selected:hover,
@@ -1113,6 +1110,10 @@ body.video-scene-page .still .dl {
     width: 34px;
     height: 34px;
 
+    min-width: 0;
+    min-height: 0;
+
+    margin: 0;
     padding: 0;
 
     opacity: 1 !important;
@@ -1140,8 +1141,6 @@ body.video-scene-page .still .dl {
         color .2s ease;
 }
 
-/* Download button hover. */
-
 body.video-scene-page .still .dl:hover {
 
     background: #38BCF7 !important;
@@ -1164,6 +1163,9 @@ body.video-scene-page .still-checkbox {
     width: 25px;
     height: 25px;
 
+    min-width: 25px;
+    min-height: 25px;
+
     margin: 0;
     padding: 0;
 
@@ -1174,14 +1176,16 @@ body.video-scene-page .still-checkbox {
     align-items: center;
     justify-content: center;
 
-    background: #FFFFFF;
+    background: #FFFFFF !important;
 
-    border: 2px solid #00129A;
+    border: 2px solid #00129A !important;
     border-radius: 6px;
 
     cursor: pointer;
 
     z-index: 6;
+
+    box-shadow: none !important;
 
     transition:
         background-color .2s ease,
@@ -1192,15 +1196,16 @@ body.video-scene-page .still-checkbox {
 
 body.video-scene-page .still-checkbox:checked {
 
-    background: #F03783;
-    border-color: #F03783;
+    background: #F03783 !important;
+    border-color: #F03783 !important;
 }
 
 /* Checkbox tick. */
 
 body.video-scene-page .still-checkbox:checked::after {
 
-    content: "✓";
+    content: "✓" !important;
+    display: block !important;
 
     color: #FFFFFF;
 
@@ -1213,7 +1218,7 @@ body.video-scene-page .still-checkbox:checked::after {
 
 body.video-scene-page .still-checkbox:hover {
 
-    border-color: #F03783;
+    border-color: #F03783 !important;
 }
 
 /* -----------------------------------------
@@ -1226,15 +1231,12 @@ body.video-scene-page .still.selected {
 
     box-shadow:
         0 0 0 2px rgba(240,55,131,.18);
-
 }
 
 /* -----------------------------------------
-   DARK MODE - KEEP SAME BUTTON COLORS
+   DARK MODE - SAME BUTTON COLORS
 ----------------------------------------- */
 
-body.video-scene-page.dark-mode button:not(.theme-toggle),
-body.video-scene-page.dark-mode .btn,
 body.dark-mode.video-scene-page button:not(.theme-toggle),
 body.dark-mode.video-scene-page .btn {
 
@@ -1248,8 +1250,8 @@ body.dark-mode.video-scene-page .btn {
 
 /* Dark-mode hover. */
 
-body.dark-mode.video-scene-page button:not(.theme-toggle):not(:disabled):hover,
-body.dark-mode.video-scene-page .btn:not(:disabled):hover {
+body.dark-mode.video-scene-page button:not(.theme-toggle):not(:disabled):not(.active):not(.selected):not([aria-pressed="true"]):hover,
+body.dark-mode.video-scene-page .btn:not(:disabled):not(.active):not(.selected):not([aria-pressed="true"]):hover {
 
     background: #38BCF7 !important;
     color: #00129A !important;
@@ -1264,6 +1266,20 @@ body.dark-mode.video-scene-page button[aria-pressed="true"],
 body.dark-mode.video-scene-page .btn.active,
 body.dark-mode.video-scene-page .btn.selected,
 body.dark-mode.video-scene-page .btn[aria-pressed="true"] {
+
+    background: #F03783 !important;
+    color: #FFFFFF !important;
+    border-color: #F03783 !important;
+}
+
+/* Dark-mode selected hover. */
+
+body.dark-mode.video-scene-page button.active:hover,
+body.dark-mode.video-scene-page button.selected:hover,
+body.dark-mode.video-scene-page button[aria-pressed="true"]:hover,
+body.dark-mode.video-scene-page .btn.active:hover,
+body.dark-mode.video-scene-page .btn.selected:hover,
+body.dark-mode.video-scene-page .btn[aria-pressed="true"]:hover {
 
     background: #F03783 !important;
     color: #FFFFFF !important;
@@ -1290,14 +1306,14 @@ body.dark-mode.video-scene-page .still .dl:hover {
 
 body.dark-mode.video-scene-page .still-checkbox {
 
-    background: #FFFFFF;
-    border-color: #38BCF7;
+    background: #FFFFFF !important;
+    border-color: #38BCF7 !important;
 }
 
 body.dark-mode.video-scene-page .still-checkbox:checked {
 
-    background: #F03783;
-    border-color: #F03783;
+    background: #F03783 !important;
+    border-color: #F03783 !important;
 }
 
 /* -----------------------------------------
