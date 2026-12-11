@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -12,7 +11,6 @@
 <link rel="stylesheet" href="site.css">
 
 <style>
-/* Main two-column layout */
 .tool-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -104,13 +102,9 @@
     opacity: .7;
 }
 
-.combined-target {
-    margin: 12px 0;
-}
-
 .result-list {
     display: grid;
-    gap: 10px;
+    gap: 12px;
     margin-top: 15px;
 }
 
@@ -123,6 +117,10 @@
 
 .result-item.success {
     border-color: #249b60;
+}
+
+.result-item.cancelled {
+    border-color: #c58b32;
 }
 
 .result-item strong {
@@ -140,24 +138,70 @@
     font-weight: 700;
 }
 
-.progress {
-    overflow: hidden;
+.preview-video {
+    display: block;
+    width: 100%;
+    max-height: 260px;
+    background: #000;
+    border-radius: 9px;
+    margin-top: 12px;
 }
 
-.progress span {
+.preview-card {
+    border: 1px solid var(--border, #ccc);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 12px;
+    min-width: 0;
+}
+
+.preview-card strong {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.preview-status {
+    font-size: 13px;
+    margin: 9px 0;
+    overflow-wrap: anywhere;
+}
+
+.preview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.preview-actions button,
+.preview-actions a {
+    margin: 0;
+}
+
+.preview-progress {
+    height: 9px;
+    background: var(--border, #ccc);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.preview-progress span {
     display: block;
     width: 0%;
     height: 100%;
+    background: #249b60;
     transition: width .2s ease;
 }
 
-.progress-label {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 7px;
-    font-size: 12px;
-    opacity: .8;
+.preview-progress span.indeterminate {
+    width: 35%;
+    animation: loadingSlide 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes loadingSlide {
+    from { transform: translateX(0); }
+    to { transform: translateX(185%); }
 }
 
 .hidden {
@@ -241,6 +285,41 @@
             Choose a video and select your desired output format.
         </p>
 
+        <!-- Converter preview and individual progress -->
+        <div id="convertPreviewArea" class="hidden">
+
+            <video id="convertPreview"
+                   class="preview-video"
+                   controls
+                   playsinline></video>
+
+            <div class="preview-progress">
+                <span id="convertItemProgress"></span>
+            </div>
+
+            <div class="progress-label">
+                <span id="convertItemProgressText">Ready</span>
+                <span id="convertItemPercent">0%</span>
+            </div>
+
+            <p id="convertItemStatus" class="preview-status"></p>
+
+            <div class="preview-actions">
+                <button id="cancelConvertBtn"
+                        type="button"
+                        class="secondary hidden">
+                    Cancel Conversion
+                </button>
+
+                <a id="convertDownload"
+                   class="btn hidden"
+                   download>
+                    Download converted video
+                </a>
+            </div>
+
+        </div>
+
         <div class="row" style="margin-top:14px">
 
             <div>
@@ -272,14 +351,6 @@
 
         <p id="convertStatus" class="status"></p>
 
-        <div class="download-area">
-            <a id="convertDownload"
-               class="btn hidden"
-               download>
-                Download converted video
-            </a>
-        </div>
-
     </section>
 
 
@@ -307,6 +378,9 @@
         <div id="compressList" class="hint" style="margin:12px 0">
             No videos selected.
         </div>
+
+        <!-- Individual video previews -->
+        <div id="compressionPreviews"></div>
 
         <h3 style="font-size:15px;margin-top:18px">
             Choose compression mode
@@ -341,7 +415,6 @@
 
         </div>
 
-        <!-- Individual target sizes -->
         <div id="individualTargets" class="individual-target">
 
             <p class="hint">Target size for each video (MB)</p>
@@ -350,7 +423,6 @@
 
         </div>
 
-        <!-- Combined target size -->
         <div id="combinedTargets" class="combined-target hidden">
 
             <label for="combinedTargetMb">
@@ -386,10 +458,8 @@
 
         <p id="compressStatus" class="status"></p>
 
-        <!-- Compression results -->
         <div id="compressionResults" class="result-list"></div>
 
-        <!-- Download buttons -->
         <div id="downloadArea" class="download-area hidden">
 
             <button id="downloadSingle" class="hidden">
@@ -413,11 +483,8 @@
 </main>
 
 <script src="site.js"></script>
-
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-
 <script src="ffmpeg-helper.js"></script>
-
 <script src="compress-convert.js"></script>
 
 </body>
