@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,15 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FIT TO PLATFORM Image Generator</title>
 <meta name="theme-color" content="#00129A">
-<!-- FTP favicon: self-contained SVG, so no separate image file is required -->
-<!--<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F03783'/%3E%3Cstop offset='.52' stop-color='%2338BCF7'/%3E%3Cstop offset='1' stop-color='%2300129A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='%2300129A'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='url(%23g)'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-size='21' font-weight='900' letter-spacing='-1.5' fill='white'%3EFTP%3C/text%3E%3C/svg%3E"> -->
+
 <link rel="icon" type="image/svg+xml" href="tt-favicon.svg">
-    
+
 <style>
 button,input,textarea,select {
     font-family:"Century Gothic",CenturyGothic,AppleGothic,sans-serif;
 }
-* { box-sizing:border-box; }
+
+* {
+    box-sizing:border-box;
+}
 
 :root {
     --pink:#F03783;
@@ -57,7 +60,10 @@ body {
     transition:background .25s ease,color .25s ease;
 }
 
-.container { max-width:1250px; margin:auto; }
+.container {
+    max-width:1250px;
+    margin:auto;
+}
 
 .header {
     display:flex;
@@ -100,8 +106,13 @@ body {
     transition:opacity .2s ease;
 }
 
-.theme-toggle .sun-icon { color:#C47A00; }
-.theme-toggle .moon-icon { color:#526783; }
+.theme-toggle .sun-icon {
+    color:#C47A00;
+}
+
+.theme-toggle .moon-icon {
+    color:#526783;
+}
 
 .theme-toggle .toggle-thumb {
     position:absolute;
@@ -118,16 +129,31 @@ body {
 body.dark-mode .theme-toggle {
     background:linear-gradient(#172747,#172747) padding-box,var(--brand-gradient) border-box;
 }
+
 body.dark-mode .theme-toggle .toggle-thumb {
     transform:translateX(32px);
     background:#142238;
 }
-body.dark-mode .theme-toggle .sun-icon { opacity:.55; }
-body.dark-mode .theme-toggle .moon-icon { color:#DDEBFF; }
-body:not(.dark-mode) .theme-toggle .sun-icon { color:#A96800; }
-body:not(.dark-mode) .theme-toggle .moon-icon { opacity:.55; }
 
-button:hover { filter:brightness(1.04); }
+body.dark-mode .theme-toggle .sun-icon {
+    opacity:.55;
+}
+
+body.dark-mode .theme-toggle .moon-icon {
+    color:#DDEBFF;
+}
+
+body:not(.dark-mode) .theme-toggle .sun-icon {
+    color:#A96800;
+}
+
+body:not(.dark-mode) .theme-toggle .moon-icon {
+    opacity:.55;
+}
+
+button:hover {
+    filter:brightness(1.04);
+}
 
 .download:hover {
     transform:translateY(-1px);
@@ -173,7 +199,10 @@ textarea,input[type="text"] {
     color:var(--text);
 }
 
-textarea { height:145px; resize:vertical; }
+textarea {
+    height:145px;
+    resize:vertical;
+}
 
 input::placeholder,textarea::placeholder {
     color:var(--muted);
@@ -202,9 +231,18 @@ small,.hint {
     font-size:13px;
     margin:9px 0 0;
 }
-#imageStatus.status-success { color:#16834A; }
-#imageStatus.status-error { color:#D13C4B; }
-#imageStatus.status-checking { color:var(--muted); }
+
+#imageStatus.status-success {
+    color:#16834A;
+}
+
+#imageStatus.status-error {
+    color:#D13C4B;
+}
+
+#imageStatus.status-checking {
+    color:var(--muted);
+}
 
 .filename-section {
     margin-top:18px;
@@ -262,7 +300,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
     box-shadow:0 9px 20px rgba(0,18,154,.24),0 0 0 3px rgba(240,55,131,.10);
 }
 
-.submit:hover::after { transform:translateX(4px); }
+.submit:hover::after {
+    transform:translateX(4px);
+}
 
 .submit:active {
     transform:translateY(0);
@@ -314,8 +354,14 @@ body.dark-mode .submit:hover {
     filter:brightness(1.08);
     box-shadow:0 9px 20px rgba(0,18,154,.22),0 0 0 3px rgba(56,188,247,.12);
 }
-.download:hover::before { transform:translateY(3px); }
-.download:active { transform:translateY(0); }
+
+.download:hover::before {
+    transform:translateY(3px);
+}
+
+.download:active {
+    transform:translateY(0);
+}
 
 body.dark-mode .download {
     border-color:rgba(56,188,247,.58);
@@ -337,7 +383,10 @@ body.dark-mode .download:hover {
     box-shadow:0 10px 28px rgba(0,18,154,.07);
 }
 
-.preview h3 { margin-top:0; color:var(--text); }
+.preview h3 {
+    margin-top:0;
+    color:var(--text);
+}
 
 .svg-wrapper {
     width:100%;
@@ -370,7 +419,8 @@ body.dark-mode .download:hover {
     min-height:18px;
 }
 
-/* Smooth radial theme reveal, originating at the theme button. */
+/* Theme transition */
+
 ::view-transition-group(root) {
     animation-duration:.72s;
     animation-timing-function:cubic-bezier(.22,.75,.2,1);
@@ -380,7 +430,10 @@ body.dark-mode .download:hover {
     animation:none;
     mix-blend-mode:normal;
 }
-::view-transition-old(root) { z-index:1; }
+
+::view-transition-old(root) {
+    z-index:1;
+}
 
 ::view-transition-new(root) {
     z-index:2;
@@ -389,7 +442,9 @@ body.dark-mode .download:hover {
 }
 
 @keyframes themeReveal {
-    to { clip-path:circle(150vmax at var(--theme-origin-x,96%) var(--theme-origin-y,4%)); }
+    to {
+        clip-path:circle(150vmax at var(--theme-origin-x,96%) var(--theme-origin-y,4%));
+    }
 }
 
 .theme-reveal-fallback {
@@ -403,21 +458,47 @@ body.dark-mode .download:hover {
 }
 
 @keyframes fallbackReveal {
-    to { clip-path:circle(150vmax at var(--theme-origin-x) var(--theme-origin-y)); }
+    to {
+        clip-path:circle(150vmax at var(--theme-origin-x) var(--theme-origin-y));
+    }
 }
 
 @media(prefers-reduced-motion:reduce) {
-    ::view-transition-group(root) { animation-duration:.01ms; }
-    ::view-transition-new(root) { animation-duration:.01ms; }
-    .theme-reveal-fallback { animation-duration:.01ms; }
+    ::view-transition-group(root) {
+        animation-duration:.01ms;
+    }
+
+    ::view-transition-new(root) {
+        animation-duration:.01ms;
+    }
+
+    .theme-reveal-fallback {
+        animation-duration:.01ms;
+    }
 }
 
 @media(max-width:700px) {
-    body { padding:12px; }
-    .input-section { grid-template-columns:1fr; }
-    .header { align-items:flex-start; }
-    .header h1 { max-width:65%; }
-    .theme-toggle { width:68px; height:36px; padding:3px; }
+    body {
+        padding:12px;
+    }
+
+    .input-section {
+        grid-template-columns:1fr;
+    }
+
+    .header {
+        align-items:flex-start;
+    }
+
+    .header h1 {
+        max-width:65%;
+    }
+
+    .theme-toggle {
+        width:68px;
+        height:36px;
+        padding:3px;
+    }
 }
 
 .brand {
@@ -432,7 +513,9 @@ body.dark-mode .download:hover {
     flex-shrink:0;
 }
 
-.brand h1 { margin:0; }
+.brand h1 {
+    margin:0;
+}
 
 .site-footer {
     margin-top:35px;
@@ -446,17 +529,30 @@ body.dark-mode .download:hover {
     gap:5px;
 }
 
-.site-footer strong { color:#00129A; }
-.heart { color:#F03783; }
-.footer-subtitle { font-size:11px; opacity:.75; }
+.site-footer strong {
+    color:#00129A;
+}
+
+.heart {
+    color:#F03783;
+}
+
+.footer-subtitle {
+    font-size:11px;
+    opacity:.75;
+}
 
 body.dark-mode .site-footer {
     border-top-color:rgba(56,188,247,.25);
     color:#aab6ca;
 }
-body.dark-mode .site-footer strong { color:#38BCF7; }
 
-/* Professional dark mode toggle */
+body.dark-mode .site-footer strong {
+    color:#38BCF7;
+}
+
+/* Professional theme toggle */
+
 .theme-toggle {
     position:relative;
     isolation:isolate;
@@ -475,7 +571,9 @@ body.dark-mode .site-footer strong { color:#38BCF7; }
     transition:background .35s ease,box-shadow .35s ease;
 }
 
-.theme-toggle::before { content:none; }
+.theme-toggle::before {
+    content:none;
+}
 
 .theme-icon {
     width:40px;
@@ -485,8 +583,15 @@ body.dark-mode .site-footer strong { color:#38BCF7; }
     transition:opacity .3s ease;
 }
 
-.sun-icon { color:#FFD43B; opacity:0; }
-.moon-icon { color:#38BCF7; opacity:1; }
+.sun-icon {
+    color:#FFD43B;
+    opacity:0;
+}
+
+.moon-icon {
+    color:#38BCF7;
+    opacity:1;
+}
 
 .theme-thumb {
     position:absolute;
@@ -510,13 +615,24 @@ body.dark-mode .site-footer strong { color:#38BCF7; }
     transition:opacity .25s ease,transform .3s ease;
 }
 
-.thumb-sun { color:#FFD43B; opacity:1; }
-.thumb-moon { color:#38BCF7; opacity:0; transform:scale(.7); }
+.thumb-sun {
+    color:#FFD43B;
+    opacity:1;
+}
+
+.thumb-moon {
+    color:#38BCF7;
+    opacity:0;
+    transform:scale(.7);
+}
 
 body:not(.dark-mode) .theme-toggle {
     background:linear-gradient(#ffffff,#ffffff) padding-box,linear-gradient(110deg,#F03783,#38BCF7,#00129A) border-box;
 }
-body:not(.dark-mode) .theme-thumb { background:#F03783; }
+
+body:not(.dark-mode) .theme-thumb {
+    background:#F03783;
+}
 
 body.dark-mode .theme-toggle {
     background:linear-gradient(#00129A,#00129A) padding-box,linear-gradient(110deg,#F03783,#38BCF7,#00129A) border-box;
@@ -529,14 +645,38 @@ body.dark-mode .theme-thumb {
     border-color:#38BCF7;
 }
 
-body.dark-mode .thumb-sun { opacity:0; transform:scale(.7); }
-body.dark-mode .thumb-moon { opacity:1; transform:scale(1); }
-body.dark-mode .sun-icon { opacity:1; }
-body.dark-mode .moon-icon { opacity:0; }
+body.dark-mode .thumb-sun {
+    opacity:0;
+    transform:scale(.7);
+}
 
-.theme-toggle:hover { box-shadow:0 4px 15px rgba(56,188,247,.2); }
-.theme-toggle:active { transform:scale(.97); }
-.theme-toggle:focus-visible { outline:2px solid #F03783; outline-offset:4px; }
+body.dark-mode .thumb-moon {
+    opacity:1;
+    transform:scale(1);
+}
+
+body.dark-mode .sun-icon {
+    opacity:1;
+}
+
+body.dark-mode .moon-icon {
+    opacity:0;
+}
+
+.theme-toggle:hover {
+    box-shadow:0 4px 15px rgba(56,188,247,.2);
+}
+
+.theme-toggle:active {
+    transform:scale(.97);
+}
+
+.theme-toggle:focus-visible {
+    outline:2px solid #F03783;
+    outline-offset:4px;
+}
+
+/* Navigation */
 
 .site-nav {
     display:flex;
@@ -563,7 +703,9 @@ body.dark-mode .moon-icon { opacity:0; }
     transition:background .2s,color .2s,border-color .2s;
 }
 
-.site-nav a:visited { color:var(--dark-blue); }
+.site-nav a:visited {
+    color:var(--dark-blue);
+}
 
 .site-nav a:hover {
     background:linear-gradient(120deg,var(--pink),var(--light-blue),var(--dark-blue));
@@ -580,13 +722,21 @@ body.dark-mode .site-nav a {
     background:var(--card);
     color:#F0F5FF;
 }
-body.dark-mode .site-nav a:visited { color:#F0F5FF; }
-body.dark-mode .site-nav a:hover { color:#fff; }
+
+body.dark-mode .site-nav a:visited {
+    color:#F0F5FF;
+}
+
+body.dark-mode .site-nav a:hover {
+    color:#fff;
+}
 </style>
 </head>
 
 <body>
-    <script>
+
+<!-- Restore the saved theme before the page content loads. -->
+<script>
 (() => {
     try {
         if (localStorage.getItem("fitPlatformTheme") === "dark") {
@@ -595,11 +745,20 @@ body.dark-mode .site-nav a:hover { color:#fff; }
     } catch (error) {}
 })();
 </script>
+
 <div class="container">
 
+    <!-- HEADER -->
     <div class="header">
+
         <div class="brand">
-            <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-label="FTP Logo">
+
+            <svg
+                class="brand-logo"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 64 64"
+                aria-label="FTP Logo"
+            >
                 <defs>
                     <linearGradient id="ftpGradient" x1="0" y1="0" x2="1" y2="1">
                         <stop offset="0" stop-color="#F03783"/>
@@ -607,75 +766,168 @@ body.dark-mode .site-nav a:hover { color:#fff; }
                         <stop offset="1" stop-color="#00129A"/>
                     </linearGradient>
                 </defs>
+
                 <rect width="64" height="64" rx="15" fill="#00129A"/>
                 <rect x="3" y="3" width="58" height="58" rx="13" fill="url(#ftpGradient)"/>
-                <text x="32" y="40" text-anchor="middle"
-                      font-family="Arial,sans-serif" font-size="21"
-                      font-weight="900" letter-spacing="-1.5" fill="white">FTP</text>
+
+                <text
+                    x="32"
+                    y="40"
+                    text-anchor="middle"
+                    font-family="Arial,sans-serif"
+                    font-size="21"
+                    font-weight="900"
+                    letter-spacing="-1.5"
+                    fill="white"
+                >FTP</text>
             </svg>
+
             <h1>FIT TO PLATFORM Image Generator</h1>
+
         </div>
 
-        <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode">
+        <button
+            id="themeToggle"
+            class="theme-toggle"
+            type="button"
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+        >
             <span class="theme-icon sun-icon">☀</span>
             <span class="theme-icon moon-icon">☾</span>
+
             <span class="theme-thumb">
                 <span class="thumb-sun">☀</span>
                 <span class="thumb-moon">☾</span>
             </span>
         </button>
+
     </div>
 
-    <!-- Navigation: Home only -->
+    <!-- NAVIGATION -->
     <nav class="site-nav" aria-label="Main navigation">
         <a href="home.html">Home</a>
     </nav>
 
+    <!-- INPUT SECTION -->
     <div class="input-section">
+
         <div>
-            <label for="inputText">Enter Text<span style="color:red;">*</span></label>
-            <textarea id="inputText" placeholder="Enter your text here..."></textarea>
+            <label for="inputText">
+                Enter Text<span style="color:red;">*</span>
+            </label>
+
+            <textarea
+                id="inputText"
+                placeholder="Enter your text here..."
+            ></textarea>
         </div>
 
         <div class="input-group">
-            <label for="imageInput">Upload Image<span style="color:red;">*</span></label>
-            <input type="file" id="imageInput" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
-            <small>Supported formats: PNG, JPG, JPEG. Maximum size: 10 MB.</small>
+
+            <label for="imageInput">
+                Upload Image<span style="color:red;">*</span>
+            </label>
+
+            <input
+                type="file"
+                id="imageInput"
+                accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+            >
+
+            <small>
+                Supported formats: PNG, JPG, JPEG. Maximum size: 10 MB.
+            </small>
+
             <p id="imageStatus" aria-live="polite"></p>
+
         </div>
+
     </div>
 
+    <!-- FILENAME -->
     <div class="filename-section">
-        <label for="fileNameInput">Filename <i>(only if you want to)</i></label>
-        <input type="text" id="fileNameInput" placeholder="Enter filename (optional)">
-        <small>Leave blank to use the default filename: FTP_image.png</small>
+
+        <label for="fileNameInput">
+            Filename <i>(only if you want to)</i>
+        </label>
+
+        <input
+            type="text"
+            id="fileNameInput"
+            placeholder="Enter filename (optional)"
+        >
+
+        <small>
+            Leave blank to use the default filename: FTP_image.png
+        </small>
+
     </div>
 
-    <button class="submit" id="generateButton" type="button" onclick="generatePreview()">
+    <!-- GENERATE BUTTON -->
+    <button
+        class="submit"
+        id="generateButton"
+        type="button"
+        onclick="generatePreview()"
+    >
         Submit
     </button>
 
     <div id="message" aria-live="polite"></div>
 
+    <!-- PREVIEW -->
     <div class="preview">
+
         <h3>Generated Preview</h3>
 
         <div class="svg-wrapper" id="previewArea">
+
             <svg viewBox="0 0 1035 195" xmlns="http://www.w3.org/2000/svg">
-                <rect class="preview-placeholder-bg" width="1035" height="195" fill="white"/>
+                <rect
+                    class="preview-placeholder-bg"
+                    width="1035"
+                    height="195"
+                    fill="white"
+                />
             </svg>
+
         </div>
 
         <div class="actions">
-            <button class="submit" type="button" onclick="downloadImage()">
+
+            <button
+                class="submit"
+                type="button"
+                onclick="downloadImage()"
+            >
                 Download PNG
             </button>
+
         </div>
+
     </div>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div>
+            Made with <span class="heart">♥</span> by
+            <strong>SP-BE US Team</strong>
+        </div>
+
+        <div class="footer-subtitle">
+            OFFICE TOOLS | FIT TO PLATFORM Image Generator
+        </div>
+    </footer>
+
 </div>
 
+<!-- IMAGE GENERATOR FUNCTIONALITY -->
 <script>
+"use strict";
+
 let uploadedImage = null;
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 // Existing circle positions and output dimensions are retained.
@@ -688,144 +940,146 @@ const circlePairs = [
 const centerY = 97.5;
 const radius = 90;
 
-// Restore the saved theme.
-(function initializeTheme() {
-    const savedTheme = localStorage.getItem("fitPlatformTheme");
-    if (savedTheme === "dark") {
-        document.body.classList.add("dark-mode");
-    }
-    updateThemeButton();
-})();
 
-// Theme toggle with expanding reveal animation.
-document.getElementById("themeToggle").addEventListener("click", function () {
-    const toggle = this;
-    if (toggle.disabled) return;
+// ==========================================
+// IMAGE VALIDATION AND UPLOAD
+// ==========================================
 
-    const rect = toggle.getBoundingClientRect();
-    const originX = rect.left + rect.width / 2;
-    const originY = rect.top + rect.height / 2;
-    const goingDark = !document.body.classList.contains("dark-mode");
-    const root = document.documentElement;
-
-    root.style.setProperty("--theme-origin-x",originX + "px");
-    root.style.setProperty("--theme-origin-y",originY + "px");
-    toggle.disabled = true;
-
-    const applyTheme = () => {
-        document.body.classList.toggle("dark-mode",goingDark);
-        localStorage.setItem("fitPlatformTheme",goingDark ? "dark" : "light");
-        updateThemeButton();
-    };
-
-    if (document.startViewTransition) {
-        const viewTransition = document.startViewTransition(applyTheme);
-        viewTransition.finished.finally(() => {
-            toggle.disabled = false;
-        });
-    } else {
-        const reveal = document.createElement("div");
-        reveal.className = "theme-reveal-fallback";
-        reveal.style.setProperty("--theme-origin-x",originX + "px");
-        reveal.style.setProperty("--theme-origin-y",originY + "px");
-        reveal.style.setProperty("--reveal-color",goingDark ? "#0B1022" : "#F7FAFF");
-        document.body.appendChild(reveal);
-
-        window.setTimeout(() => {
-            applyTheme();
-            reveal.remove();
-            toggle.disabled = false;
-        },730);
-    }
-});
-
-function updateThemeButton() {
-    const isDark = document.body.classList.contains("dark-mode");
-    const toggle = document.getElementById("themeToggle");
-
-    toggle.setAttribute("aria-pressed",String(isDark));
-    toggle.setAttribute(
-        "aria-label",
-        isDark ? "Switch to light mode" : "Switch to dark mode"
-    );
-    toggle.title = isDark ? "Switch to light mode" : "Switch to dark mode";
-}
-
-// Read and validate an uploaded PNG/JPG file.
 document.getElementById("imageInput").addEventListener("change",function () {
+
     const file = this.files && this.files[0];
+
     uploadedImage = null;
+
+    const imageStatus = document.getElementById("imageStatus");
+    const message = document.getElementById("message");
+
+    imageStatus.textContent = "";
+    imageStatus.className = "";
+    message.textContent = "";
 
     if (!file) return;
 
-    const allowedTypes = ["image/png","image/jpeg"];
+    const allowedTypes = [
+        "image/png",
+        "image/jpeg"
+    ];
+
     const validExtension = /\.(png|jpe?g)$/i.test(file.name);
 
     if (!allowedTypes.includes(file.type) || !validExtension) {
+
         this.value = "";
-        document.getElementById("imageStatus").textContent = "";
-        document.getElementById("message").textContent =
+
+        message.textContent =
             "Please select a PNG or JPG image.";
+
+        imageStatus.className = "status-error";
+
         return;
     }
 
     if (file.size > 10 * 1024 * 1024) {
+
         this.value = "";
-        document.getElementById("imageStatus").textContent = "";
-        document.getElementById("message").textContent =
+
+        message.textContent =
             "Image size should be below 10 MB.";
+
+        imageStatus.className = "status-error";
+
         return;
     }
+
+    imageStatus.textContent = "Checking image...";
+    imageStatus.className = "status-checking";
 
     const reader = new FileReader();
 
     reader.onload = function (event) {
+
         const img = new Image();
 
         img.onload = function () {
+
             uploadedImage = event.target.result;
-            document.getElementById("imageStatus").textContent =
+
+            imageStatus.textContent =
                 "Image uploaded successfully: " + file.name;
-            document.getElementById("message").textContent = "";
+
+            imageStatus.className = "status-success";
+
+            message.textContent = "";
         };
 
         img.onerror = function () {
+
             uploadedImage = null;
-            document.getElementById("message").textContent =
-                "Unable to read this image. Please try another file.";
+
+            imageStatus.textContent =
+                "Unable to load the selected image.";
+
+            imageStatus.className = "status-error";
         };
 
         img.src = event.target.result;
     };
 
     reader.onerror = function () {
+
         uploadedImage = null;
-        document.getElementById("message").textContent =
+
+        imageStatus.textContent =
             "Unable to read the selected file.";
+
+        imageStatus.className = "status-error";
     };
 
     reader.readAsDataURL(file);
+
 });
 
+
+// ==========================================
+// IMAGE CHECK
+// ==========================================
+
 async function getSelectedImage() {
+
     if (!uploadedImage) {
+
         document.getElementById("message").textContent =
             "Please upload a PNG or JPG image.";
+
         return null;
     }
+
     return uploadedImage;
 }
 
+
+// ==========================================
+// SVG HELPER
+// ==========================================
+
 function createSVG(tag,attributes = {}) {
+
     const element = document.createElementNS(SVG_NS,tag);
+
     Object.entries(attributes).forEach(([key,value]) => {
         element.setAttribute(key,value);
     });
+
     return element;
 }
 
-// Add text inside each blue circle with automatic wrapping and font reduction.
+
+// ==========================================
+// CIRCLE TEXT WRAPPING
+// ==========================================
+
 function addCircleText(svg,text,x,y,index) {
+
     const textRadius = 90;
     const padding = 13;
     const maxTextWidth = (textRadius - padding) * 2;
@@ -833,7 +1087,11 @@ function addCircleText(svg,text,x,y,index) {
 
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
-    const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+
+    const words = String(text || "")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
 
     if (!words.length) return;
 
@@ -842,46 +1100,69 @@ function addCircleText(svg,text,x,y,index) {
     let lineHeight = 0;
 
     function wrapAtSize(size) {
+
         ctx.font = `bold ${size}px Arial`;
+
         const result = [];
         let currentLine = "";
 
         words.forEach(word => {
+
             const parts = [];
             let remaining = word;
 
             while (ctx.measureText(remaining).width > maxTextWidth) {
+
                 let cut = 1;
+
                 while (
                     cut < remaining.length &&
                     ctx.measureText(remaining.slice(0,cut + 1)).width <= maxTextWidth
                 ) {
                     cut++;
                 }
+
                 parts.push(remaining.slice(0,cut));
+
                 remaining = remaining.slice(cut);
             }
+
             parts.push(remaining);
 
             parts.forEach(part => {
-                const test = currentLine ? currentLine + " " + part : part;
+
+                const test = currentLine
+                    ? currentLine + " " + part
+                    : part;
 
                 if (ctx.measureText(test).width > maxTextWidth && currentLine) {
+
                     result.push(currentLine);
                     currentLine = part;
+
                 } else {
+
                     currentLine = test;
+
                 }
+
             });
+
         });
 
-        if (currentLine) result.push(currentLine);
+        if (currentLine) {
+            result.push(currentLine);
+        }
+
         return result;
     }
 
     for (fontSize = 17; fontSize >= 5; fontSize--) {
+
         lines = wrapAtSize(fontSize);
+
         lineHeight = fontSize * 1.2;
+
         const totalHeight = lines.length * lineHeight;
 
         if (
@@ -890,11 +1171,15 @@ function addCircleText(svg,text,x,y,index) {
         ) {
             break;
         }
+
     }
 
     ctx.font = `bold ${fontSize}px Arial`;
+
     lineHeight = fontSize * 1.2;
+
     const totalHeight = lines.length * lineHeight;
+
     const startY = y - totalHeight / 2 + lineHeight / 2;
 
     const textElement = createSVG("text",{
@@ -909,34 +1194,52 @@ function addCircleText(svg,text,x,y,index) {
     });
 
     lines.forEach((line,i) => {
+
         const tspan = createSVG("tspan",{
             x:x,
             y:startY + i * lineHeight
         });
+
         tspan.textContent = line;
+
         textElement.appendChild(tspan);
+
     });
 
     svg.appendChild(textElement);
+
 }
 
-// Generate the three circle pairs.
+
+// ==========================================
+// GENERATE PREVIEW
+// ==========================================
+
 async function generatePreview() {
+
     const text = document.getElementById("inputText").value.trim();
+
     const message = document.getElementById("message");
 
     if (!text) {
-        message.textContent = "Please enter some text.";
+
+        message.textContent =
+            "Please enter some text.";
+
         return;
     }
 
     message.textContent = "";
+
     const generateButton = document.getElementById("generateButton");
+
     generateButton.disabled = true;
     generateButton.textContent = "Generating...";
 
     try {
+
         const selectedImage = await getSelectedImage();
+
         if (!selectedImage) return;
 
         uploadedImage = selectedImage;
@@ -948,14 +1251,21 @@ async function generatePreview() {
 
         // White output background.
         svg.appendChild(createSVG("rect",{
-            x:0,y:0,width:1035,height:195,fill:"#FFFFFF"
+            x:0,
+            y:0,
+            width:1035,
+            height:195,
+            fill:"#FFFFFF"
         }));
 
         // Define circular image clipping paths.
         const defs = createSVG("defs");
 
         circlePairs.forEach((pair,index) => {
-            const clip = createSVG("clipPath",{id:"imageClip" + index});
+
+            const clip = createSVG("clipPath",{
+                id:"imageClip" + index
+            });
 
             clip.appendChild(createSVG("circle",{
                 cx:pair.grayX,
@@ -964,11 +1274,14 @@ async function generatePreview() {
             }));
 
             defs.appendChild(clip);
+
         });
 
         svg.appendChild(defs);
 
+        // Generate the three circle pairs.
         circlePairs.forEach((pair,index) => {
+
             // Grey circle.
             svg.appendChild(createSVG("circle",{
                 cx:pair.grayX,
@@ -990,7 +1303,7 @@ async function generatePreview() {
                 "clip-path":`url(#imageClip${index})`
             }));
 
-            // Blue circle is drawn after the image to cover the overlap.
+            // Blue circle.
             svg.appendChild(createSVG("circle",{
                 cx:pair.blueX,
                 cy:centerY,
@@ -1000,54 +1313,101 @@ async function generatePreview() {
                 "stroke-width":3
             }));
 
+            // Text inside blue circle.
             addCircleText(svg,text,pair.blueX,centerY,index);
+
         });
 
         const previewArea = document.getElementById("previewArea");
+
         previewArea.innerHTML = "";
+
         previewArea.classList.add("has-generated");
+
         previewArea.appendChild(svg);
+
         message.textContent = "";
+
+    } catch (error) {
+
+        console.error("Preview generation error:",error);
+
+        message.textContent =
+            "Unable to generate the preview. Please try again.";
+
     } finally {
+
         generateButton.disabled = false;
         generateButton.textContent = "Submit";
+
     }
+
 }
 
-// Export the generated SVG as a 1035 x 195 PNG.
+
+// ==========================================
+// DOWNLOAD PNG
+// ==========================================
+
 function downloadImage() {
+
     const svg = document.querySelector("#previewArea svg");
 
     if (!svg || !uploadedImage) {
+
         document.getElementById("message").textContent =
             "Please generate the preview first.";
+
         return;
     }
 
     const serializer = new XMLSerializer();
+
     const svgString = serializer.serializeToString(svg);
+
     const blob = new Blob([svgString],{
         type:"image/svg+xml;charset=utf-8"
     });
+
     const svgUrl = URL.createObjectURL(blob);
+
     const img = new Image();
 
     img.onload = function () {
+
         const canvas = document.createElement("canvas");
+
         canvas.width = 1035;
         canvas.height = 195;
 
         const ctx = canvas.getContext("2d");
+
         ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0,0,canvas.width,canvas.height);
-        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+
+        ctx.fillRect(
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        ctx.drawImage(
+            img,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
 
         canvas.toBlob(function (pngBlob) {
+
             URL.revokeObjectURL(svgUrl);
 
             if (!pngBlob) {
+
                 document.getElementById("message").textContent =
                     "Unable to create the PNG. Please try again.";
+
                 return;
             }
 
@@ -1058,34 +1418,47 @@ function downloadImage() {
             customName = customName.replace(/\.png$/i,"");
 
             const finalFileName = (customName || "FTP_image") + ".png";
+
             const pngUrl = URL.createObjectURL(pngBlob);
+
             const link = document.createElement("a");
 
             link.download = finalFileName;
             link.href = pngUrl;
+
             document.body.appendChild(link);
+
             link.click();
+
             link.remove();
 
-            setTimeout(() => URL.revokeObjectURL(pngUrl),1000);
+            setTimeout(() => {
+                URL.revokeObjectURL(pngUrl);
+            },1000);
+
             document.getElementById("message").textContent = "";
+
         },"image/png");
+
     };
 
     img.onerror = function () {
+
         URL.revokeObjectURL(svgUrl);
+
         document.getElementById("message").textContent =
             "Unable to export the image. Please generate the preview again.";
+
     };
 
     img.src = svgUrl;
+
 }
-    <script src="site.js"></script>
+
 </script>
 
-   <footer class="footer">
-        Made with ♥ by <strong>SP-BE US Team</strong> · OFFICE TOOLS | FIT TO PLATFORM Image Generator
-    </footer>
+<!-- SHARED THEME AND SITE SCRIPT: INCLUDE ONLY ONCE -->
+<script src="site.js"></script>
 
 </body>
 </html>
