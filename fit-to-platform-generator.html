@@ -79,6 +79,8 @@ body {
     font-size:clamp(22px,3vw,30px);
 }
 
+/* Theme toggle */
+
 .theme-toggle {
     width:68px;
     height:36px;
@@ -593,6 +595,8 @@ body.dark-mode .site-footer strong {
     opacity:1;
 }
 
+/* FIXED: White thumb in light mode */
+
 .theme-thumb {
     position:absolute;
     top:4px;
@@ -600,8 +604,8 @@ body.dark-mode .site-footer strong {
     width:42px;
     height:42px;
     border-radius:50%;
-    background:#F03783;
-    border:2px solid #ffffff;
+    background:#FFFFFF;
+    border:2px solid #E5EAF2;
     box-shadow:0 2px 9px rgba(0,18,154,.2);
     display:grid;
     place-items:center;
@@ -630,14 +634,18 @@ body:not(.dark-mode) .theme-toggle {
     background:linear-gradient(#ffffff,#ffffff) padding-box,linear-gradient(110deg,#F03783,#38BCF7,#00129A) border-box;
 }
 
+/* FIXED: Keep the light-mode thumb white */
+
 body:not(.dark-mode) .theme-thumb {
-    background:#F03783;
+    background:#FFFFFF;
 }
 
 body.dark-mode .theme-toggle {
     background:linear-gradient(#00129A,#00129A) padding-box,linear-gradient(110deg,#F03783,#38BCF7,#00129A) border-box;
     box-shadow:0 0 12px rgba(56,188,247,.16);
 }
+
+/* Dark-mode thumb remains dark blue */
 
 body.dark-mode .theme-thumb {
     transform:translateX(48px);
