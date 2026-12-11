@@ -10,6 +10,79 @@
 
     <link rel="icon" type="image/svg+xml" href="tt-favicon.svg">
     <link rel="stylesheet" href="site.css">
+
+    <style>
+        /* ----------------------------------------
+           VIDEO MODE CONTROLS
+        ---------------------------------------- */
+
+        .mode-buttons,
+        .capture-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .mode-buttons button {
+            flex: 1;
+            min-width: 130px;
+        }
+
+        .mode-buttons button.active {
+            background: var(--dark-blue);
+            color: #fff;
+        }
+
+        .capture-controls button {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .mode-buttons button:disabled,
+        .capture-controls button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .mode-description {
+            margin-top: 10px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .auto-progress {
+            width: 100%;
+            height: 8px;
+            margin-top: 12px;
+            overflow: hidden;
+            border-radius: 20px;
+            background: var(--border);
+        }
+
+        .auto-progress-bar {
+            width: 0;
+            height: 100%;
+            background: var(--pink);
+            transition: width 0.15s ease;
+        }
+
+        @media (max-width: 600px) {
+            .mode-buttons,
+            .capture-controls {
+                flex-direction: column;
+            }
+
+            .mode-buttons button,
+            .capture-controls button {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -70,28 +143,33 @@
             </h2>
 
             <label class="dropzone" for="videoFile">
-                Choose or drop an MP4 video
+                Choose or drop an MP4 or MOV video
 
                 <input
                     id="videoFile"
                     type="file"
-                    accept="video/mp4,.mp4"
+                    accept="video/mp4,video/quicktime,.mp4,.mov"
                     hidden
                 >
             </label>
 
             <p id="fileInfo" class="hint">
-                MP4 files only. Capture frames from the video, or add images using the panel beside it.
+                MP4 and MOV files. Capture individual frames manually or automatically detect scene changes.
             </p>
 
+            <!-- VIDEO PLAYER -->
             <div class="video-wrap" style="margin-top:14px">
+
                 <video
                     id="player"
                     controls
                     playsinline
+                    preload="metadata"
                 ></video>
+
             </div>
 
+            <!-- VIDEO SEEK -->
             <div style="margin-top:14px">
 
                 <label for="seek">
@@ -113,12 +191,81 @@
                         00:00 / 00:00
                     </span>
 
-                    <button id="capture" disabled type="button">
-                        ＋ Capture current frame
-                    </button>
-
                 </div>
 
+            </div>
+
+            <!-- MODE SELECTION -->
+            <div class="mode-buttons">
+
+                <button
+                    id="manualMode"
+                    class="active"
+                    type="button"
+                >
+                    Manual Mode
+                </button>
+
+                <button
+                    id="autoMode"
+                    class="secondary"
+                    type="button"
+                >
+                    Automatic Mode
+                </button>
+
+            </div>
+
+            <!-- MODE DESCRIPTION -->
+            <div
+                class="mode-description"
+                id="modeDescription"
+            >
+                <strong>Manual Mode:</strong>
+                Play, pause or seek through the video and capture the exact frame you want.
+            </div>
+
+            <!-- CAPTURE CONTROLS -->
+            <div class="capture-controls">
+
+                <button
+                    id="capture"
+                    type="button"
+                    disabled
+                >
+                    ＋ Capture current frame
+                </button>
+
+                <button
+                    id="generateAuto"
+                    class="secondary"
+                    type="button"
+                    disabled
+                >
+                    Generate Stills Automatically
+                </button>
+
+                <button
+                    id="stopAuto"
+                    class="secondary"
+                    type="button"
+                    disabled
+                >
+                    Stop
+                </button>
+
+            </div>
+
+            <!-- AUTOMATIC PROGRESS -->
+            <div
+                class="auto-progress"
+                id="autoProgress"
+                hidden
+            >
+                <div
+                    class="auto-progress-bar"
+                    id="autoProgressBar"
+                ></div>
             </div>
 
             <div
@@ -149,7 +296,7 @@
             </label>
 
             <p class="hint">
-                Add existing scene images directly. They will be included with any video frames you capture, in the order they are added.
+                Add existing scene images directly. They will be included with any manually captured or automatically detected video stills, in the order they are added.
             </p>
 
             <div class="row" style="margin-top:12px">
