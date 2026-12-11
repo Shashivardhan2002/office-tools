@@ -11,9 +11,10 @@ let autoCancelled = false;
 
 const player = $("player");
 
-const AUTO_SAMPLE_INTERVAL = 0.5;
-const SCENE_THRESHOLD = 0.28;
-const MIN_SCENE_GAP = 1.5;
+// More sensitive automatic detection
+const AUTO_SAMPLE_INTERVAL = 0.2;
+const SCENE_THRESHOLD = 0.015;
+const MIN_SCENE_GAP = 0.2;
 
 // --------------------------------------------------
 // UTILITIES
@@ -125,7 +126,14 @@ $("autoMode").addEventListener("click", () => {
 // ADD FRAME
 // --------------------------------------------------
 
-function addFrame(url, w, h, sourceName = "scene", blob = null) {
+function addFrame(
+    url,
+    w,
+    h,
+    sourceName = "scene",
+    blob = null,
+    refresh = true
+) {
     frames.push({
         url,
         w,
@@ -134,7 +142,7 @@ function addFrame(url, w, h, sourceName = "scene", blob = null) {
         blob
     });
 
-    render();
+    if (refresh) render();
 }
 
 // --------------------------------------------------
@@ -372,33 +380,33 @@ $("capture").addEventListener("click", () => {
 // AUTOMATIC SCENE DETECTION
 // --------------------------------------------------
 
+const signatureCanvas = document.createElement("canvas");
+
+signatureCanvas.width = 64;
+signatureCanvas.height = 36;
+
+const signatureContext = signatureCanvas.getContext("2d", {
+    willReadFrequently: true
+});
+
 function getFrameSignature() {
-    const canvas = document.createElement("canvas");
-
-    canvas.width = 64;
-    canvas.height = 36;
-
-    const ctx = canvas.getContext("2d", {
-        willReadFrequently: true
-    });
-
-    ctx.drawImage(
+    signatureContext.drawImage(
         player,
         0,
         0,
-        canvas.width,
-        canvas.height
+        signatureCanvas.width,
+        signatureCanvas.height
     );
 
-    const pixels = ctx.getImageData(
+    const pixels = signatureContext.getImageData(
         0,
         0,
-        canvas.width,
-        canvas.height
+        signatureCanvas.width,
+        signatureCanvas.height
     ).data;
 
     const signature = new Uint8Array(
-        canvas.width * canvas.height
+        signatureCanvas.width * signatureCanvas.height
     );
 
     for (let i = 0, p = 0; i < pixels.length; i += 4) {
@@ -504,14 +512,14 @@ async function generateAutomaticStills() {
     $("generateAuto").disabled = true;
     $("stopAuto").disabled = false;
 
-    let previousSignature = null;
+    let lastCapturedSignature = null;
     let lastCapturedTime = -Infinity;
     let detected = 0;
 
     const totalDuration = player.duration;
 
     try {
-        setStatus("Starting automatic scene detection...");
+        setStatus("Starting sensitive scene detection...");
 
         for (
             let time = 0;
@@ -526,31 +534,49 @@ async function generateAutomaticStills() {
 
             const signature = getFrameSignature();
 
-            const difference = previousSignature
-                ? compareFrames(previousSignature, signature)
+            // Compare with the LAST CAPTURED frame.
+            // This also detects gradual visual changes.
+            const difference = lastCapturedSignature
+                ? compareFrames(
+                    lastCapturedSignature,
+                    signature
+                )
                 : 1;
 
-            const isFirstFrame = previousSignature === null;
+            const isFirstFrame =
+                lastCapturedSignature === null;
 
-            const isSceneChange =
-                difference >= SCENE_THRESHOLD &&
+            const enoughTimePassed =
                 time - lastCapturedTime >= MIN_SCENE_GAP;
 
-            if (isFirstFrame || isSceneChange) {
+            const isVisualChange =
+                difference >= SCENE_THRESHOLD;
+
+            if (
+                isFirstFrame ||
+                (enoughTimePassed && isVisualChange)
+            ) {
                 const url = captureCurrentFrame();
 
                 addFrame(
                     url,
                     player.videoWidth,
                     player.videoHeight,
-                    "auto-scene-" + (frames.length + 1) + ".jpg"
+                    "auto-scene-" + (frames.length + 1) + ".jpg",
+                    null,
+                    false
                 );
 
+                lastCapturedSignature = signature;
                 lastCapturedTime = time;
                 detected++;
-            }
 
-            previousSignature = signature;
+                // Refresh the stills display periodically
+                // instead of rebuilding it for every frame.
+                if (detected % 5 === 0) {
+                    render();
+                }
+            }
 
             const progress = Math.min(
                 100,
@@ -565,6 +591,51 @@ async function generateAutomaticStills() {
                 " still(s) found"
             );
         }
+
+        // Include the final video frame if it is different
+        // from the last captured frame.
+        if (!autoCancelled && totalDuration > 0) {
+            const finalTime = Math.max(
+                0,
+                totalDuration - 0.05
+            );
+
+            await seekTo(finalTime);
+
+            if (!autoCancelled) {
+                const finalSignature = getFrameSignature();
+
+                const finalDifference = lastCapturedSignature
+                    ? compareFrames(
+                        lastCapturedSignature,
+                        finalSignature
+                    )
+                    : 1;
+
+                if (
+                    !lastCapturedSignature ||
+                    (
+                        finalDifference >= SCENE_THRESHOLD &&
+                        finalTime - lastCapturedTime >= MIN_SCENE_GAP
+                    )
+                ) {
+                    const url = captureCurrentFrame();
+
+                    addFrame(
+                        url,
+                        player.videoWidth,
+                        player.videoHeight,
+                        "auto-scene-" + (frames.length + 1) + ".jpg",
+                        null,
+                        false
+                    );
+
+                    detected++;
+                }
+            }
+        }
+
+        render();
 
         if (autoCancelled) {
             setStatus(
@@ -582,6 +653,8 @@ async function generateAutomaticStills() {
     } catch (error) {
         console.error(error);
 
+        render();
+
         setStatus(
             "Scene detection error: " + error.message
         );
@@ -591,7 +664,10 @@ async function generateAutomaticStills() {
                 Math.min(originalTime, totalDuration)
             );
         } catch (error) {
-            console.warn("Could not restore video position.", error);
+            console.warn(
+                "Could not restore video position.",
+                error
+            );
         }
 
         autoRunning = false;
