@@ -164,6 +164,16 @@ function setMode(mode) {
         modeChosen && mode === "auto"
     );
 
+    $("manualMode").setAttribute(
+        "aria-pressed",
+        String(modeChosen && mode === "manual")
+    );
+
+    $("autoMode").setAttribute(
+        "aria-pressed",
+        String(modeChosen && mode === "auto")
+    );
+
     const videoReady =
         player.readyState >= 2 &&
         player.videoWidth > 0;
@@ -880,7 +890,6 @@ function render() {
         checkbox.title =
             "Select this still for the storyboard";
 
-        // CHECKBOX POSITION AND APPEARANCE
         checkbox.style.position = "absolute";
         checkbox.style.top = "10px";
         checkbox.style.left = "10px";
@@ -895,13 +904,15 @@ function render() {
         });
 
         // INDIVIDUAL DOWNLOAD BUTTON
+        // DOWN ARROW ONLY - NO DOWNLOAD TEXT
         const link = document.createElement("a");
 
         link.className = "dl still-download";
         link.href = frame.url;
         link.download = getStillFilename(frame, index);
-        link.title = "Download this still";
-        link.textContent = "⬇";
+        link.title = "Download still";
+        link.setAttribute("aria-label", "Download still");
+        link.textContent = "↓";
 
         // Use CSS theme colours instead of inline gradients
         link.style.position = "relative";
