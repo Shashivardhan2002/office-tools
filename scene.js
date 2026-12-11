@@ -154,7 +154,6 @@ function setMode(mode) {
 
     currentMode = mode;
 
-    // Show stills-per-second dropdown only in Automatic Mode.
     $("autoRateControl").hidden = mode !== "auto";
 
     $("manualMode").classList.toggle(
@@ -311,8 +310,6 @@ $("videoFile").addEventListener("change", e => {
 
 // --------------------------------------------------
 // VIDEO READY
-// Uses the browser's built-in video controls.
-// No separate seek slider or time display.
 // --------------------------------------------------
 
 player.addEventListener("loadedmetadata", () => {
@@ -328,8 +325,15 @@ player.addEventListener("canplay", () => {
 });
 
 // --------------------------------------------------
-// CROP BLACK BARS FROM SIDES ONLY
-// TOP AND BOTTOM ARE NEVER CROPPED
+// REMOVE BLACK SPACE FROM SIDES ONLY
+//
+// IMPORTANT:
+// 1. Black space on the left and right is detected.
+// 2. Both sides must contain black bars.
+// 3. TOP AND BOTTOM ARE NEVER CROPPED.
+// 4. Narrow vertical video content is preserved.
+// 5. Actual vertical videos without black bars remain
+//    completely unchanged.
 // --------------------------------------------------
 
 function trimSideBars(canvas) {
@@ -344,10 +348,19 @@ function trimSideBars(canvas) {
         0, 0, w, h
     ).data;
 
+    // Check whether a column consists almost entirely
+    // of black pixels.
+
     function columnIsBlack(x) {
         let blackPixels = 0;
+        let samples = 0;
 
-        for (let y = 0; y < h; y++) {
+        const step = Math.max(
+            1,
+            Math.floor(h / 120)
+        );
+
+        for (let y = 0; y < h; y += step) {
             const i = (y * w + x) * 4;
 
             const luminance =
@@ -355,49 +368,81 @@ function trimSideBars(canvas) {
                 0.7152 * data[i + 1] +
                 0.0722 * data[i + 2];
 
-            if (luminance < 16) {
+            if (luminance < 24) {
                 blackPixels++;
             }
+
+            samples++;
         }
 
-        return blackPixels / h > 0.995;
+        return samples > 0 &&
+            blackPixels / samples >= 0.98;
     }
 
     let left = 0;
     let right = w - 1;
 
-    const limit = Math.floor(w * 0.2);
+    // Search up to 45% from each side.
+    // This allows vertical video surrounded by
+    // substantial black space to be detected.
 
-    while (left < limit && columnIsBlack(left)) {
+    const limit = Math.floor(w * 0.45);
+
+    while (
+        left < limit &&
+        columnIsBlack(left)
+    ) {
         left++;
     }
 
-    while (right > w - 1 - limit && columnIsBlack(right)) {
+    while (
+        right > w - 1 - limit &&
+        columnIsBlack(right)
+    ) {
         right--;
     }
 
-    if (left === 0 && right === w - 1) {
+    const leftBar = left;
+    const rightBar = w - 1 - right;
+
+    // Do not crop if only one side appears black.
+    // This avoids accidentally cutting actual content.
+
+    const minimumBar = Math.max(
+        2,
+        Math.floor(w * 0.015)
+    );
+
+    if (
+        leftBar < minimumBar ||
+        rightBar < minimumBar
+    ) {
         return canvas;
     }
 
-    if (right - left + 1 < w * 0.6) {
+    const newWidth = right - left + 1;
+
+    if (newWidth < w * 0.08) {
         return canvas;
     }
+
+    // No vertical cropping.
+    // Original height is retained exactly.
 
     const output = document.createElement("canvas");
 
-    output.width = right - left + 1;
+    output.width = newWidth;
     output.height = h;
 
     output.getContext("2d").drawImage(
         canvas,
         left,
         0,
-        output.width,
+        newWidth,
         h,
         0,
         0,
-        output.width,
+        newWidth,
         h
     );
 
@@ -428,6 +473,9 @@ function captureCurrentFrame() {
         canvas.width,
         canvas.height
     );
+
+    // Remove side black space only.
+    // Never crop the top or bottom.
 
     const clean = trimSideBars(canvas);
 
@@ -519,7 +567,6 @@ function seekTo(time) {
 
 // --------------------------------------------------
 // AUTOMATIC STILL GENERATION
-// CAPTURES N FRAMES PER SECOND
 // --------------------------------------------------
 
 async function generateAutomaticStills() {
@@ -825,7 +872,6 @@ function getStillFilename(frame, index) {
 
 // --------------------------------------------------
 // RENDER INDIVIDUAL STILLS
-// CHECKBOX OVERLAY + INDIVIDUAL DOWNLOAD
 // --------------------------------------------------
 
 function render() {
@@ -851,13 +897,11 @@ function render() {
             item.classList.add("selected");
         }
 
-        // STILL IMAGE
         const img = document.createElement("img");
 
         img.src = frame.url;
         img.alt = "Scene " + (index + 1);
 
-        // CHECKBOX OVERLAY
         const checkbox = document.createElement("input");
 
         checkbox.type = "checkbox";
@@ -876,7 +920,6 @@ function render() {
             updateSingleSelection(index, checkbox.checked);
         });
 
-        // INDIVIDUAL DOWNLOAD BUTTON
         const link = document.createElement("a");
 
         link.className = "dl still-download";
@@ -885,10 +928,6 @@ function render() {
         link.title = "Download still";
         link.setAttribute("aria-label", "Download still");
         link.textContent = "↓";
-
-        // IMPORTANT:
-        // Do not set position: relative here.
-        // CSS positions this button absolutely at the top-right.
 
         item.append(img, checkbox, link);
 
@@ -908,7 +947,7 @@ function getCols() {
 
 // --------------------------------------------------
 // STORYBOARD PREVIEW
-// ONLY SELECTED STILLS ARE INCLUDED
+// CENTRE EVERY INCOMPLETE ROW
 // --------------------------------------------------
 
 function drawStoryboard() {
@@ -939,10 +978,12 @@ function drawStoryboard() {
 
         row.className = "story-row";
 
-        row.style.display = "grid";
-        row.style.gridTemplateColumns =
-            `repeat(${cols}, minmax(0, 1fr))`;
+        // FLEXBOX CENTRES INCOMPLETE ROWS PRECISELY.
+        // This fixes the 2-image final row in 3-column layouts.
 
+        row.style.display = "flex";
+        row.style.justifyContent = "center";
+        row.style.alignItems = "flex-start";
         row.style.gap = "0";
         row.style.width = "100%";
         row.style.margin = "0";
@@ -950,19 +991,14 @@ function drawStoryboard() {
 
         const batch = selectedFrames.slice(i, i + cols);
 
-        const offset = batch.length < cols
-            ? Math.floor((cols - batch.length) / 2)
-            : 0;
-
-        batch.forEach((frame, j) => {
+        batch.forEach(frame => {
             const cell = document.createElement("div");
 
             cell.className = "story-cell";
 
-            cell.style.gridColumn =
-                String(offset + j + 1);
-
-            cell.style.width = "100%";
+            cell.style.flex = `0 0 ${100 / cols}%`;
+            cell.style.width = `${100 / cols}%`;
+            cell.style.maxWidth = `${100 / cols}%`;
             cell.style.minWidth = "0";
             cell.style.margin = "0";
             cell.style.padding = "0";
@@ -1044,7 +1080,7 @@ $("layout").addEventListener("change", () => {
 
 // --------------------------------------------------
 // CREATE STORYBOARD CANVAS
-// ONLY SELECTED STILLS ARE USED
+// CENTRE INCOMPLETE ROWS PRECISELY
 // --------------------------------------------------
 
 async function makeBoard(width = null) {
@@ -1096,14 +1132,20 @@ async function makeBoard(width = null) {
     let y = 0;
 
     for (const row of rows) {
-        const offset = row.batch.length < cols
-            ? Math.floor((cols - row.batch.length) / 2)
-            : 0;
+
+        // USE HALF-COLUMN OFFSETS.
+        // Math.floor() previously caused the 2-image
+        // final row to remain left-aligned in 3 columns.
+
+        const offset =
+            (cols - row.batch.length) * cellW / 2;
 
         row.batch.forEach((img, j) => {
+            const x = offset + j * cellW;
+
             ctx.drawImage(
                 img,
-                (offset + j) * cellW,
+                x,
                 y,
                 cellW,
                 row.heights[j]
@@ -1190,7 +1232,6 @@ async function frameToPNG(frame) {
 
 // --------------------------------------------------
 // DOWNLOAD ALL STILLS AS ZIP
-// INCLUDES ALL STILLS, SELECTED OR NOT
 // --------------------------------------------------
 
 $("downloadAll").addEventListener("click", async () => {
