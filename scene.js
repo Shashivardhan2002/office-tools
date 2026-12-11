@@ -901,7 +901,7 @@ function render() {
         link.href = frame.url;
         link.download = getStillFilename(frame, index);
         link.title = "Download this still";
-        link.textContent = "Download";
+        link.textContent = "⬇";
 
         // Use CSS theme colours instead of inline gradients
         link.style.position = "relative";
