@@ -251,6 +251,49 @@ small,.hint {
     max-width:100%;
 }
 
+/* Font size slider - added */
+
+.font-size-section {
+    margin-top:18px;
+    max-width:100%;
+    padding:16px 18px;
+    border:1px solid var(--light-blue);
+    border-radius:10px;
+    background:var(--card);
+}
+
+.font-size-heading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:10px;
+}
+
+.font-size-heading label {
+    margin:0;
+}
+
+#fontSizeValue {
+    color:var(--pink);
+    font-weight:bold;
+    font-size:15px;
+    white-space:nowrap;
+}
+
+#fontSizeSlider {
+    display:block;
+    width:100%;
+    height:8px;
+    margin:12px 0;
+    cursor:pointer;
+    accent-color:var(--pink);
+}
+
+.font-size-hint {
+    margin-top:2px;
+}
+
 button {
     border:none;
     border-radius:7px;
@@ -845,6 +888,30 @@ body.dark-mode .site-nav a:hover {
 
     </div>
 
+    <!-- FONT SIZE SLIDER - ADDED -->
+    <div class="font-size-section">
+
+        <div class="font-size-heading">
+            <label for="fontSizeSlider">Adjust Text Size</label>
+            <span id="fontSizeValue">17 px</span>
+        </div>
+
+        <input
+            type="range"
+            id="fontSizeSlider"
+            min="5"
+            max="30"
+            step="1"
+            value="17"
+        >
+
+        <small class="font-size-hint">
+            Adjust the text size inside the blue circles.
+            Text will automatically shrink if required to fit.
+        </small>
+
+    </div>
+
     <!-- GENERATE BUTTON -->
     <button
         class="submit"
@@ -920,6 +987,18 @@ const circlePairs = [
 
 const centerY = 97.5;
 const radius = 90;
+
+
+// ==========================================
+// FONT SIZE SLIDER - ADDED
+// ==========================================
+
+const fontSizeSlider = document.getElementById("fontSizeSlider");
+const fontSizeValue = document.getElementById("fontSizeValue");
+
+fontSizeSlider.addEventListener("input",function () {
+    fontSizeValue.textContent = this.value + " px";
+});
 
 
 // ==========================================
@@ -1076,7 +1155,10 @@ function addCircleText(svg,text,x,y,index) {
 
     if (!words.length) return;
 
-    let fontSize = 17;
+    // Read the selected slider value.
+    const selectedFontSize = Number(fontSizeSlider.value) || 17;
+
+    let fontSize = selectedFontSize;
     let lines = [];
     let lineHeight = 0;
 
@@ -1138,13 +1220,16 @@ function addCircleText(svg,text,x,y,index) {
         return result;
     }
 
-    for (fontSize = 17; fontSize >= 5; fontSize--) {
+    // Start with the slider value and shrink only when necessary.
+    for (fontSize = selectedFontSize; fontSize >= 5; fontSize--) {
 
         lines = wrapAtSize(fontSize);
 
         lineHeight = fontSize * 1.2;
 
         const totalHeight = lines.length * lineHeight;
+
+        ctx.font = `bold ${fontSize}px Arial`;
 
         if (
             totalHeight <= maxTextHeight &&
