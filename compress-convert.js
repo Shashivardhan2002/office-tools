@@ -51,20 +51,33 @@ function setProgress(type, percentage, message) {
     const value = Math.max(0, Math.min(100, percentage));
 
     el(type + "Progress").style.width = value + "%";
-    el(type + "ProgressPercent").textContent = Math.round(value) + "%";
+    el(type + "ProgressPercent").textContent =
+        Math.round(value) + "%";
+
     el(type + "ProgressText").textContent = message;
 }
 
 function getDuration(file) {
     return new Promise(resolve => {
         const url = URL.createObjectURL(file);
-        const video = document.createElement("video");
 
-        video.preload = "metadata";
+        // Used only to read metadata.
+        // This element is never added to the page or displayed.
+        const metadataReader = document.createElement("video");
 
-        video.onloadedmetadata = () => {
-            const duration = video.duration;
+        metadataReader.preload = "metadata";
+        metadataReader.muted = true;
+        metadataReader.controls = false;
+
+        const cleanup = () => {
             URL.revokeObjectURL(url);
+            metadataReader.removeAttribute("src");
+            metadataReader.load();
+        };
+
+        metadataReader.onloadedmetadata = () => {
+            const duration = metadataReader.duration;
+            cleanup();
 
             resolve(
                 Number.isFinite(duration) && duration > 0
@@ -73,12 +86,12 @@ function getDuration(file) {
             );
         };
 
-        video.onerror = () => {
-            URL.revokeObjectURL(url);
+        metadataReader.onerror = () => {
+            cleanup();
             resolve(60);
         };
 
-        video.src = url;
+        metadataReader.src = url;
     });
 }
 
@@ -112,10 +125,6 @@ function setItemLoading(ui, message) {
     ui.progressText.textContent = message;
 }
 
-function setItemStatus(ui, message) {
-    ui.status.textContent = message;
-}
-
 function revokeConvertDownload() {
     if (convertDownloadUrl) {
         URL.revokeObjectURL(convertDownloadUrl);
@@ -125,7 +134,7 @@ function revokeConvertDownload() {
 
 
 // ==========================================
-// FFmpeg PROGRESS LISTENER
+// FFMPEG PROGRESS LISTENER
 // ==========================================
 
 function attachFFmpegProgress(ffmpeg, callback) {
@@ -184,6 +193,10 @@ el("convertFile").addEventListener("change", event => {
 
     el("convertInfo").textContent =
         convertFile.name + " · " + formatBytes(convertFile.size);
+
+    el("convertItemName").textContent = convertFile.name;
+    el("convertItemSize").textContent =
+        "Original size: " + formatBytes(convertFile.size);
 
     el("convertTask").classList.remove("hidden");
 
@@ -484,8 +497,8 @@ document.querySelectorAll(
 
 
 // ==========================================
-// CREATE VIDEO PREVIEW CARDS
-// Names and sizes only - no video player
+// CREATE TEXT-ONLY VIDEO PREVIEW CARDS
+// No player, no thumbnail, no playback
 // ==========================================
 
 function createCompressionPreview(file, index) {
@@ -730,8 +743,9 @@ async function calculateTargets() {
         return targets;
     }
 
-    // Same target for EVERY video.
-    // Do not divide the target by the number of selected videos.
+    // The same target is applied separately to EVERY video.
+    // It is NOT divided by the number of selected videos.
+
     const targetMB = Number(el("combinedTargetMb").value);
 
     if (!Number.isFinite(targetMB) || targetMB <= 0) {
@@ -930,8 +944,6 @@ el("compressBtn").addEventListener("click", async () => {
             throw new Error("COMPRESSION_CANCELLED");
         }
 
-        let processedCount = 0;
-
         for (let index = 0; index < selectedFiles.length; index++) {
             const file = selectedFiles[index];
             const targetMB = targets[index];
@@ -943,7 +955,6 @@ el("compressBtn").addEventListener("click", async () => {
                 ui.status.textContent = "Video skipped.";
                 setItemProgress(ui, 0, "Cancelled");
                 ui.cancel.classList.add("hidden");
-                processedCount++;
                 continue;
             }
 
@@ -1126,12 +1137,6 @@ el("compressBtn").addEventListener("click", async () => {
 
                 ui.processing = false;
             }
-
-            processedCount++;
-
-            const completedCount = compressionUI.filter(
-                item => item.completed
-            ).length;
 
             const overallProgress =
                 ((index + 1) / selectedFiles.length) * 100;
