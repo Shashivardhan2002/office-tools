@@ -581,6 +581,8 @@ body.dark-mode .site-footer strong {
 </head>
 
 <body>
+
+<!-- EARLY THEME RESTORATION -->
 <script>
 (() => {
     try {
@@ -590,6 +592,7 @@ body.dark-mode .site-footer strong {
     } catch (error) {}
 })();
 </script>
+
 <main class="container">
 
     <!-- HEADER -->
@@ -629,7 +632,7 @@ body.dark-mode .site-footer strong {
 
     <!-- NAVIGATION -->
     <nav class="site-nav" aria-label="Main navigation">
-        <a href="home.html" aria-current="page">Home</a>
+        <a href="home.html">Home</a>
     </nav>
 
     <!-- AVAILABLE TOOLS -->
@@ -771,78 +774,8 @@ body.dark-mode .site-footer strong {
 
 </main>
 
-<script>
-/* =========================================
-   OFFICE TOOLS THEME CONTROLLER
-   VIEW TRANSITION API
-========================================= */
-
-(() => {
-
-    const key = "office-tools-theme";
-    const body = document.body;
-    const toggle = document.getElementById("themeToggle");
-
-    // Restore saved theme
-    try {
-        if (localStorage.getItem(key) === "dark") {
-            body.classList.add("dark-mode");
-        }
-    } catch (error) {}
-
-    if (!toggle) return;
-
-    function updateButton(dark) {
-
-        toggle.setAttribute("aria-pressed", String(dark));
-
-        toggle.setAttribute(
-            "aria-label",
-            dark ? "Switch to light mode" : "Switch to dark mode"
-        );
-
-        toggle.title = dark
-            ? "Switch to light mode"
-            : "Switch to dark mode";
-    }
-
-    updateButton(body.classList.contains("dark-mode"));
-
-    toggle.addEventListener("click", () => {
-
-        const dark = !body.classList.contains("dark-mode");
-
-        const applyTheme = () => {
-
-            body.classList.toggle("dark-mode", dark);
-
-            try {
-                localStorage.setItem(
-                    key,
-                    dark ? "dark" : "light"
-                );
-            } catch (error) {}
-
-        };
-
-        // Use View Transition API where supported
-        if (document.startViewTransition) {
-
-            document.startViewTransition(applyTheme);
-
-        } else {
-
-            // Fallback for browsers without View Transition support
-            applyTheme();
-
-        }
-
-        updateButton(dark);
-
-    });
-
-})();
-</script>
+<!-- SHARED SITE SCRIPT - LOAD ONLY ONCE -->
 <script src="site.js"></script>
+
 </body>
 </html>
