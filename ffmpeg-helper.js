@@ -1,1 +1,92 @@
-let ffmpegInstance=null,ffmpegLoading=null;async function getFFmpeg(onProgress=()=>{},onLog=()=>{}){if(ffmpegInstance)return ffmpegInstance;if(!ffmpegLoading){ffmpegLoading=(async()=>{if(location.protocol==='file:')throw new Error('Open this page through GitHub Pages or a local HTTP server. Browsers block FFmpeg workers on file:// pages (origin null).');const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');const f=new FFmpeg();f.on('progress',({progress})=>onProgress(Math.max(0,Math.min(100,Math.round(progress*100)))));f.on('log',({message})=>onLog(message));const core='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm';const worker=new URL('ffmpeg-worker/worker.js',document.baseURI).href;const [coreURL,wasmURL]=await Promise.all([toBlobURL(core+'/ffmpeg-core.js','text/javascript'),toBlobURL(core+'/ffmpeg-core.wasm','application/wasm')]);await f.load({coreURL,wasmURL,classWorkerURL:worker});ffmpegInstance=f;return f})().catch(err=>{ffmpegLoading=null;throw err})}return ffmpegLoading}function safeName(n){return(n||'video').replace(/\.[^.]+$/,'').replace(/[^a-z0-9_-]+/gi,'_').slice(0,70)||'video'}function fmtBytes(n){if(n<1024**2)return(n/1024).toFixed(1)+' KB';return(n/1024**2).toFixed(1)+' MB'}
+
+let ffmpegInstance = null;
+let ffmpegLoading = null;
+
+async function getFFmpeg(onProgress = () => {}, onLog = () => {}) {
+    if (ffmpegInstance) return ffmpegInstance;
+
+    if (!ffmpegLoading) {
+        ffmpegLoading = (async () => {
+            if (location.protocol === "file:") {
+                throw new Error(
+                    "Please open this page through GitHub Pages or a local HTTP server."
+                );
+            }
+
+            onLog("Downloading FFmpeg engine...");
+
+            const { FFmpeg } = await import(
+                "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js"
+            );
+
+            const { toBlobURL } = await import(
+                "https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js"
+            );
+
+            const ffmpeg = new FFmpeg();
+
+            ffmpeg.on("progress", ({ progress }) => {
+                onProgress(
+                    Math.max(0, Math.min(100, Math.round(progress * 100)))
+                );
+            });
+
+            ffmpeg.on("log", ({ message }) => {
+                onLog(message);
+            });
+
+            const core =
+                "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
+
+            const worker =
+                "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js";
+
+            onLog("Preparing FFmpeg WebAssembly...");
+
+            const [coreURL, wasmURL] = await Promise.all([
+                toBlobURL(
+                    core + "/ffmpeg-core.js",
+                    "text/javascript"
+                ),
+                toBlobURL(
+                    core + "/ffmpeg-core.wasm",
+                    "application/wasm"
+                )
+            ]);
+
+            onLog("Starting video engine...");
+
+            await ffmpeg.load({
+                coreURL,
+                wasmURL,
+                classWorkerURL: worker
+            });
+
+            ffmpegInstance = ffmpeg;
+
+            onLog("Video engine ready!");
+
+            return ffmpeg;
+        })().catch(error => {
+            ffmpegLoading = null;
+            throw error;
+        });
+    }
+
+    return ffmpegLoading;
+}
+
+function safeName(name) {
+    return (name || "video")
+        .replace(/\.[^.]+$/, "")
+        .replace(/[^a-z0-9_-]+/gi, "_")
+        .slice(0, 70) || "video";
+}
+
+function fmtBytes(bytes) {
+    if (bytes < 1024 ** 2) {
+        return (bytes / 1024).toFixed(1) + " KB";
+    }
+
+    return (bytes / 1024 ** 2).toFixed(1) + " MB";
+}
