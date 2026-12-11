@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -302,6 +303,8 @@
 </head>
 
 <body>
+
+<!-- Restore the saved theme before the page content renders -->
 <script>
 (() => {
     try {
@@ -311,6 +314,7 @@
     } catch (error) {}
 })();
 </script>
+
 <main class="container">
 
 <header class="header">
@@ -570,11 +574,15 @@
 
 </main>
 
+<!-- Load shared theme handler only once -->
 <script src="site.js"></script>
+
+<!-- Required libraries and tool scripts -->
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="ffmpeg-helper.js"></script>
 <script src="compress-convert.js"></script>
 
+<!-- Display selected converter file details as text only -->
 <script>
 document.getElementById("convertFile").addEventListener("change", function () {
     const file = this.files && this.files[0];
@@ -588,6 +596,6 @@ document.getElementById("convertFile").addEventListener("change", function () {
             : "";
 });
 </script>
-<script src="site.js"></script>
+
 </body>
 </html>
