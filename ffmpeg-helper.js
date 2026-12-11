@@ -1,7 +1,13 @@
+
+"use strict";
+
 let ffmpegInstance = null;
 let ffmpegLoading = null;
 
-async function getFFmpeg(onProgress = () => {}, onLog = () => {}) {
+async function getFFmpeg(
+    onProgress = () => {},
+    onLog = () => {}
+) {
 
     if (ffmpegInstance) {
         return ffmpegInstance;
@@ -19,38 +25,34 @@ async function getFFmpeg(onProgress = () => {}, onLog = () => {}) {
 
             onLog("Loading FFmpeg engine...");
 
-            // Load FFmpeg library
             const { FFmpeg } = await import(
                 "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js"
             );
 
-            // Load FFmpeg utilities
             const { toBlobURL } = await import(
                 "https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js"
             );
 
             const ffmpeg = new FFmpeg();
 
-            // Progress handler
             ffmpeg.on("progress", ({ progress }) => {
+
                 const percentage = Math.max(
                     0,
                     Math.min(100, Math.round(progress * 100))
                 );
 
                 onProgress(percentage);
+
             });
 
-            // Log handler
             ffmpeg.on("log", ({ message }) => {
                 onLog(message);
             });
 
-            // FFmpeg core
             const core =
                 "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
 
-            // GitHub Pages same-origin worker
             const worker =
                 window.location.origin +
                 "/office-tools/ffmpeg-worker/worker.js";
@@ -59,7 +61,6 @@ async function getFFmpeg(onProgress = () => {}, onLog = () => {}) {
 
             onLog("Downloading FFmpeg WebAssembly...");
 
-            // Load core files
             const [coreURL, wasmURL] = await Promise.all([
 
                 toBlobURL(
@@ -76,11 +77,14 @@ async function getFFmpeg(onProgress = () => {}, onLog = () => {}) {
 
             onLog("Initializing FFmpeg...");
 
-            // Initialize FFmpeg
             await ffmpeg.load({
+
                 coreURL: coreURL,
+
                 wasmURL: wasmURL,
+
                 classWorkerURL: worker
+
             });
 
             ffmpegInstance = ffmpeg;
@@ -91,7 +95,10 @@ async function getFFmpeg(onProgress = () => {}, onLog = () => {}) {
 
         })().catch(error => {
 
-            console.error("FFmpeg initialization error:", error);
+            console.error(
+                "FFmpeg initialization error:",
+                error
+            );
 
             ffmpegLoading = null;
 
@@ -102,10 +109,14 @@ async function getFFmpeg(onProgress = () => {}, onLog = () => {}) {
     }
 
     return ffmpegLoading;
+
 }
 
 
-// Safe filename
+// ==========================================
+// SAFE FILENAME
+// ==========================================
+
 function safeName(name) {
 
     return (name || "video")
@@ -116,7 +127,10 @@ function safeName(name) {
 }
 
 
-// File size formatter
+// ==========================================
+// FILE SIZE FORMATTER
+// ==========================================
+
 function fmtBytes(bytes) {
 
     if (bytes < 1024 ** 2) {
