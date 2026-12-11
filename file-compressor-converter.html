@@ -13,14 +13,15 @@
 
 <style>
 :root {
-    --accent-pink: #F03783;
-    --accent-blue: #2878E5;
-    --accent-yellow: #F5BD35;
+    --pink: #F03783;
+    --light-blue: #38BCF7;
+    --dark-blue: #00129A;
+
     --tool-progress-gradient: linear-gradient(
         90deg,
-        var(--accent-pink),
-        var(--accent-blue),
-        var(--accent-yellow)
+        var(--pink),
+        var(--light-blue),
+        var(--dark-blue)
     );
 }
 
@@ -129,11 +130,11 @@
 }
 
 .result-item.success {
-    border-color: var(--accent-blue);
+    border-color: var(--light-blue);
 }
 
 .result-item.cancelled {
-    border-color: var(--accent-yellow);
+    border-color: var(--pink);
 }
 
 .result-item strong {
@@ -147,13 +148,11 @@
 }
 
 .success-text {
-    color: var(--accent-blue);
+    color: var(--light-blue);
     font-weight: 700;
 }
 
-/* =========================================
-   VIDEO NAME + SIZE PREVIEW
-========================================= */
+/* VIDEO NAME + SIZE PREVIEW */
 
 .preview-card {
     border: 1px solid var(--border, #ccc);
@@ -195,9 +194,7 @@
     margin: 0;
 }
 
-/* =========================================
-   THREE-COLOUR PROGRESS BAR
-========================================= */
+/* THREE-COLOUR PROGRESS BARS */
 
 .preview-progress {
     height: 9px;
@@ -258,11 +255,11 @@
 }
 
 .completed-card {
-    border-color: var(--accent-blue);
+    border-color: var(--light-blue);
 }
 
 .cancel-one-btn {
-    border-color: var(--accent-pink);
+    border-color: var(--pink);
 }
 
 .cancel-all-area {
@@ -340,9 +337,7 @@
 
 <div class="tool-grid">
 
-    <!-- ==================================
-         VIDEO CONVERTER
-    =================================== -->
+    <!-- VIDEO CONVERTER -->
 
     <section class="card tool-card">
 
@@ -362,7 +357,8 @@
             Choose a video and select your desired output format.
         </p>
 
-        <!-- Filename, size and conversion progress only -->
+        <!-- TEXT-ONLY PREVIEW: NO VIDEO PLAYER -->
+
         <div id="convertTask" class="preview-card hidden">
 
             <strong id="convertItemName" class="preview-file-name">
@@ -436,9 +432,7 @@
     </section>
 
 
-    <!-- ==================================
-         VIDEO COMPRESSOR
-    =================================== -->
+    <!-- VIDEO COMPRESSOR -->
 
     <section class="card tool-card">
 
@@ -463,7 +457,8 @@
             No videos selected.
         </div>
 
-        <!-- Each video has its own progress, cancel and download -->
+        <!-- EACH VIDEO PREVIEW IS TEXT ONLY -->
+
         <div id="compressionPreviews"></div>
 
         <h3 style="font-size:15px;margin-top:18px">
@@ -521,7 +516,7 @@
                 value="10">
 
             <p class="hint">
-                This target applies separately to every selected video.
+                This target applies separately to every video.
                 For example, 50 MB with 3 videos means 50 MB per video.
             </p>
 
@@ -583,7 +578,7 @@
 <script src="compress-convert.js"></script>
 
 <script>
-/* Keep converter's selected filename and size in its preview card. */
+/* Converter filename and original file size only. */
 document.getElementById("convertFile").addEventListener("change", function () {
     const file = this.files && this.files[0];
 
@@ -591,7 +586,9 @@ document.getElementById("convertFile").addEventListener("change", function () {
         file ? file.name : "Selected video";
 
     document.getElementById("convertItemSize").textContent =
-        file ? "Original size: " + (file.size / (1024 * 1024)).toFixed(2) + " MB" : "";
+        file
+            ? "Original size: " + (file.size / (1024 * 1024)).toFixed(2) + " MB"
+            : "";
 });
 </script>
 
