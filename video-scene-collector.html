@@ -1,1 +1,152 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VIDEO SCENE Collector</title><link rel="icon" type="image/svg+xml" href="tt-favicon.svg"><link rel="stylesheet" href="site.css"></head><body><main class="container"><header class="header"><div class="brand-lockup"><img class="brand-logo" src="scene-logo.svg" alt="VIDEO SCENE Collector logo"><h1>VIDEO SCENE Collector</h1></div><button class="theme-toggle" id="themeToggle" aria-label="Switch theme" aria-pressed="false" type="button"><span class="theme-icon sun-icon">☀</span><span class="theme-icon moon-icon">☾</span><span class="toggle-thumb"></span></button></header><nav class="site-nav"><a href="home.html">Home</a><a href="fit-to-platform-generator.html">FIT TO PLATFORM Image Generator</a><a href="video-scene-collector.html" aria-current="page">VIDEO SCENE Collector</a><a href="file-compressor-converter.html">File Compressor &amp; Converter</a><a href="video-black-frame-remover.html">Black Frame Remover</a></nav><div class="grid"><section class="card"><h2 class="section-title">1. Capture scenes from a video</h2><label class="dropzone" for="videoFile">Choose or drop an MP4 video<input id="videoFile" type="file" accept="video/mp4,.mp4" hidden></label><p id="fileInfo" class="hint">MP4 files only. Capture frames from the video, or add images using the panel beside it.</p><div class="video-wrap" style="margin-top:14px"><video id="player" controls playsinline></video></div><div style="margin-top:14px"><label for="seek">Video position</label><input id="seek" type="range" min="0" max="1000" value="0" style="padding:0"><div class="row"><span id="timeLabel" class="hint">00:00 / 00:00</span><button id="capture" disabled>＋ Capture current frame</button></div></div><div class="status" id="sceneStatus"></div></section><section class="card"><h2 class="section-title">2. Add scene images</h2><label class="dropzone" for="sceneImages">Choose multiple JPG, PNG or WEBP images<input id="sceneImages" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden></label><p class="hint">Add existing scene images directly. They will be included with any video frames you capture, in the order they are added.</p><div class="row" style="margin-top:12px"><button id="clearScenes" class="secondary" type="button" disabled>Clear all scenes</button></div><p id="imageStatus" class="status" aria-live="polite"></p></section></div><section class="card" style="margin-top:20px"><h2 class="section-title">3. Storyboard scenes</h2><p class="hint">Captured video frames and uploaded images appear together below. Hover over a still to download it.</p><div id="stills" class="preview-list"></div><p id="emptyStills" class="hint">Your captured frames will appear here.</p><button id="downloadAll" class="secondary" disabled style="margin-top:14px">Download all stills</button></section><section class="card" style="margin-top:20px"><div class="row"><div><h2 class="section-title">4. Storyboard preview</h2><p class="hint">No gaps or padding between frames. Additional scenes continue in centred rows.</p></div><div style="max-width:210px"><label for="layout">Storyboard layout</label><select id="layout"><option value="2x2">2 × 2</option><option value="3x2">3 × 2</option><option value="3x3" selected>3 × 3</option></select></div></div><div id="storyboard" class="storyboard"></div><div class="row" style="margin-top:18px"><button id="downloadOriginal" disabled>Download original-size storyboard</button><button id="download684" class="secondary" disabled>Download storyboard · 684px wide</button></div><div id="storyStatus" class="status"></div></section><footer class="footer">Made with ♥ by <strong>SP-BE US Team</strong> · OFFICE TOOLS</footer></main><script src="site.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="scene.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VIDEO SCENE Collector</title>
+    <link rel="icon" type="image/svg+xml" href="tt-favicon.svg">
+    <link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="container">
+
+    <header class="header">
+        <div class="brand-lockup">
+            <img class="brand-logo" src="scene-logo.svg" alt="VIDEO SCENE Collector logo">
+            <h1>VIDEO SCENE Collector</h1>
+        </div>
+
+        <button class="theme-toggle" id="themeToggle"
+            aria-label="Switch theme" aria-pressed="false" type="button">
+            <span class="theme-icon sun-icon">☀</span>
+            <span class="theme-icon moon-icon">☾</span>
+            <span class="toggle-thumb"></span>
+        </button>
+    </header>
+
+    <!-- Navigation: Home only -->
+    <nav class="site-nav">
+        <a href="home.html">Home</a>
+    </nav>
+
+    <div class="grid">
+
+        <section class="card">
+            <h2 class="section-title">1. Capture scenes from a video</h2>
+
+            <label class="dropzone" for="videoFile">
+                Choose or drop an MP4 video
+                <input id="videoFile" type="file" accept="video/mp4,.mp4" hidden>
+            </label>
+
+            <p id="fileInfo" class="hint">
+                MP4 files only. Capture frames from the video, or add images using the panel beside it.
+            </p>
+
+            <div class="video-wrap" style="margin-top:14px">
+                <video id="player" controls playsinline></video>
+            </div>
+
+            <div style="margin-top:14px">
+                <label for="seek">Video position</label>
+                <input id="seek" type="range" min="0" max="1000" value="0" style="padding:0">
+
+                <div class="row">
+                    <span id="timeLabel" class="hint">00:00 / 00:00</span>
+                    <button id="capture" disabled>＋ Capture current frame</button>
+                </div>
+            </div>
+
+            <div class="status" id="sceneStatus"></div>
+        </section>
+
+        <section class="card">
+            <h2 class="section-title">2. Add scene images</h2>
+
+            <label class="dropzone" for="sceneImages">
+                Choose multiple JPG, PNG or WEBP images
+                <input id="sceneImages" type="file"
+                    accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                    multiple hidden>
+            </label>
+
+            <p class="hint">
+                Add existing scene images directly. They will be included with any video frames you capture, in the order they are added.
+            </p>
+
+            <div class="row" style="margin-top:12px">
+                <button id="clearScenes" class="secondary" type="button" disabled>
+                    Clear all scenes
+                </button>
+            </div>
+
+            <p id="imageStatus" class="status" aria-live="polite"></p>
+        </section>
+
+    </div>
+
+    <section class="card" style="margin-top:20px">
+        <h2 class="section-title">3. Storyboard scenes</h2>
+
+        <p class="hint">
+            Captured video frames and uploaded images appear together below. Hover over a still to download it.
+        </p>
+
+        <div id="stills" class="preview-list"></div>
+
+        <p id="emptyStills" class="hint">
+            Your captured frames will appear here.
+        </p>
+
+        <button id="downloadAll" class="secondary" disabled style="margin-top:14px">
+            Download all stills
+        </button>
+    </section>
+
+    <section class="card" style="margin-top:20px">
+
+        <div class="row">
+            <div>
+                <h2 class="section-title">4. Storyboard preview</h2>
+                <p class="hint">
+                    No gaps or padding between frames. Additional scenes continue in centred rows.
+                </p>
+            </div>
+
+            <div style="max-width:210px">
+                <label for="layout">Storyboard layout</label>
+                <select id="layout">
+                    <option value="2x2">2 × 2</option>
+                    <option value="3x2">3 × 2</option>
+                    <option value="3x3" selected>3 × 3</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="storyboard" class="storyboard"></div>
+
+        <div class="row" style="margin-top:18px">
+            <button id="downloadOriginal" disabled>
+                Download original-size storyboard
+            </button>
+
+            <button id="download684" class="secondary" disabled>
+                Download storyboard · 684px wide
+            </button>
+        </div>
+
+        <div id="storyStatus" class="status"></div>
+    </section>
+
+    <footer class="footer">
+        Made with ♥ by <strong>SP-BE US Team</strong> · OFFICE TOOLS
+    </footer>
+
+</main>
+
+<script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="scene.js"></script>
+
+</body>
+</html>
