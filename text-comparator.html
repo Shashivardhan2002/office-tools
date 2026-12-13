@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -483,8 +482,8 @@ body.dark-mode .moon-icon {
 
     outline: none;
 
-    background: var(--background);
-    color: var(--text);
+    background: #00129A;
+    color: #FFFFFF;
 
     font-family: "Century Gothic", sans-serif;
     font-size: 12px;
@@ -499,8 +498,8 @@ body.dark-mode .moon-icon {
 }
 
 .text-input::placeholder {
-    color: var(--muted);
-    opacity: .75;
+    color: rgba(255,255,255,.7);
+    opacity: 1;
 }
 
 .text-count {
@@ -947,8 +946,7 @@ body.dark-mode .moon-icon {
 /* =========================================
    RESULTS ACTIONS
 ========================================= */
-
-.results-actions {
+   .results-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
@@ -962,13 +960,10 @@ body.dark-mode .moon-icon {
 .site-footer {
     margin-top: 45px;
     padding: 20px 12px;
-
     border-top: 1px solid rgba(56,188,247,.3);
-
     text-align: center;
     color: var(--muted);
     font-size: 12px;
-
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -989,6 +984,63 @@ body.dark-mode .site-footer strong {
 .footer-subtitle {
     font-size: 11px;
     opacity: .75;
+}
+
+/* =========================================
+   MODE SELECTOR + INPUT MODE VISIBILITY
+========================================= */
+
+.mode-switch {
+    display: flex;
+    gap: 10px;
+    margin: 0 0 18px;
+    padding: 5px;
+    width: fit-content;
+    max-width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+}
+
+.mode-btn {
+    min-height: 42px;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .2px;
+}
+
+.mode-btn.active {
+    color: #FFFFFF;
+    background: var(--brand-gradient);
+    box-shadow: 0 3px 10px rgba(0,18,154,.16);
+}
+
+body.mode-text .file-mode-only {
+    display: none !important;
+}
+
+body.mode-files .text-mode-only {
+    display: none !important;
+}
+
+.text-input {
+    background: #00129A !important;
+    color: #FFFFFF !important;
+    border: 1px solid #38BCF7 !important;
+    caret-color: #FFFFFF;
+}
+
+.text-input::placeholder {
+    color: rgba(255,255,255,.72) !important;
+}
+
+.text-input:focus {
+    border-color: #F03783 !important;
 }
 
 /* =========================================
@@ -1068,35 +1120,17 @@ body.dark-mode .site-footer strong {
 
 <body>
 
-<!-- RESTORE SAVED THEME -->
-<script>
-(function () {
-    try {
-        if (localStorage.getItem("fitPlatformTheme") === "dark") {
-            document.body.classList.add("dark-mode");
-        }
-    } catch (error) {}
-})();
-</script>
-
 <main class="container">
 
-    <!-- =====================================
-         HEADER
-    ====================================== -->
-
+    <!-- HEADER -->
     <header class="header">
-
         <div class="brand-lockup">
-
             <img
                 class="brand-logo"
                 src="text-comparator-logo.svg"
                 alt="Text Comparator logo"
             >
-
             <h1>TEXT COMPARATOR</h1>
-
         </div>
 
         <button
@@ -1114,7 +1148,6 @@ body.dark-mode .site-footer strong {
                 <span class="thumb-moon">☾</span>
             </span>
         </button>
-
     </header>
 
     <!-- NAVIGATION -->
@@ -1124,138 +1157,121 @@ body.dark-mode .site-footer strong {
 
     <!-- INTRO -->
     <section class="intro">
-
         <h2>Compare Documents &amp; Text</h2>
-
         <p>
             Compare two versions of a document, script or text.
             Identify matching content and differences with colour-coded
             highlights. Upload documents or paste text directly.
         </p>
-
     </section>
 
-    <!-- =====================================
-         DOCUMENT INPUTS
-    ====================================== -->
+    <!-- MODE SELECTOR -->
+    <div class="mode-switch" role="tablist" aria-label="Choose comparison mode">
+        <button
+            class="mode-btn active"
+            id="textModeBtn"
+            type="button"
+            role="tab"
+            aria-selected="true"
+        >COMPARE TEXT</button>
 
+        <button
+            class="mode-btn"
+            id="filesModeBtn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+        >COMPARE FILES</button>
+    </div>
+
+    <!-- DOCUMENT INPUTS -->
     <section class="input-grid">
 
         <!-- DOCUMENT 1 -->
         <div class="panel document-panel">
-
             <div class="document-heading">
-
                 <div class="document-label">
                     <span class="doc-number">1</span>
                     <h3>Original Document</h3>
                 </div>
-
                 <span class="panel-subtitle">Original version</span>
-
             </div>
 
-            <label class="upload-area" id="dropArea1">
-
+            <label class="upload-area file-mode-only" id="dropArea1">
                 <span class="upload-icon">📄</span>
-
                 <strong>Upload Original Document</strong>
-
-                <small>
-                    DOCX, PDF, TXT, CSV or HTML
-                </small>
-
+                <small>DOCX, PDF, TXT, CSV or HTML</small>
                 <input
                     type="file"
                     id="file1"
                     accept=".docx,.pdf,.txt,.csv,.html,.htm"
                 >
-
             </label>
 
-            <div class="file-status" id="fileStatus1">
-                No file uploaded. You can paste text below.
+            <div class="file-status file-mode-only" id="fileStatus1">
+                No file uploaded.
             </div>
 
             <textarea
-                class="text-input"
+                class="text-input text-mode-only"
                 id="text1"
                 placeholder="Paste or type the original text here..."
                 spellcheck="false"
             ></textarea>
 
-            <div class="text-count">
+            <div class="text-count text-mode-only">
                 <span id="count1">0 characters</span>
                 <span>Original version</span>
             </div>
-
         </div>
 
         <!-- DOCUMENT 2 -->
         <div class="panel document-panel">
-
             <div class="document-heading">
-
                 <div class="document-label">
                     <span class="doc-number">2</span>
                     <h3>Modified Document</h3>
                 </div>
-
                 <span class="panel-subtitle">Updated version</span>
-
             </div>
 
-            <label class="upload-area" id="dropArea2">
-
+            <label class="upload-area file-mode-only" id="dropArea2">
                 <span class="upload-icon">📄</span>
-
                 <strong>Upload Modified Document</strong>
-
-                <small>
-                    DOCX, PDF, TXT, CSV or HTML
-                </small>
-
+                <small>DOCX, PDF, TXT, CSV or HTML</small>
                 <input
                     type="file"
                     id="file2"
                     accept=".docx,.pdf,.txt,.csv,.html,.htm"
                 >
-
             </label>
 
-            <div class="file-status" id="fileStatus2">
-                No file uploaded. You can paste text below.
+            <div class="file-status file-mode-only" id="fileStatus2">
+                No file uploaded.
             </div>
 
             <textarea
-                class="text-input"
+                class="text-input text-mode-only"
                 id="text2"
                 placeholder="Paste or type the modified text here..."
                 spellcheck="false"
             ></textarea>
 
-            <div class="text-count">
+            <div class="text-count text-mode-only">
                 <span id="count2">0 characters</span>
                 <span>Modified version</span>
             </div>
-
         </div>
-
     </section>
 
-    <!-- =====================================
-         COMPARISON SETTINGS
-    ====================================== -->
-
+    <!-- COMPARISON SETTINGS -->
     <section class="panel settings-panel">
-
         <div class="panel-title">
             <h3>Comparison Settings</h3>
             <span class="panel-subtitle">Customize your comparison</span>
         </div>
 
         <div class="settings-grid">
-
             <label class="setting-option">
                 <input type="checkbox" id="ignoreSpaces" checked>
                 Ignore extra spaces and blank lines
@@ -1270,7 +1286,6 @@ body.dark-mode .site-footer strong {
                 <input type="checkbox" id="ocrEnabled">
                 Enable OCR for scanned PDFs
             </label>
-
         </div>
 
         <div class="setting-note">
@@ -1281,23 +1296,13 @@ body.dark-mode .site-footer strong {
         </div>
 
         <div class="action-row">
-
-            <button
-                class="btn btn-primary"
-                id="compareBtn"
-                type="button"
-            >
-                ⇄ Compare Documents
+            <button class="btn btn-primary" id="compareBtn" type="button">
+                ⇄ Compare
             </button>
 
-            <button
-                class="btn btn-secondary"
-                id="clearBtn"
-                type="button"
-            >
+            <button class="btn btn-secondary" id="clearBtn" type="button">
                 Clear All
             </button>
-
         </div>
 
         <div class="status-message" id="statusMessage">
@@ -1305,7 +1310,6 @@ body.dark-mode .site-footer strong {
         </div>
 
         <div class="progress-wrap" id="progressWrap">
-
             <div class="progress-label">
                 <span id="progressText">Processing...</span>
                 <span id="progressPercent">0%</span>
@@ -1314,46 +1318,30 @@ body.dark-mode .site-footer strong {
             <div class="progress-track">
                 <div class="progress-fill" id="progressFill"></div>
             </div>
-
         </div>
-
     </section>
 
-    <!-- =====================================
-         RESULTS
-    ====================================== -->
-
+    <!-- RESULTS -->
     <section class="results-section" id="resultsSection">
-
         <div class="results-heading">
-
             <h2>Comparison Results</h2>
 
             <div class="view-switch">
-
                 <button
                     class="view-btn active"
                     id="sideViewBtn"
                     type="button"
-                >
-                    Side by Side
-                </button>
+                >Side by Side</button>
 
                 <button
                     class="view-btn"
                     id="unifiedViewBtn"
                     type="button"
-                >
-                    Unified View
-                </button>
-
+                >Unified View</button>
             </div>
-
         </div>
 
-        <!-- SUMMARY -->
         <div class="summary-grid">
-
             <div class="summary-card match">
                 <span>Matching segments</span>
                 <strong id="matchCount">0</strong>
@@ -1373,12 +1361,9 @@ body.dark-mode .site-footer strong {
                 <span>Line changes</span>
                 <strong id="lineChangeCount">0</strong>
             </div>
-
         </div>
 
-        <!-- LEGEND -->
         <div class="legend">
-
             <div class="legend-item">
                 <span class="legend-swatch green"></span>
                 Matching text
@@ -1393,102 +1378,210 @@ body.dark-mode .site-footer strong {
                 <span class="legend-swatch white"></span>
                 Original document background
             </div>
-
         </div>
 
-        <!-- SIDE BY SIDE -->
+        <!-- SIDE BY SIDE VIEW -->
         <div class="comparison-grid" id="comparisonGrid">
-
             <div class="panel result-panel">
-
                 <div class="result-panel-header">
                     <h3>Original Document</h3>
                     <span class="panel-subtitle">Version 1</span>
                 </div>
-
                 <div class="result-content" id="result1">
                     Comparison will appear here.
                 </div>
-
             </div>
 
             <div class="panel result-panel">
-
                 <div class="result-panel-header">
                     <h3>Modified Document</h3>
                     <span class="panel-subtitle">Version 2</span>
                 </div>
-
                 <div class="result-content" id="result2">
                     Comparison will appear here.
                 </div>
-
             </div>
-
         </div>
 
         <!-- UNIFIED VIEW -->
         <div class="unified-panel" id="unifiedPanel">
-
-            <div class="unified-header">
-                Unified Comparison
-            </div>
-
-            <div class="unified-content" id="unifiedContent">
-                Comparison will appear here.
-            </div>
-
+            <div class="unified-header">Combined comparison</div>
+            <div class="unified-content" id="unifiedContent"></div>
         </div>
 
         <!-- RESULT ACTIONS -->
         <div class="results-actions">
+            <button class="btn btn-primary" id="downloadReportBtn" type="button">
+                ↓ Download Report
+            </button>
 
-            <button
-                class="btn btn-primary"
-                id="copyModifiedBtn"
-                type="button"
-            >
+            <button class="btn btn-secondary" id="copyModifiedBtn" type="button">
                 Copy Modified Text
             </button>
 
-            <button
-                class="btn btn-secondary"
-                id="downloadReportBtn"
-                type="button"
-            >
-                Download Comparison Report
-            </button>
-
-            <button
-                class="btn btn-secondary"
-                id="downloadTextBtn"
-                type="button"
-            >
-                Download Modified TXT
-            </button>
-
+           <button class="btn btn-secondary" id="downloadTextBtn" type="button">
+               Download Modified TXT
+         </button>
         </div>
-
     </section>
 
     <!-- FOOTER -->
     <footer class="site-footer">
-
-        <div>
-            Made with <span class="heart">♥</span> by
-            <strong>SP-BE US Team</strong>
-        </div>
-
-        <div class="footer-subtitle">
-            OFFICE TOOLS
-        </div>
-
+        <strong>Made with <span class="heart">♥</span> by SP-BE US Team</strong>
+        <span class="footer-subtitle">OFFICE TOOLS</span>
     </footer>
 
 </main>
 
-<!-- SHARED SITE SCRIPT -->
-<script src="site.js"></script>
+   <!-- Theme is controlled locally on this page to avoid duplicate handlers from site.js. -->
+
+<script>
+/* =========================================
+   LOCAL FALLBACK DIFF ENGINE
+   Works even if the Diff.js CDN is blocked.
+========================================= */
+
+(function () {
+    if (window.Diff) return;
+
+    function tokenize(value, words) {
+        return words
+            ? (value.match(/\s+|[\w]+|[^\w\s]/gu) || [])
+            : value.split(/(?<=\n)/);
+    }
+
+    function diff(a, b, words) {
+        const A = tokenize(a, words);
+        const B = tokenize(b, words);
+
+        const n = A.length;
+        const m = B.length;
+
+        if (n * m > 1200000) {
+            let prefix = 0;
+
+            while (
+                prefix < n &&
+                prefix < m &&
+                A[prefix] === B[prefix]
+            ) {
+                prefix++;
+            }
+
+            let suffix = 0;
+
+            while (
+                suffix < n - prefix &&
+                suffix < m - prefix &&
+                A[n - 1 - suffix] === B[m - 1 - suffix]
+            ) {
+                suffix++;
+            }
+
+            const out = [];
+
+            if (prefix) {
+                out.push({
+                    value: A.slice(0, prefix).join(""),
+                    count: prefix
+                });
+            }
+
+            if (n - prefix - suffix) {
+                out.push({
+                    value: A.slice(prefix, n - suffix).join(""),
+                    removed: true
+                });
+            }
+
+            if (m - prefix - suffix) {
+                out.push({
+                    value: B.slice(prefix, m - suffix).join(""),
+                    added: true
+                });
+            }
+
+            if (suffix) {
+                out.push({
+                    value: A.slice(n - suffix).join(""),
+                    count: suffix
+                });
+            }
+
+            return out;
+        }
+
+        const dp = Array.from(
+            { length: n + 1 },
+            () => new Uint32Array(m + 1)
+        );
+
+        for (let i = n - 1; i >= 0; i--) {
+            for (let j = m - 1; j >= 0; j--) {
+                dp[i][j] = A[i] === B[j]
+                    ? dp[i + 1][j + 1] + 1
+                    : Math.max(
+                        dp[i + 1][j],
+                        dp[i][j + 1]
+                    );
+            }
+        }
+
+        const out = [];
+
+        function add(value, kind) {
+            if (!value) return;
+
+            const last = out[out.length - 1];
+
+            if (
+                last &&
+                !!last.added === (kind === "added") &&
+                !!last.removed === (kind === "removed")
+            ) {
+                last.value += value;
+            } else {
+                out.push({
+                    value,
+                    ...(kind ? { [kind]: true } : {})
+                });
+            }
+        }
+
+        let i = 0;
+        let j = 0;
+
+        while (i < n && j < m) {
+            if (A[i] === B[j]) {
+                add(A[i], "");
+                i++;
+                j++;
+            } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+                add(A[i], "removed");
+                i++;
+            } else {
+                add(B[j], "added");
+                j++;
+            }
+        }
+
+        while (i < n) {
+            add(A[i++], "removed");
+        }
+
+        while (j < m) {
+            add(B[j++], "added");
+        }
+
+        return out;
+    }
+
+    window.Diff = {
+        diffWordsWithSpace: (a, b) => diff(a, b, true),
+        diffLines: (a, b) => diff(a, b, false)
+    };
+})();
+</script>
 
 <script>
 "use strict";
@@ -1526,10 +1619,30 @@ if (window.pdfjsLib) {
 
 const themeToggle = $("themeToggle");
 
-function updateThemeButton() {
-    const isDark = document.body.classList.contains("dark-mode");
+function applySavedTheme() {
+    let saved = "light";
 
-    themeToggle.setAttribute("aria-pressed", String(isDark));
+    try {
+        saved = localStorage.getItem("fitPlatformTheme") || "light";
+    } catch (e) {}
+
+    document.body.classList.toggle(
+        "dark-mode",
+        saved === "dark"
+    );
+
+    updateThemeButton();
+}
+
+function updateThemeButton() {
+    const isDark =
+        document.body.classList.contains("dark-mode");
+
+    themeToggle.setAttribute(
+        "aria-pressed",
+        String(isDark)
+    );
+
     themeToggle.setAttribute(
         "aria-label",
         isDark ? "Switch to light mode" : "Switch to dark mode"
@@ -1537,41 +1650,92 @@ function updateThemeButton() {
 }
 
 themeToggle.addEventListener("click", () => {
+    const isDark =
+        !document.body.classList.contains("dark-mode");
 
-    const applyTheme = () => {
-        document.body.classList.toggle("dark-mode");
+    document.body.classList.toggle("dark-mode", isDark);
 
-        const isDark =
-            document.body.classList.contains("dark-mode");
+    try {
+        localStorage.setItem(
+            "fitPlatformTheme",
+            isDark ? "dark" : "light"
+        );
+    } catch (e) {}
 
-        try {
-            localStorage.setItem(
-                "fitPlatformTheme",
-                isDark ? "dark" : "light"
-            );
-        } catch (error) {}
-
-        updateThemeButton();
-    };
-
-    if (document.startViewTransition) {
-        document.startViewTransition(applyTheme);
-    } else {
-        applyTheme();
-    }
-
+    updateThemeButton();
 });
 
-updateThemeButton();
+applySavedTheme();
+
+/* =========================================
+   COMPARISON MODE SWITCH
+========================================= */
+
+let currentMode = "text";
+
+function setMode(mode) {
+    currentMode = mode;
+
+    document.body.classList.toggle(
+        "mode-text",
+        mode === "text"
+    );
+
+    document.body.classList.toggle(
+        "mode-files",
+        mode === "files"
+    );
+
+    $("textModeBtn").classList.toggle(
+        "active",
+        mode === "text"
+    );
+
+    $("filesModeBtn").classList.toggle(
+        "active",
+        mode === "files"
+    );
+
+    $("textModeBtn").setAttribute(
+        "aria-selected",
+        String(mode === "text")
+    );
+
+    $("filesModeBtn").setAttribute(
+        "aria-selected",
+        String(mode === "files")
+    );
+
+    $("compareBtn").textContent =
+        mode === "text" ? "⇄ Compare" : "⇄ Compare Files";
+
+    setStatus(
+        mode === "text"
+            ? "Paste text into both panels, then compare."
+            : "Upload one supported file in each panel, then compare."
+    );
+}
+
+$("textModeBtn").addEventListener(
+    "click",
+    () => setMode("text")
+);
+
+$("filesModeBtn").addEventListener(
+    "click",
+    () => setMode("files")
+);
 
 /* =========================================
    CHARACTER COUNTS
 ========================================= */
 
 function updateCount(number) {
-
     const textarea = number === 1 ? text1 : text2;
-    const counter = number === 1 ? $("count1") : $("count2");
+
+    const counter = number === 1
+        ? $("count1")
+        : $("count2");
 
     counter.textContent =
         textarea.value.length.toLocaleString() + " characters";
@@ -1585,7 +1749,6 @@ text2.addEventListener("input", () => updateCount(2));
 ========================================= */
 
 function setStatus(message, type = "") {
-
     statusMessage.textContent = message;
     statusMessage.className = "status-message";
 
@@ -1595,7 +1758,6 @@ function setStatus(message, type = "") {
 }
 
 function showProgress(message, percentage = 0) {
-
     $("progressWrap").classList.add("active");
 
     $("progressText").textContent = message;
@@ -1605,7 +1767,8 @@ function showProgress(message, percentage = 0) {
         Math.min(100, percentage)
     );
 
-    $("progressFill").style.width = safePercentage + "%";
+    $("progressFill").style.width =
+        safePercentage + "%";
 
     $("progressPercent").textContent =
         Math.round(safePercentage) + "%";
@@ -1620,7 +1783,6 @@ function hideProgress() {
 ========================================= */
 
 function setFileStatus(number, message, type = "") {
-
     const element = number === 1
         ? $("fileStatus1")
         : $("fileStatus2");
@@ -1638,7 +1800,6 @@ function setFileStatus(number, message, type = "") {
 ========================================= */
 
 async function readTextFile(file) {
-
     return await file.text();
 }
 
@@ -1647,7 +1808,6 @@ async function readTextFile(file) {
 ========================================= */
 
 function extractHTMLText(html) {
-
     const parser = new DOMParser();
 
     const documentObject = parser.parseFromString(
@@ -1665,15 +1825,68 @@ function extractHTMLText(html) {
 }
 
 /* =========================================
+   LAZY CDN FALLBACKS
+========================================= */
+
+const libraryLoads = {};
+
+function loadLibrary(globalName, urls) {
+    if (window[globalName]) {
+        return Promise.resolve(window[globalName]);
+    }
+
+    if (libraryLoads[globalName]) {
+        return libraryLoads[globalName];
+    }
+
+    libraryLoads[globalName] = (async () => {
+        for (const url of urls) {
+            try {
+                await new Promise((resolve, reject) => {
+                    const script = document.createElement("script");
+
+                    script.src = url;
+                    script.async = true;
+
+                    script.onload = resolve;
+
+                    script.onerror = () => {
+                        script.remove();
+                        reject(new Error("Could not load " + url));
+                    };
+
+                    document.head.appendChild(script);
+                });
+
+                if (window[globalName]) {
+                    return window[globalName];
+                }
+
+            } catch (e) {
+                console.warn("Library CDN failed:", url);
+            }
+        }
+
+        throw new Error(
+            "Unable to load " + globalName +
+            ". Check your connection or try again later."
+        );
+    })();
+
+    return libraryLoads[globalName];
+}
+
+/* =========================================
    DOCX EXTRACTION
 ========================================= */
 
 async function extractDOCX(file) {
-
     if (!window.mammoth) {
-        throw new Error(
-            "The Word document library could not load. Check your internet connection and reload the page."
-        );
+        await loadLibrary("mammoth", [
+            "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js",
+            "https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js",
+            "https://unpkg.com/mammoth@1.9.0/mammoth.browser.min.js"
+        ]);
     }
 
     const arrayBuffer = await file.arrayBuffer();
@@ -1690,11 +1903,17 @@ async function extractDOCX(file) {
 ========================================= */
 
 async function extractPDF(file) {
-
     if (!window.pdfjsLib) {
-        throw new Error(
-            "The PDF processing library could not load. Check your internet connection and reload the page."
-        );
+        await loadLibrary("pdfjsLib", [
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+            "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
+            "https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js"
+        ]);
+    }
+
+    if (pdfjsLib.GlobalWorkerOptions) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+            "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
     }
 
     const arrayBuffer = await file.arrayBuffer();
@@ -1707,10 +1926,11 @@ async function extractPDF(file) {
 
     let completeText = "";
 
-    for (let pageNumber = 1;
-         pageNumber <= pdf.numPages;
-         pageNumber++) {
-
+    for (
+        let pageNumber = 1;
+        pageNumber <= pdf.numPages;
+        pageNumber++
+    ) {
         const page = await pdf.getPage(pageNumber);
 
         const content = await page.getTextContent();
@@ -1734,11 +1954,11 @@ async function extractPDF(file) {
 ========================================= */
 
 async function performPDFOCR(pdf) {
-
     if (!window.Tesseract) {
-        throw new Error(
-            "The OCR library could not load. Check your internet connection and reload the page."
-        );
+        await loadLibrary("Tesseract", [
+            "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
+            "https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"
+        ]);
     }
 
     const worker = await Tesseract.createWorker(
@@ -1746,9 +1966,7 @@ async function performPDFOCR(pdf) {
         1,
         {
             logger: message => {
-
                 if (message.status === "recognizing text") {
-
                     const percentage =
                         message.progress * 100;
 
@@ -1764,18 +1982,14 @@ async function performPDFOCR(pdf) {
     let extractedText = "";
 
     try {
-
         for (
             let pageNumber = 1;
             pageNumber <= pdf.numPages;
             pageNumber++
         ) {
-
             showProgress(
                 "OCR: Processing PDF page " +
-                pageNumber +
-                " of " +
-                pdf.numPages,
+                pageNumber + " of " + pdf.numPages,
                 ((pageNumber - 1) / pdf.numPages) * 100
             );
 
@@ -1799,25 +2013,20 @@ async function performPDFOCR(pdf) {
 
             const result = await worker.recognize(canvas);
 
-            extractedText +=
-                result.data.text + "\n\n";
+            extractedText += result.data.text + "\n\n";
 
             canvas.width = 0;
             canvas.height = 0;
 
             showProgress(
                 "OCR: Completed page " +
-                pageNumber +
-                " of " +
-                pdf.numPages,
+                pageNumber + " of " + pdf.numPages,
                 (pageNumber / pdf.numPages) * 100
             );
         }
 
     } finally {
-
         await worker.terminate();
-
     }
 
     return extractedText.trim();
@@ -1828,17 +2037,13 @@ async function performPDFOCR(pdf) {
 ========================================= */
 
 async function extractDocument(file) {
-
     const fileName = file.name.toLowerCase();
 
     if (fileName.endsWith(".docx")) {
-
         return await extractDOCX(file);
-
     }
 
     if (fileName.endsWith(".pdf")) {
-
         const pdfResult = await extractPDF(file);
 
         let extractedText = pdfResult.text;
@@ -1846,41 +2051,32 @@ async function extractDocument(file) {
         const shouldOCR = $("ocrEnabled").checked;
 
         if (!extractedText.trim() && shouldOCR) {
-
             extractedText = await performPDFOCR(
                 pdfResult.pdf
             );
 
         } else if (!extractedText.trim() && !shouldOCR) {
-
             throw new Error(
                 "No selectable text was found in this PDF. Enable the OCR option and upload it again to extract text from scanned pages."
             );
-
         }
 
         return extractedText;
-
     }
 
     if (
         fileName.endsWith(".html") ||
         fileName.endsWith(".htm")
     ) {
-
         const html = await readTextFile(file);
-
         return extractHTMLText(html);
-
     }
 
     if (
         fileName.endsWith(".txt") ||
         fileName.endsWith(".csv")
     ) {
-
         return await readTextFile(file);
-
     }
 
     throw new Error(
@@ -1893,16 +2089,11 @@ async function extractDocument(file) {
 ========================================= */
 
 async function handleFile(file, number) {
-
     if (!file) return;
 
     const validExtensions = [
-        ".docx",
-        ".pdf",
-        ".txt",
-        ".csv",
-        ".html",
-        ".htm"
+        ".docx", ".pdf", ".txt",
+        ".csv", ".html", ".htm"
     ];
 
     const lowerName = file.name.toLowerCase();
@@ -1912,13 +2103,11 @@ async function handleFile(file, number) {
     );
 
     if (!valid) {
-
         setFileStatus(
             number,
             "Unsupported format. Please upload DOCX, PDF, TXT, CSV or HTML.",
             "error"
         );
-
         return;
     }
 
@@ -1930,17 +2119,11 @@ async function handleFile(file, number) {
         ""
     );
 
-    showProgress(
-        "Extracting document text...",
-        5
-    );
+    showProgress("Extracting document text...", 5);
 
-    setStatus(
-        "Reading " + file.name + "..."
-    );
+    setStatus("Reading " + file.name + "...");
 
     try {
-
         const extractedText = await extractDocument(file);
 
         textarea.value = extractedText;
@@ -1954,12 +2137,12 @@ async function handleFile(file, number) {
         );
 
         setStatus(
-            file.name + " successfully loaded. You can now compare the documents.",
+            file.name +
+            " successfully loaded. You can now compare the documents.",
             "success"
         );
 
     } catch (error) {
-
         console.error(error);
 
         setFileStatus(
@@ -1974,9 +2157,7 @@ async function handleFile(file, number) {
         );
 
     } finally {
-
         hideProgress();
-
     }
 }
 
@@ -1985,19 +2166,11 @@ async function handleFile(file, number) {
 ========================================= */
 
 file1.addEventListener("change", async event => {
-
-    const file = event.target.files[0];
-
-    await handleFile(file, 1);
-
+    await handleFile(event.target.files[0], 1);
 });
 
 file2.addEventListener("change", async event => {
-
-    const file = event.target.files[0];
-
-    await handleFile(file, 2);
-
+    await handleFile(event.target.files[0], 2);
 });
 
 /* =========================================
@@ -2005,41 +2178,28 @@ file2.addEventListener("change", async event => {
 ========================================= */
 
 function setupDropArea(areaId, number) {
-
     const area = $(areaId);
 
     ["dragenter", "dragover"].forEach(eventName => {
-
         area.addEventListener(eventName, event => {
-
             event.preventDefault();
-
             area.classList.add("dragover");
-
         });
-
     });
 
     ["dragleave", "drop"].forEach(eventName => {
-
         area.addEventListener(eventName, event => {
-
             event.preventDefault();
-
             area.classList.remove("dragover");
-
         });
-
     });
 
     area.addEventListener("drop", async event => {
-
         const file = event.dataTransfer.files[0];
 
         if (file) {
             await handleFile(file, number);
         }
-
     });
 }
 
@@ -2051,23 +2211,18 @@ setupDropArea("dropArea2", 2);
 ========================================= */
 
 function normalizeText(value) {
-
     let output = value.replace(/\r\n?/g, "\n");
 
     if ($("ignoreSpaces").checked) {
-
         output = output
             .split("\n")
             .map(line => line.replace(/[ \t]+/g, " ").trim())
             .filter(line => line.length > 0)
             .join("\n");
-
     }
 
     if (!$("caseSensitive").checked) {
-
         output = output.toLowerCase();
-
     }
 
     return output;
@@ -2078,11 +2233,9 @@ function normalizeText(value) {
 ========================================= */
 
 function createDiffSpan(text, className) {
-
     const span = document.createElement("span");
 
     span.className = className;
-
     span.textContent = text;
 
     return span;
@@ -2093,7 +2246,6 @@ function createDiffSpan(text, className) {
 ========================================= */
 
 function renderWordDiff(differences, side) {
-
     const fragment = document.createDocumentFragment();
 
     let matchCount = 0;
@@ -2101,50 +2253,31 @@ function renderWordDiff(differences, side) {
     let addedCount = 0;
 
     differences.forEach(part => {
-
         if (part.added) {
-
             addedCount++;
 
             if (side === "right") {
-
                 fragment.appendChild(
-                    createDiffSpan(
-                        part.value,
-                        "diff-change"
-                    )
+                    createDiffSpan(part.value, "diff-change")
                 );
-
             }
 
         } else if (part.removed) {
-
             removedCount++;
 
             if (side === "left") {
-
                 fragment.appendChild(
-                    createDiffSpan(
-                        part.value,
-                        "diff-change"
-                    )
+                    createDiffSpan(part.value, "diff-change")
                 );
-
             }
 
         } else {
-
             matchCount++;
 
             fragment.appendChild(
-                createDiffSpan(
-                    part.value,
-                    "diff-match"
-                )
+                createDiffSpan(part.value, "diff-match")
             );
-
         }
-
     });
 
     return {
@@ -2160,37 +2293,27 @@ function renderWordDiff(differences, side) {
 ========================================= */
 
 function renderUnifiedDiff(differences) {
-
     const fragment = document.createDocumentFragment();
 
     differences.forEach(part => {
-
         const span = document.createElement("span");
 
         span.className = "unified-row";
 
         if (part.added) {
-
             span.classList.add("added");
-
             span.textContent = "+ " + part.value;
 
         } else if (part.removed) {
-
             span.classList.add("removed");
-
             span.textContent = "- " + part.value;
 
         } else {
-
             span.classList.add("unchanged");
-
             span.textContent = "  " + part.value;
-
         }
 
         fragment.appendChild(span);
-
     });
 
     return fragment;
@@ -2201,21 +2324,16 @@ function renderUnifiedDiff(differences) {
 ========================================= */
 
 function countLineChanges(differences) {
-
     let count = 0;
 
     differences.forEach(part => {
-
         if (part.added || part.removed) {
-
             const lines = part.value
                 .split("\n")
                 .filter(line => line.length > 0);
 
             count += lines.length;
-
         }
-
     });
 
     return count;
@@ -2226,37 +2344,22 @@ function countLineChanges(differences) {
 ========================================= */
 
 function compareDocuments() {
-
     const original = normalizeText(text1.value);
-
     const modified = normalizeText(text2.value);
 
     if (!original.trim() || !modified.trim()) {
-
         setStatus(
             "Please provide text or upload a document in both sections.",
             "error"
         );
 
         $("resultsSection").classList.remove("visible");
-
-        return;
-    }
-
-    if (!window.Diff) {
-
-        setStatus(
-            "The comparison library could not load. Check your internet connection and reload the page.",
-            "error"
-        );
-
         return;
     }
 
     setStatus("Comparing documents...");
 
     try {
-
         const wordDifferences = Diff.diffWordsWithSpace(
             original,
             modified
@@ -2342,14 +2445,12 @@ function compareDocuments() {
         });
 
     } catch (error) {
-
         console.error(error);
 
         setStatus(
             "An error occurred while comparing the documents.",
             "error"
         );
-
     }
 }
 
@@ -2363,7 +2464,6 @@ $("compareBtn").addEventListener(
 ========================================= */
 
 function setView(view) {
-
     const sideBySide = view === "side";
 
     $("comparisonGrid").style.display =
@@ -2383,37 +2483,34 @@ function setView(view) {
         "active",
         !sideBySide
     );
-
 }
 
-$("sideViewBtn").addEventListener("click", () => {
-    setView("side");
-});
+$("sideViewBtn").addEventListener(
+    "click",
+    () => setView("side")
+);
 
-$("unifiedViewBtn").addEventListener("click", () => {
-    setView("unified");
-});
+$("unifiedViewBtn").addEventListener(
+    "click",
+    () => setView("unified")
+);
 
 /* =========================================
    COPY MODIFIED TEXT
 ========================================= */
 
 $("copyModifiedBtn").addEventListener("click", async () => {
-
     const value = text2.value;
 
     if (!value.trim()) {
-
         setStatus(
             "There is no modified text to copy.",
             "error"
         );
-
         return;
     }
 
     try {
-
         await navigator.clipboard.writeText(value);
 
         setStatus(
@@ -2422,38 +2519,30 @@ $("copyModifiedBtn").addEventListener("click", async () => {
         );
 
     } catch (error) {
-
         text2.focus();
         text2.select();
 
         const copied = document.execCommand("copy");
 
         if (copied) {
-
             setStatus(
                 "Modified text copied to clipboard.",
                 "success"
             );
-
         } else {
-
             setStatus(
                 "Copy was not successful. Please select and copy the text manually.",
                 "error"
             );
-
         }
-
     }
-
 });
 
 /* =========================================
-   DOWNLOAD MODIFIED TXT
+   DOWNLOAD HELPERS
 ========================================= */
 
 function downloadBlob(blob, filename) {
-
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement("a");
@@ -2464,24 +2553,23 @@ function downloadBlob(blob, filename) {
     document.body.appendChild(link);
 
     link.click();
-
     link.remove();
 
     setTimeout(() => {
         URL.revokeObjectURL(url);
     }, 1000);
-
 }
 
+/* =========================================
+   DOWNLOAD MODIFIED TXT
+========================================= */
+
 $("downloadTextBtn").addEventListener("click", () => {
-
     if (!text2.value.trim()) {
-
         setStatus(
             "There is no modified text to download.",
             "error"
         );
-
         return;
     }
 
@@ -2499,7 +2587,6 @@ $("downloadTextBtn").addEventListener("click", () => {
         "Modified text downloaded.",
         "success"
     );
-
 });
 
 /* =========================================
@@ -2507,7 +2594,6 @@ $("downloadTextBtn").addEventListener("click", () => {
 ========================================= */
 
 function escapeHTML(value) {
-
     return String(value)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -2517,7 +2603,6 @@ function escapeHTML(value) {
 }
 
 function buildReportHTML() {
-
     if (!lastDiff || !lastComparison) {
         return null;
     }
@@ -2527,26 +2612,22 @@ function buildReportHTML() {
     let unifiedHTML = "";
 
     lastDiff.forEach(part => {
-
         const safeText = escapeHTML(part.value)
             .replace(/\n/g, "<br>");
 
         if (part.added) {
-
             rightHTML +=
                 '<span class="red">' +
                 safeText +
                 '</span>';
 
         } else if (part.removed) {
-
             leftHTML +=
                 '<span class="red">' +
                 safeText +
                 '</span>';
 
         } else {
-
             leftHTML +=
                 '<span class="green">' +
                 safeText +
@@ -2556,39 +2637,31 @@ function buildReportHTML() {
                 '<span class="green">' +
                 safeText +
                 '</span>';
-
         }
-
     });
 
     lastLineDiff.forEach(part => {
-
         const safeText = escapeHTML(part.value)
             .replace(/\n/g, "<br>");
 
         if (part.added) {
-
             unifiedHTML +=
                 '<div class="red">+ ' +
                 safeText +
                 '</div>';
 
         } else if (part.removed) {
-
             unifiedHTML +=
                 '<div class="red"><s>- ' +
                 safeText +
                 '</s></div>';
 
         } else {
-
             unifiedHTML +=
                 '<div class="green">  ' +
                 safeText +
                 '</div>';
-
         }
-
     });
 
     const stats = lastComparison;
@@ -2674,7 +2747,6 @@ h2 { font-size: 18px; }
 </div>
 
 <div class="grid">
-
     <section class="panel">
         <h2>Original Document</h2>
         <div class="content">${leftHTML}</div>
@@ -2684,7 +2756,6 @@ h2 { font-size: 18px; }
         <h2>Modified Document</h2>
         <div class="content">${rightHTML}</div>
     </section>
-
 </div>
 
 <section class="unified">
@@ -2701,16 +2772,13 @@ h2 { font-size: 18px; }
 ========================================= */
 
 $("downloadReportBtn").addEventListener("click", () => {
-
     const report = buildReportHTML();
 
     if (!report) {
-
         setStatus(
             "Please compare the documents before downloading the report.",
             "error"
         );
-
         return;
     }
 
@@ -2728,7 +2796,6 @@ $("downloadReportBtn").addEventListener("click", () => {
         "Comparison report downloaded.",
         "success"
     );
-
 });
 
 /* =========================================
@@ -2736,7 +2803,6 @@ $("downloadReportBtn").addEventListener("click", () => {
 ========================================= */
 
 $("clearBtn").addEventListener("click", () => {
-
     const confirmed = confirm(
         "Are you sure you want to clear both documents and the comparison results?"
     );
@@ -2784,7 +2850,6 @@ $("clearBtn").addEventListener("click", () => {
     );
 
     hideProgress();
-
 });
 
 /* =========================================
@@ -2793,7 +2858,7 @@ $("clearBtn").addEventListener("click", () => {
 
 updateCount(1);
 updateCount(2);
-
+setMode("text");
 setView("side");
 
 </script>
