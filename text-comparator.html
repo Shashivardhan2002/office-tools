@@ -58,25 +58,120 @@ body {
     transition: background .25s ease, color .25s ease;
 }
 
+
 body.dark-mode {
     --page-bg: #0B1022;
-    --panel-bg: rgba(21,29,53,.96);
+    --panel-bg: #151D35;
     --text-color: #F0F5FF;
     --muted: #B5C4E2;
-    --border: #2b3b65;
+    --border: #2D3B60;
 
-    --green: #65dda0;
-    --green-bg: #173e36;
-    --red: #ff8296;
-    --red-bg: #51283a;
+    --green: #72DDA5;
+    --green-bg: #173D35;
+    --red: #FF879B;
+    --red-bg: #492A3B;
 
     --editor-text: #F0F5FF;
-    --editor-border: #34466f;
+    --editor-border: #34466F;
 
     background:
         radial-gradient(circle at 10% 5%, rgba(240,55,131,.07), transparent 30%),
         radial-gradient(circle at 90% 12%, rgba(56,188,247,.08), transparent 32%),
-        var(--page-bg);
+        #0B1022;
+
+    color: #F0F5FF;
+}
+
+/* Header and navigation */
+body.dark-mode .tc-header,
+body.dark-mode .tc-nav {
+    background: #151D35;
+    border-color: #2D3B60;
+}
+
+/* Document panels */
+body.dark-mode .document-panel,
+body.dark-mode .settings-panel,
+body.dark-mode .summary-card,
+body.dark-mode .result-panel,
+body.dark-mode .unified-panel {
+    background: #151D35;
+    border-color: #2D3B60;
+}
+
+/* Editor */
+body.dark-mode .editor-wrap {
+    background: linear-gradient(
+        115deg,
+        rgba(240,55,131,.07),
+        #151D35 45%,
+        rgba(56,188,247,.07)
+    );
+    border-color: #34466F;
+}
+
+body.dark-mode .line-numbers {
+    background: rgba(11,16,34,.35);
+    color: #B5C4E2;
+    border-color: #34466F;
+}
+
+body.dark-mode .text-input {
+    color: #F0F5FF;
+}
+
+/* Headings */
+body.dark-mode .tc-brand h1,
+body.dark-mode .tc-intro h2,
+body.dark-mode .results-title {
+    color: #80BFFF;
+}
+
+/* Buttons */
+body.dark-mode .secondary-btn,
+body.dark-mode .small-btn {
+    background: #202C4B;
+    color: #F0F5FF;
+    border-color: #3A4D76;
+}
+
+body.dark-mode .small-btn.active {
+    background: #00129A;
+    color: #FFFFFF;
+    border-color: #00129A;
+}
+
+/* Upload area */
+body.dark-mode .upload-area {
+    background: linear-gradient(
+        120deg,
+        rgba(240,55,131,.06),
+        #151D35,
+        rgba(56,188,247,.07)
+    );
+    border-color: #52658F;
+    color: #F0F5FF;
+}
+
+/* Result headings */
+body.dark-mode .result-panel h4,
+body.dark-mode .unified-panel h4 {
+    background: #202C4B;
+    border-color: #34466F;
+    color: #F0F5FF;
+}
+
+/* Footer */
+body.dark-mode .tc-footer {
+    background: #0B1022;
+    border-color: #2D3B60;
+    color: #B5C4E2;
+}
+
+/* Document badges remain solid blue in both themes */
+body.dark-mode .doc-number {
+    background: #00129A;
+    color: #FFFFFF;
 }
 
 /* =========================================
@@ -1096,7 +1191,7 @@ body.dark-mode .results-title {
 
     <div class="action-row">
         <button class="primary-btn" id="compareBtn" type="button">
-            COMPARE DOCUMENTS
+            COMPARE
         </button>
 
         <button class="secondary-btn" id="clearBtn" type="button">
@@ -1291,17 +1386,20 @@ const elements = {
    THEME
 ========================================= */
 
+
 function applyTheme() {
     const savedTheme = localStorage.getItem("fitPlatformTheme");
+    const isDark = savedTheme === "dark";
 
-    document.body.classList.toggle("dark-mode", savedTheme === "dark");
+    document.body.classList.toggle("dark-mode", isDark);
 
-    $("themeToggle").textContent =
-        savedTheme === "dark" ? "☀️" : "🌙";
+    $("themeToggle").textContent = isDark ? "☀️" : "🌙";
 }
 
 $("themeToggle").addEventListener("click", () => {
-    const isDark = document.body.classList.toggle("dark-mode");
+    const isDark = !document.body.classList.contains("dark-mode");
+
+    document.body.classList.toggle("dark-mode", isDark);
 
     localStorage.setItem(
         "fitPlatformTheme",
@@ -1312,6 +1410,7 @@ $("themeToggle").addEventListener("click", () => {
 });
 
 applyTheme();
+
 
 /* =========================================
    MODE SWITCHING
