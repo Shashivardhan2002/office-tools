@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,395 +9,374 @@
 <title>TEXT COMPARATOR | OFFICE TOOLS</title>
 
 <link rel="icon" type="image/svg+xml" href="tt-favicon.svg">
-<link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="site.css">
 
-<!-- Document processing libraries -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
+<!-- Comparison and document-reading libraries -->
+<script src="https://cdn.jsdelivr.net/npm/diff@5.2.0/dist/diff.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/diff/5.2.0/diff.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
 <style>
-/* =========================================
-   OFFICE TOOLS - TEXT COMPARATOR
-========================================= */
-
 :root {
     --pink: #F03783;
     --light-blue: #38BCF7;
     --dark-blue: #00129A;
 
-    --background: #F7FAFF;
-    --card: #FFFFFF;
-    --text: #00129A;
-    --muted: #53658F;
-    --border: rgba(56,188,247,.45);
+    --page-bg: #f8faff;
+    --panel-bg: rgba(255,255,255,.88);
+    --text-color: #17234b;
+    --muted: #697694;
+    --border: #dce4f4;
 
-    --green: #168B50;
-    --green-bg: #DDF8E9;
+    --green: #16834a;
+    --green-bg: #d9f7e6;
+    --red: #c52c45;
+    --red-bg: #ffe0e5;
 
-    --red: #D92D3D;
-    --red-bg: #FFE1E4;
-
-    --white-highlight: #FFFFFF;
-
-    --brand-gradient: linear-gradient(
-        120deg,
-        #F03783 0%,
-        #38BCF7 52%,
-        #00129A 100%
-    );
-
-    --page-gradient:
-        radial-gradient(ellipse at 8% 0%, rgba(240,55,131,.11), transparent 34%),
-        radial-gradient(ellipse at 100% 8%, rgba(56,188,247,.15), transparent 38%),
-        linear-gradient(135deg, #F9FBFF 0%, #EDF7FF 52%, #F8F3FA 100%);
-}
-
-body.dark-mode {
-    --background: #0B1022;
-    --card: #151D35;
-    --text: #F0F5FF;
-    --muted: #B5C4E2;
-    --border: rgba(56,188,247,.35);
-
-    --green: #65E6A0;
-    --green-bg: rgba(28,160,91,.22);
-
-    --red: #FF8D98;
-    --red-bg: rgba(217,45,61,.22);
-
-    --white-highlight: #FFFFFF;
-
-    --page-gradient:
-        radial-gradient(ellipse at 8% 0%, rgba(240,55,131,.16), transparent 34%),
-        radial-gradient(ellipse at 100% 8%, rgba(56,188,247,.14), transparent 38%),
-        linear-gradient(135deg, #0B1022 0%, #111B38 52%, #17152E 100%);
+    --editor-text: #17234b;
+    --editor-border: #d8e1f3;
 }
 
 * {
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     margin: 0;
     min-height: 100vh;
-    padding: 25px;
-
-    font-family: "Century Gothic", CenturyGothic, AppleGothic, sans-serif;
-
-    background: var(--page-gradient);
-    background-attachment: fixed;
-
-    color: var(--text);
+    font-family: "Century Gothic", CenturyGothic, Arial, sans-serif;
+    color: var(--text-color);
+    background:
+        radial-gradient(circle at 10% 5%, rgba(240,55,131,.055), transparent 30%),
+        radial-gradient(circle at 90% 12%, rgba(56,188,247,.075), transparent 32%),
+        var(--page-bg);
+    transition: background .25s ease, color .25s ease;
 }
 
-button,
-input,
-textarea,
-select {
-    font-family: inherit;
-}
+body.dark-mode {
+    --page-bg: #0B1022;
+    --panel-bg: rgba(21,29,53,.96);
+    --text-color: #F0F5FF;
+    --muted: #B5C4E2;
+    --border: #2b3b65;
 
-button {
-    cursor: pointer;
-}
+    --green: #65dda0;
+    --green-bg: #173e36;
+    --red: #ff8296;
+    --red-bg: #51283a;
 
-.container {
-    max-width: 1450px;
-    margin: auto;
+    --editor-text: #F0F5FF;
+    --editor-border: #34466f;
+
+    background:
+        radial-gradient(circle at 10% 5%, rgba(240,55,131,.07), transparent 30%),
+        radial-gradient(circle at 90% 12%, rgba(56,188,247,.08), transparent 32%),
+        var(--page-bg);
 }
 
 /* =========================================
    HEADER
 ========================================= */
 
-.header {
+.tc-header {
+    width: 100%;
+    padding: 17px 5%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 18px;
+    gap: 20px;
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--border);
 }
 
-.brand-lockup {
+.tc-brand {
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 12px;
     min-width: 0;
 }
 
-.brand-logo {
-    width: 54px;
-    height: 54px;
-    flex-shrink: 0;
+.tc-brand img {
+    width: 48px;
+    height: 48px;
     object-fit: contain;
 }
 
-.header h1 {
+.tc-brand h1 {
     margin: 0;
-    color: var(--text);
-    font-size: clamp(20px, 3vw, 29px);
-    font-weight: 700;
+    color: var(--dark-blue);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: .5px;
 }
 
-/* =========================================
-   THEME TOGGLE
-========================================= */
+body.dark-mode .tc-brand h1 {
+    color: #80baff;
+}
 
 .theme-toggle {
-    position: relative;
-    isolation: isolate;
-
-    width: 104px;
-    height: 54px;
-    padding: 4px;
-    flex-shrink: 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    border: 2px solid transparent;
-    border-radius: 40px;
-
-    background:
-        linear-gradient(#FFFFFF, #FFFFFF) padding-box,
-        var(--brand-gradient) border-box;
-
-    cursor: pointer;
-    overflow: hidden;
-
-    box-shadow: 0 3px 12px rgba(0,18,154,.14);
-
-    transition: background .3s ease;
-}
-
-.theme-icon {
-    width: 40px;
-    z-index: 1;
-    text-align: center;
-    font-size: 21px;
-    user-select: none;
-}
-
-.sun-icon {
-    color: var(--pink);
-    opacity: 0;
-}
-
-.moon-icon {
-    color: var(--light-blue);
-    opacity: 1;
-}
-
-.toggle-thumb {
-    position: absolute;
-    top: 4px;
-    left: 4px;
-
-    width: 42px;
-    height: 42px;
-
+    border: 1px solid var(--border);
+    background: var(--panel-bg);
+    color: var(--text-color);
+    width: 43px;
+    height: 43px;
     border-radius: 50%;
-    background: var(--pink);
-    border: 2px solid #FFFFFF;
-
-    box-shadow: 0 2px 9px rgba(0,18,154,.2);
-
-    display: grid;
-    place-items: center;
-
-    transition:
-        transform .45s cubic-bezier(.4,0,.2,1),
-        background .35s ease;
-
-    z-index: 2;
+    font-size: 19px;
+    cursor: pointer;
+    transition: .2s;
 }
 
-.thumb-sun,
-.thumb-moon {
-    position: absolute;
-    font-size: 23px;
-    transition: opacity .25s ease, transform .3s ease;
-}
-
-.thumb-sun {
-    color: #FFD43B;
-}
-
-.thumb-moon {
-    color: #FFFFFF;
-    opacity: 0;
-    transform: scale(.7);
-}
-
-body.dark-mode .theme-toggle {
-    background:
-        linear-gradient(#00129A, #00129A) padding-box,
-        var(--brand-gradient) border-box;
-}
-
-body.dark-mode .toggle-thumb {
-    transform: translateX(48px);
-    background: #00129A;
-    border-color: #38BCF7;
-}
-
-body.dark-mode .thumb-sun {
-    opacity: 0;
-    transform: scale(.7);
-}
-
-body.dark-mode .thumb-moon {
-    opacity: 1;
-    transform: scale(1);
-}
-
-body.dark-mode .sun-icon {
-    opacity: 1;
-}
-
-body.dark-mode .moon-icon {
-    opacity: 0;
+.theme-toggle:hover {
+    transform: rotate(15deg);
+    border-color: var(--pink);
 }
 
 /* =========================================
    NAVIGATION
 ========================================= */
 
-.site-nav {
+.tc-nav {
     display: flex;
-    flex-wrap: wrap;
-    gap: 9px;
-    margin: 0 0 25px;
+    justify-content: center;
+    align-items: center;
+    gap: 28px;
+    padding: 13px 20px;
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--border);
 }
 
-.site-nav a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 9px 16px;
-
-    border: 1px solid var(--light-blue);
-    border-radius: 999px;
-
-    background: var(--card);
-    color: var(--text);
-
+.tc-nav a {
+    text-decoration: none;
+    color: var(--text-color);
     font-size: 13px;
     font-weight: 700;
-    text-decoration: none;
-
-    transition: .2s ease;
 }
 
-.site-nav a:hover {
-    background: var(--brand-gradient);
-    color: #FFFFFF;
-    border-color: transparent;
+.tc-nav a:hover {
+    color: var(--pink);
 }
 
 /* =========================================
-   INTRO
+   MAIN LAYOUT
 ========================================= */
 
-.intro {
-    margin: 10px 0 24px;
+.tc-container {
+    width: min(1450px, 94%);
+    margin: 0 auto;
+    padding: 32px 0 55px;
 }
 
-.intro h2 {
-    margin: 0 0 8px;
-    font-size: 22px;
+.tc-intro {
+    text-align: center;
+    margin-bottom: 27px;
 }
 
-.intro p {
+.tc-intro h2 {
+    margin: 0 0 9px;
+    font-size: clamp(25px, 3vw, 34px);
+    color: var(--dark-blue);
+    font-weight: 800;
+}
+
+body.dark-mode .tc-intro h2 {
+    color: #80baff;
+}
+
+.tc-intro p {
     margin: 0;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.7;
 }
 
 /* =========================================
-   COMMON PANELS
+   MODE SELECTOR
 ========================================= */
 
-.panel {
-    padding: 21px;
-    border: 1px solid var(--border);
-    border-radius: 15px;
-    background: var(--card);
-    box-shadow: 0 8px 24px rgba(0,18,154,.055);
-    min-width: 0;
-}
-
-.panel-title {
+.mode-switch {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 10px;
-    margin-bottom: 15px;
+    margin: 25px auto 30px;
+    flex-wrap: wrap;
 }
 
-.panel-title h3 {
-    margin: 0;
-    font-size: 16px;
-    color: var(--text);
+.mode-btn {
+    padding: 12px 27px;
+    min-width: 175px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--panel-bg);
+    color: var(--text-color);
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: .4px;
+    cursor: pointer;
+    transition: .2s;
 }
 
-.panel-subtitle {
-    color: var(--muted);
-    font-size: 11px;
+.mode-btn.active {
+    color: white;
+    border-color: transparent;
+    background: linear-gradient(110deg, var(--pink), var(--light-blue), var(--dark-blue));
+    box-shadow: 0 5px 15px rgba(0,18,154,.15);
 }
 
 /* =========================================
-   INPUT GRID
+   DOCUMENT PANELS
 ========================================= */
 
 .input-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
+    gap: 22px;
 }
 
 .document-panel {
     min-width: 0;
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 5px 20px rgba(0,18,154,.045);
 }
 
 .document-heading {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 13px;
+    gap: 11px;
+    margin-bottom: 17px;
+}
+
+.doc-number {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    /* Solid dark-blue document badges */
+    background: #00129A;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: none;
 }
 
 .document-heading h3 {
     margin: 0;
     font-size: 16px;
+    font-weight: 800;
+    color: var(--text-color);
 }
 
-.doc-number {
-    width: 27px;
-    height: 27px;
-    border-radius: 8px;
+/* =========================================
+   TEXT EDITOR AND LINE NUMBERS
+========================================= */
 
-    display: inline-grid;
-    place-items: center;
-
-    color: #FFFFFF;
-    font-weight: 700;
-    font-size: 12px;
-
-    background: var(--brand-gradient);
-    flex-shrink: 0;
-}
-
-.document-label {
+.editor-wrap {
+    position: relative;
     display: flex;
-    align-items: center;
-    gap: 9px;
+    width: 100%;
+    height: 390px;
+    overflow: hidden;
+
+    /* Very subtle three-colour editor background */
+    background:
+        linear-gradient(
+            115deg,
+            rgba(240,55,131,.035),
+            rgba(255,255,255,.92) 42%,
+            rgba(56,188,247,.055)
+        );
+
+    border: 1px solid var(--editor-border);
+    border-radius: 9px;
+}
+
+body.dark-mode .editor-wrap {
+    background:
+        linear-gradient(
+            115deg,
+            rgba(240,55,131,.07),
+            rgba(21,29,53,.96) 45%,
+            rgba(56,188,247,.075)
+        );
+}
+
+.line-numbers {
+    flex: 0 0 45px;
+    width: 45px;
+    height: 100%;
+    padding: 13px 8px 13px 4px;
+    overflow: hidden;
+    text-align: right;
+    white-space: pre;
+    user-select: none;
+    color: #8b96b0;
+    background: rgba(255,255,255,.23);
+    border-right: 1px solid var(--editor-border);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 21px;
+}
+
+body.dark-mode .line-numbers {
+    color: #8294ba;
+    background: rgba(8,15,36,.2);
+}
+
+.text-input {
+    display: block;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 13px 14px;
+    resize: none;
+    outline: none;
+    border: none;
+    background: transparent;
+    color: var(--editor-text);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 21px;
+    white-space: pre;
+    overflow: auto;
+    tab-size: 4;
+}
+
+.text-input::placeholder {
+    color: #8793ad;
+    opacity: .85;
+}
+
+.text-input:focus {
+    outline: none;
+}
+
+.editor-wrap:focus-within {
+    border-color: var(--light-blue);
+    box-shadow: 0 0 0 2px rgba(56,188,247,.12);
+}
+
+.editor-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 11px;
 }
 
 /* =========================================
@@ -404,46 +384,57 @@ body.dark-mode .moon-icon {
 ========================================= */
 
 .upload-area {
-    position: relative;
-    min-height: 105px;
-
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
-    gap: 7px;
-
-    padding: 15px;
-
-    border: 2px dashed var(--light-blue);
-    border-radius: 12px;
-
-    background: rgba(56,188,247,.055);
-
+    align-items: center;
+    min-height: 390px;
+    padding: 25px;
+    border: 2px dashed #aab9dc;
+    border-radius: 10px;
+    background:
+        linear-gradient(
+            120deg,
+            rgba(240,55,131,.035),
+            rgba(255,255,255,.7),
+            rgba(56,188,247,.055)
+        );
     text-align: center;
     cursor: pointer;
+    transition: .2s;
+}
 
-    transition: .2s ease;
+body.dark-mode .upload-area {
+    background:
+        linear-gradient(
+            120deg,
+            rgba(240,55,131,.07),
+            rgba(21,29,53,.7),
+            rgba(56,188,247,.07)
+        );
+    border-color: #52658f;
 }
 
 .upload-area:hover,
-.upload-area.dragover {
+.upload-area.drag-over {
     border-color: var(--pink);
-    background: rgba(240,55,131,.06);
+    background-color: rgba(240,55,131,.06);
 }
 
 .upload-icon {
-    font-size: 25px;
+    font-size: 40px;
+    margin-bottom: 13px;
 }
 
 .upload-area strong {
-    font-size: 12px;
-    color: var(--text);
+    font-size: 15px;
+    margin-bottom: 8px;
 }
 
-.upload-area small {
+.upload-area span {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
+    line-height: 1.6;
 }
 
 .upload-area input {
@@ -451,103 +442,29 @@ body.dark-mode .moon-icon {
 }
 
 .file-status {
-    min-height: 20px;
-    margin: 8px 0 12px;
+    margin-top: 13px;
+    font-size: 12px;
     color: var(--muted);
-    font-size: 11px;
     overflow-wrap: anywhere;
 }
 
-.file-status.success {
-    color: var(--green);
-}
-
-.file-status.error {
-    color: var(--red);
-}
-
 /* =========================================
-   TEXT INPUT
+   MODE VISIBILITY
 ========================================= */
 
-.text-input {
-    width: 100%;
-    min-height: 245px;
-    resize: vertical;
-
-    padding: 14px;
-
-    border: 1px solid var(--border);
-    border-radius: 10px;
-
-    outline: none;
-
-    background: #00129A;
-    color: #FFFFFF;
-
-    font-family: "Century Gothic", sans-serif;
-    font-size: 12px;
-    line-height: 1.7;
-
-    transition: border .2s ease;
+.mode-text .files-input,
+.mode-files .text-input-section {
+    display: none;
 }
 
-.text-input:focus {
-    border-color: var(--pink);
-    box-shadow: 0 0 0 3px rgba(240,55,131,.08);
+.mode-text .text-input-section,
+.mode-files .files-input {
+    display: block;
 }
 
-.text-input::placeholder {
-    color: rgba(255,255,255,.7);
-    opacity: 1;
-}
-
-.text-count {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 7px;
-    color: var(--muted);
-    font-size: 10px;
-}
-
-/* =========================================
-   SETTINGS
-========================================= */
-
-.settings-panel {
-    margin-top: 18px;
-}
-
-.settings-grid {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 13px 24px;
-}
-
-.setting-option {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-
-    color: var(--muted);
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.setting-option input {
-    width: 15px;
-    height: 15px;
-    accent-color: var(--pink);
-    cursor: pointer;
-}
-
-.setting-note {
-    margin-top: 12px;
-    color: var(--muted);
-    font-size: 10px;
-    line-height: 1.6;
+body.mode-text .upload-area,
+body.mode-text .file-status {
+    display: none;
 }
 
 /* =========================================
@@ -556,111 +473,138 @@ body.dark-mode .moon-icon {
 
 .action-row {
     display: flex;
+    justify-content: center;
     align-items: center;
+    gap: 13px;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 20px;
+    margin: 28px auto 27px;
+    width: 100%;
 }
 
-.btn {
-    min-height: 41px;
-    padding: 10px 17px;
-
-    border: 1px solid transparent;
-    border-radius: 9px;
-
+.primary-btn,
+.secondary-btn,
+.small-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 25px;
+    font-family: inherit;
     font-size: 12px;
-    font-weight: 700;
-
-    transition: .2s ease;
+    font-weight: 800;
+    letter-spacing: .3px;
+    cursor: pointer;
+    transition: .2s;
 }
 
-.btn-primary {
-    background: var(--brand-gradient);
-    color: #FFFFFF;
-    box-shadow: 0 4px 12px rgba(0,18,154,.14);
+.primary-btn {
+    color: white;
+    background: linear-gradient(110deg, var(--pink), var(--light-blue), var(--dark-blue));
+    box-shadow: 0 4px 13px rgba(0,18,154,.15);
 }
 
-.btn-primary:hover {
+.secondary-btn {
+    color: var(--dark-blue);
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+}
+
+body.dark-mode .secondary-btn {
+    color: #c5d8ff;
+}
+
+.primary-btn:hover,
+.secondary-btn:hover,
+.small-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 7px 16px rgba(0,18,154,.2);
+    filter: brightness(1.04);
 }
 
-.btn-secondary {
-    background: var(--card);
-    color: var(--text);
-    border-color: var(--light-blue);
-}
-
-.btn-secondary:hover {
-    border-color: var(--pink);
-    background: rgba(56,188,247,.08);
-}
-
-.btn-danger {
-    background: var(--card);
-    color: var(--red);
-    border-color: var(--red);
-}
-
-.btn:disabled {
-    opacity: .5;
-    cursor: not-allowed;
+.primary-btn:disabled {
+    opacity: .55;
+    cursor: wait;
     transform: none;
 }
 
-.status-message {
-    margin-top: 13px;
-    min-height: 18px;
-    font-size: 11px;
+/* =========================================
+   COMPARISON SETTINGS
+========================================= */
+
+.settings-panel {
+    padding: 19px 22px;
+    margin: 0 0 25px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel-bg);
+}
+
+.settings-heading {
+    margin: 0 0 15px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-color);
+}
+
+.settings-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 28px;
+}
+
+.setting-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
     color: var(--muted);
-    line-height: 1.6;
+    font-size: 12px;
+    cursor: pointer;
 }
 
-.status-message.error {
-    color: var(--red);
-}
-
-.status-message.success {
-    color: var(--green);
+.setting-option input {
+    accent-color: var(--dark-blue);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
 }
 
 /* =========================================
-   OCR PROGRESS
+   STATUS AND PROGRESS
 ========================================= */
+
+.status-message {
+    text-align: center;
+    margin: 15px 0;
+    min-height: 18px;
+    color: var(--muted);
+    font-size: 12px;
+}
 
 .progress-wrap {
     display: none;
-    margin-top: 13px;
+    max-width: 600px;
+    margin: 15px auto 25px;
 }
 
-.progress-wrap.active {
-    display: block;
-}
-
-.progress-label {
+.progress-info {
     display: flex;
     justify-content: space-between;
     gap: 10px;
     margin-bottom: 7px;
+    font-size: 11px;
     color: var(--muted);
-    font-size: 10px;
 }
 
 .progress-track {
-    width: 100%;
     height: 8px;
-    border-radius: 20px;
     overflow: hidden;
-    background: rgba(56,188,247,.16);
+    border-radius: 10px;
+    background: var(--border);
 }
 
 .progress-fill {
+    width: 0;
     height: 100%;
-    width: 0%;
-    border-radius: 20px;
-    background: var(--brand-gradient);
-    transition: width .2s ease;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--pink), var(--light-blue), var(--dark-blue));
+    transition: width .2s;
 }
 
 /* =========================================
@@ -669,139 +613,131 @@ body.dark-mode .moon-icon {
 
 .results-section {
     display: none;
-    margin-top: 28px;
+    margin-top: 35px;
 }
 
-.results-section.visible {
+.results-section.show {
     display: block;
 }
 
-.results-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 13px;
-    margin-bottom: 16px;
+.results-title {
+    text-align: center;
+    color: var(--dark-blue);
+    font-size: 23px;
+    font-weight: 800;
+    margin: 0 0 22px;
 }
 
-.results-heading h2 {
-    margin: 0;
-    font-size: 21px;
+body.dark-mode .results-title {
+    color: #80baff;
 }
-
-.view-switch {
-    display: inline-flex;
-    padding: 4px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--card);
-    gap: 4px;
-}
-
-.view-btn {
-    padding: 8px 13px;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.view-btn.active {
-    color: #FFFFFF;
-    background: var(--brand-gradient);
-}
-
-/* =========================================
-   SUMMARY
-========================================= */
 
 .summary-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 17px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 13px;
+    margin-bottom: 22px;
 }
 
 .summary-card {
-    padding: 14px;
+    padding: 17px 10px;
     border: 1px solid var(--border);
     border-radius: 11px;
-    background: var(--card);
-}
-
-.summary-card span {
-    display: block;
-    color: var(--muted);
-    font-size: 10px;
-    margin-bottom: 7px;
+    text-align: center;
+    background: var(--panel-bg);
 }
 
 .summary-card strong {
-    font-size: 21px;
-    color: var(--text);
+    display: block;
+    font-size: 25px;
+    margin-bottom: 5px;
 }
 
-.summary-card.match strong {
+.summary-card span {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.summary-card.matches strong {
     color: var(--green);
 }
 
-.summary-card.different strong {
+.summary-card.removed strong,
+.summary-card.added strong {
     color: var(--red);
 }
 
-/* =========================================
-   LEGEND
-========================================= */
+.summary-card.changed strong {
+    color: var(--pink);
+}
+
+.result-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.view-switch {
+    display: flex;
+    gap: 7px;
+}
+
+.small-btn {
+    padding: 9px 15px;
+    font-size: 11px;
+    color: var(--text-color);
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+}
+
+.small-btn.active {
+    color: white;
+    background: var(--dark-blue);
+    border-color: var(--dark-blue);
+}
 
 .legend {
     display: flex;
     flex-wrap: wrap;
+    gap: 13px;
     align-items: center;
-    gap: 13px 20px;
-
-    margin-bottom: 14px;
-    padding: 12px 15px;
-
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--card);
+    color: var(--muted);
+    font-size: 11px;
 }
 
 .legend-item {
     display: flex;
     align-items: center;
-    gap: 7px;
-    color: var(--muted);
-    font-size: 11px;
+    gap: 6px;
 }
 
 .legend-swatch {
-    width: 19px;
+    width: 13px;
     height: 13px;
+    display: inline-block;
     border-radius: 3px;
-    border: 1px solid rgba(0,0,0,.08);
+    border: 1px solid rgba(0,0,0,.12);
 }
 
-.legend-swatch.green {
+.swatch-match {
     background: var(--green-bg);
-    border-color: var(--green);
 }
 
-.legend-swatch.red {
+.swatch-change {
     background: var(--red-bg);
-    border-color: var(--red);
 }
 
-.legend-swatch.white {
-    background: #FFFFFF;
-    border-color: #B5B5B5;
+.swatch-original {
+    background: #ffffff;
+    border: 1px solid #cbd4e4;
 }
 
 /* =========================================
-   SIDE BY SIDE VIEW
+   SIDE-BY-SIDE RESULTS
 ========================================= */
 
 .comparison-grid {
@@ -812,76 +748,50 @@ body.dark-mode .moon-icon {
 
 .result-panel {
     min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 11px;
     overflow: hidden;
+    background: var(--panel-bg);
 }
 
-.result-panel-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-
-    padding: 14px 16px;
-
-    border-bottom: 1px solid var(--border);
-    background: rgba(56,188,247,.06);
-}
-
-.result-panel-header h3 {
+.result-panel h4 {
     margin: 0;
-    font-size: 13px;
+    padding: 12px 15px;
+    font-size: 12px;
+    background: rgba(56,188,247,.08);
+    border-bottom: 1px solid var(--border);
 }
 
 .result-content {
-    min-height: 240px;
-    max-height: 650px;
+    min-height: 150px;
+    max-height: 550px;
     overflow: auto;
-
-    padding: 17px;
-
-    background: var(--card);
-    color: var(--text);
-
+    padding: 14px;
+    font-family: Consolas, "Courier New", monospace;
     font-size: 12px;
-    line-height: 1.9;
-
+    line-height: 1.8;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-
-    font-family: "Century Gothic", sans-serif;
 }
 
-.diff-match {
-    background: var(--green-bg);
-    color: var(--green);
-    border-radius: 3px;
-    padding: 1px 0;
-}
-
-.diff-change {
-    background: var(--red-bg);
-    color: var(--red);
-    border-radius: 3px;
-    padding: 1px 0;
-    text-decoration: underline;
-    text-decoration-color: var(--red);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 2px;
-}
-
-.diff-line-match {
+.result-content .same {
     background: var(--green-bg);
     color: var(--green);
 }
 
-.diff-line-change {
+.result-content .removed,
+.result-content .added {
     background: var(--red-bg);
     color: var(--red);
+    text-decoration: none;
 }
 
-.diff-empty {
-    color: var(--muted);
-    font-style: italic;
+.result-content .removed {
+    text-decoration: line-through;
+}
+
+.result-content .added {
+    font-weight: 700;
 }
 
 /* =========================================
@@ -891,387 +801,318 @@ body.dark-mode .moon-icon {
 .unified-panel {
     display: none;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 11px;
     overflow: hidden;
-    background: var(--card);
+    background: var(--panel-bg);
 }
 
-.unified-panel.visible {
-    display: block;
-}
-
-.unified-header {
-    padding: 14px 16px;
+.unified-panel h4 {
+    margin: 0;
+    padding: 12px 15px;
+    font-size: 12px;
     border-bottom: 1px solid var(--border);
-    background: rgba(56,188,247,.06);
-    font-size: 13px;
-    font-weight: 700;
+    background: rgba(56,188,247,.08);
 }
 
 .unified-content {
-    padding: 16px;
-    max-height: 650px;
+    padding: 15px;
+    max-height: 600px;
     overflow: auto;
-
-    color: var(--text);
+    font-family: Consolas, "Courier New", monospace;
     font-size: 12px;
     line-height: 1.9;
-
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
-.unified-row {
+.unified-line {
     display: block;
-    padding: 1px 7px;
-    border-radius: 3px;
+    padding: 1px 5px;
 }
 
-.unified-row.added {
-    color: var(--red);
-    background: var(--red-bg);
-}
-
-.unified-row.removed {
-    color: var(--red);
-    background: var(--red-bg);
-    text-decoration: line-through;
-}
-
-.unified-row.unchanged {
+.unified-line.same {
     color: var(--green);
     background: var(--green-bg);
 }
 
+.unified-line.removed,
+.unified-line.added {
+    color: var(--red);
+    background: var(--red-bg);
+}
+
+.unified-line.removed {
+    text-decoration: line-through;
+}
+
 /* =========================================
-   RESULTS ACTIONS
+   RESULT ACTIONS
 ========================================= */
-   .results-actions {
+
+.results-actions {
     display: flex;
-    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
     gap: 10px;
-    margin-top: 16px;
+    flex-wrap: wrap;
+    margin: 22px 0;
+}
+
+.results-actions button {
+    padding: 11px 17px;
 }
 
 /* =========================================
    FOOTER
 ========================================= */
 
-.site-footer {
-    margin-top: 45px;
-    padding: 20px 12px;
-    border-top: 1px solid rgba(56,188,247,.3);
+.tc-footer {
     text-align: center;
+    padding: 20px;
+    border-top: 1px solid var(--border);
     color: var(--muted);
-    font-size: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.site-footer strong {
-    color: var(--dark-blue);
-}
-
-body.dark-mode .site-footer strong {
-    color: var(--light-blue);
-}
-
-.heart {
-    color: var(--pink);
-}
-
-.footer-subtitle {
     font-size: 11px;
-    opacity: .75;
 }
 
-/* =========================================
-   MODE SELECTOR + INPUT MODE VISIBILITY
-========================================= */
-
-.mode-switch {
-    display: flex;
-    gap: 10px;
-    margin: 0 0 18px;
-    padding: 5px;
-    width: fit-content;
-    max-width: 100%;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--card);
-}
-
-.mode-btn {
-    min-height: 42px;
-    padding: 10px 20px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .2px;
-}
-
-.mode-btn.active {
-    color: #FFFFFF;
-    background: var(--brand-gradient);
-    box-shadow: 0 3px 10px rgba(0,18,154,.16);
-}
-
-body.mode-text .file-mode-only {
-    display: none !important;
-}
-
-body.mode-files .text-mode-only {
-    display: none !important;
-}
-
-.text-input {
-    background: #00129A !important;
-    color: #FFFFFF !important;
-    border: 1px solid #38BCF7 !important;
-    caret-color: #FFFFFF;
-}
-
-.text-input::placeholder {
-    color: rgba(255,255,255,.72) !important;
-}
-
-.text-input:focus {
-    border-color: #F03783 !important;
+.tc-footer span {
+    color: var(--pink);
 }
 
 /* =========================================
    RESPONSIVE
 ========================================= */
 
-@media(max-width: 850px) {
+@media (max-width: 850px) {
     .input-grid,
     .comparison-grid {
         grid-template-columns: 1fr;
     }
 
     .summary-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .document-panel {
+        padding: 15px;
     }
 }
 
-@media(max-width: 600px) {
-    body {
-        padding: 13px;
+@media (max-width: 520px) {
+    .tc-container {
+        width: 94%;
+        padding-top: 23px;
     }
 
-    .header h1 {
-        font-size: 19px;
+    .tc-header {
+        padding: 13px 4%;
     }
 
-    .brand-logo {
-        width: 44px;
-        height: 44px;
+    .tc-brand img {
+        width: 39px;
+        height: 39px;
     }
 
-    .theme-toggle {
-        width: 88px;
-        height: 48px;
+    .tc-brand h1 {
+        font-size: 15px;
     }
 
-    .toggle-thumb {
-        width: 36px;
-        height: 36px;
+    .mode-btn {
+        min-width: 140px;
+        padding: 11px 15px;
+        font-size: 10px;
     }
 
-    body.dark-mode .toggle-thumb {
-        transform: translateX(36px);
+    .editor-wrap,
+    .upload-area {
+        height: 330px;
+        min-height: 330px;
     }
 
-    .panel {
-        padding: 15px;
+    .line-numbers {
+        flex-basis: 37px;
+        width: 37px;
+        font-size: 11px;
     }
 
     .text-input {
-        min-height: 210px;
+        font-size: 12px;
     }
 
-    .summary-grid {
-        gap: 8px;
+    .settings-options {
+        flex-direction: column;
+        gap: 13px;
     }
 
-    .summary-card {
-        padding: 11px;
-    }
-
-    .summary-card strong {
-        font-size: 18px;
-    }
-
-    .results-heading {
+    .result-toolbar {
         align-items: flex-start;
-    }
-
-    .action-row .btn,
-    .results-actions .btn {
-        flex: 1 1 auto;
+        flex-direction: column;
     }
 }
 </style>
 </head>
 
-<body>
+<body class="mode-text">
 
-<main class="container">
+<!-- =========================================
+     HEADER
+========================================= -->
 
-    <!-- HEADER -->
-    <header class="header">
-        <div class="brand-lockup">
-            <img
-                class="brand-logo"
-                src="text-comparator-logo.svg"
-                alt="Text Comparator logo"
-            >
-            <h1>TEXT COMPARATOR</h1>
-        </div>
+<header class="tc-header">
+    <div class="tc-brand">
+        <img src="text-comparator-logo.svg" alt="Text Comparator Logo">
+        <h1>TEXT COMPARATOR</h1>
+    </div>
 
-        <button
-            class="theme-toggle"
-            id="themeToggle"
-            type="button"
-            aria-label="Switch theme"
-            aria-pressed="false"
-        >
-            <span class="theme-icon sun-icon">☀</span>
-            <span class="theme-icon moon-icon">☾</span>
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">
+        🌙
+    </button>
+</header>
 
-            <span class="toggle-thumb">
-                <span class="thumb-sun">☀</span>
-                <span class="thumb-moon">☾</span>
-            </span>
-        </button>
-    </header>
+<nav class="tc-nav">
+    <a href="home.html">HOME</a>
+</nav>
 
-    <!-- NAVIGATION -->
-    <nav class="site-nav" aria-label="Main navigation">
-        <a href="home.html">← Home</a>
-    </nav>
+<main class="tc-container">
 
-    <!-- INTRO -->
-    <section class="intro">
-        <h2>Compare Documents &amp; Text</h2>
-        <p>
-            Compare two versions of a document, script or text.
-            Identify matching content and differences with colour-coded
-            highlights. Upload documents or paste text directly.
-        </p>
+    <section class="tc-intro">
+        <h2>TEXT COMPARATOR</h2>
+        <p>Compare two documents and identify matching, added and removed content.</p>
     </section>
 
     <!-- MODE SELECTOR -->
-    <div class="mode-switch" role="tablist" aria-label="Choose comparison mode">
-        <button
-            class="mode-btn active"
-            id="textModeBtn"
-            type="button"
-            role="tab"
-            aria-selected="true"
-        >COMPARE TEXT</button>
 
-        <button
-            class="mode-btn"
-            id="filesModeBtn"
-            type="button"
-            role="tab"
-            aria-selected="false"
-        >COMPARE FILES</button>
+    <div class="mode-switch">
+        <button class="mode-btn active" id="textModeBtn" type="button">
+            COMPARE TEXT
+        </button>
+
+        <button class="mode-btn" id="filesModeBtn" type="button">
+            COMPARE FILES
+        </button>
     </div>
 
     <!-- DOCUMENT INPUTS -->
+
     <section class="input-grid">
 
-        <!-- DOCUMENT 1 -->
-        <div class="panel document-panel">
+        <!-- ORIGINAL DOCUMENT -->
+
+        <div class="document-panel">
+
             <div class="document-heading">
-                <div class="document-label">
-                    <span class="doc-number">1</span>
-                    <h3>Original Document</h3>
+                <span class="doc-number">1</span>
+                <h3>Original Document</h3>
+            </div>
+
+            <div class="text-input-section">
+
+                <div class="editor-wrap">
+                    <div class="line-numbers" id="lineNumbers1">1</div>
+
+                    <textarea
+                        class="text-input"
+                        id="text1"
+                        spellcheck="false"
+                        placeholder="Paste or type the original document here..."
+                    ></textarea>
                 </div>
-                <span class="panel-subtitle">Original version</span>
+
+                <div class="editor-footer">
+                    <span id="count1">0 characters</span>
+                    <span>Original text</span>
+                </div>
+
             </div>
 
-            <label class="upload-area file-mode-only" id="dropArea1">
-                <span class="upload-icon">📄</span>
-                <strong>Upload Original Document</strong>
-                <small>DOCX, PDF, TXT, CSV or HTML</small>
-                <input
-                    type="file"
-                    id="file1"
-                    accept=".docx,.pdf,.txt,.csv,.html,.htm"
-                >
-            </label>
+            <div class="files-input">
+                <label class="upload-area" id="dropArea1" for="file1">
+                    <div class="upload-icon">📄</div>
+                    <strong>Upload Original Document</strong>
+                    <span>Click to browse or drag and drop a file</span>
+                    <span>DOCX, PDF, TXT, CSV, HTML</span>
+                    <input
+                        type="file"
+                        id="file1"
+                        accept=".docx,.pdf,.txt,.csv,.html,.htm"
+                    >
+                </label>
 
-            <div class="file-status file-mode-only" id="fileStatus1">
-                No file uploaded.
+                <div class="file-status" id="fileStatus1">No file selected</div>
             </div>
 
-            <textarea
-                class="text-input text-mode-only"
-                id="text1"
-                placeholder="Paste or type the original text here..."
-                spellcheck="false"
-            ></textarea>
-
-            <div class="text-count text-mode-only">
-                <span id="count1">0 characters</span>
-                <span>Original version</span>
-            </div>
         </div>
 
-        <!-- DOCUMENT 2 -->
-        <div class="panel document-panel">
+        <!-- MODIFIED DOCUMENT -->
+
+        <div class="document-panel">
+
             <div class="document-heading">
-                <div class="document-label">
-                    <span class="doc-number">2</span>
-                    <h3>Modified Document</h3>
+                <span class="doc-number">2</span>
+                <h3>Modified Document</h3>
+            </div>
+
+            <div class="text-input-section">
+
+                <div class="editor-wrap">
+                    <div class="line-numbers" id="lineNumbers2">1</div>
+
+                    <textarea
+                        class="text-input"
+                        id="text2"
+                        spellcheck="false"
+                        placeholder="Paste or type the modified document here..."
+                    ></textarea>
                 </div>
-                <span class="panel-subtitle">Updated version</span>
+
+                <div class="editor-footer">
+                    <span id="count2">0 characters</span>
+                    <span>Modified text</span>
+                </div>
+
             </div>
 
-            <label class="upload-area file-mode-only" id="dropArea2">
-                <span class="upload-icon">📄</span>
-                <strong>Upload Modified Document</strong>
-                <small>DOCX, PDF, TXT, CSV or HTML</small>
-                <input
-                    type="file"
-                    id="file2"
-                    accept=".docx,.pdf,.txt,.csv,.html,.htm"
-                >
-            </label>
+            <div class="files-input">
+                <label class="upload-area" id="dropArea2" for="file2">
+                    <div class="upload-icon">📄</div>
+                    <strong>Upload Modified Document</strong>
+                    <span>Click to browse or drag and drop a file</span>
+                    <span>DOCX, PDF, TXT, CSV, HTML</span>
+                    <input
+                        type="file"
+                        id="file2"
+                        accept=".docx,.pdf,.txt,.csv,.html,.htm"
+                    >
+                </label>
 
-            <div class="file-status file-mode-only" id="fileStatus2">
-                No file uploaded.
+                <div class="file-status" id="fileStatus2">No file selected</div>
             </div>
 
-            <textarea
-                class="text-input text-mode-only"
-                id="text2"
-                placeholder="Paste or type the modified text here..."
-                spellcheck="false"
-            ></textarea>
-
-            <div class="text-count text-mode-only">
-                <span id="count2">0 characters</span>
-                <span>Modified version</span>
-            </div>
         </div>
+
     </section>
 
-    <!-- COMPARISON SETTINGS -->
-    <section class="panel settings-panel">
-        <div class="panel-title">
-            <h3>Comparison Settings</h3>
-            <span class="panel-subtitle">Customize your comparison</span>
-        </div>
+    <!-- COMPARE AND CLEAR BUTTONS
+         Intentionally placed ABOVE comparison settings -->
 
-        <div class="settings-grid">
+    <div class="action-row">
+        <button class="primary-btn" id="compareBtn" type="button">
+            COMPARE DOCUMENTS
+        </button>
+
+        <button class="secondary-btn" id="clearBtn" type="button">
+            CLEAR ALL
+        </button>
+    </div>
+
+    <!-- COMPARISON SETTINGS
+         Intentionally placed BELOW the buttons -->
+
+    <section class="settings-panel">
+
+        <h3 class="settings-heading">Comparison Settings</h3>
+
+        <div class="settings-options">
+
             <label class="setting-option">
                 <input type="checkbox" id="ignoreSpaces" checked>
                 Ignore extra spaces and blank lines
@@ -1282,598 +1123,476 @@ body.mode-files .text-mode-only {
                 Case-sensitive comparison
             </label>
 
-            <label class="setting-option">
+            <label class="setting-option" id="ocrOption">
                 <input type="checkbox" id="ocrEnabled">
                 Enable OCR for scanned PDFs
             </label>
+
         </div>
 
-        <div class="setting-note">
-            When extra spaces and blank lines are ignored, the comparison
-            normalizes repeated spaces and removes empty lines. Case
-            sensitivity is disabled by default. OCR is used when a PDF
-            does not contain extractable text.
-        </div>
-
-        <div class="action-row">
-            <button class="btn btn-primary" id="compareBtn" type="button">
-                ⇄ Compare
-            </button>
-
-            <button class="btn btn-secondary" id="clearBtn" type="button">
-                Clear All
-            </button>
-        </div>
-
-        <div class="status-message" id="statusMessage">
-            Upload two documents or paste text into both boxes to begin.
-        </div>
-
-        <div class="progress-wrap" id="progressWrap">
-            <div class="progress-label">
-                <span id="progressText">Processing...</span>
-                <span id="progressPercent">0%</span>
-            </div>
-
-            <div class="progress-track">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
-        </div>
     </section>
 
-    <!-- RESULTS -->
-    <section class="results-section" id="resultsSection">
-        <div class="results-heading">
-            <h2>Comparison Results</h2>
+    <!-- STATUS -->
 
-            <div class="view-switch">
-                <button
-                    class="view-btn active"
-                    id="sideViewBtn"
-                    type="button"
-                >Side by Side</button>
+    <div class="status-message" id="statusMessage" aria-live="polite"></div>
 
-                <button
-                    class="view-btn"
-                    id="unifiedViewBtn"
-                    type="button"
-                >Unified View</button>
-            </div>
+    <div class="progress-wrap" id="progressWrap">
+        <div class="progress-info">
+            <span id="progressText">Processing...</span>
+            <span id="progressPercent">0%</span>
         </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <!-- RESULTS -->
+
+    <section class="results-section" id="resultsSection">
+
+        <h2 class="results-title">Comparison Results</h2>
 
         <div class="summary-grid">
-            <div class="summary-card match">
-                <span>Matching segments</span>
+
+            <div class="summary-card matches">
                 <strong id="matchCount">0</strong>
+                <span>MATCHING SEGMENTS</span>
             </div>
 
-            <div class="summary-card different">
-                <span>Removed segments</span>
+            <div class="summary-card removed">
                 <strong id="removedCount">0</strong>
+                <span>REMOVED SEGMENTS</span>
             </div>
 
-            <div class="summary-card different">
-                <span>Added segments</span>
+            <div class="summary-card added">
                 <strong id="addedCount">0</strong>
+                <span>ADDED SEGMENTS</span>
             </div>
 
-            <div class="summary-card">
-                <span>Line changes</span>
+            <div class="summary-card changed">
                 <strong id="lineChangeCount">0</strong>
+                <span>CHANGES</span>
             </div>
+
         </div>
 
-        <div class="legend">
-            <div class="legend-item">
-                <span class="legend-swatch green"></span>
-                Matching text
+        <div class="result-toolbar">
+
+            <div class="view-switch">
+                <button class="small-btn active" id="sideViewBtn" type="button">
+                    SIDE-BY-SIDE
+                </button>
+
+                <button class="small-btn" id="unifiedViewBtn" type="button">
+                    UNIFIED VIEW
+                </button>
             </div>
 
-            <div class="legend-item">
-                <span class="legend-swatch red"></span>
-                Added / removed / changed text
+            <div class="legend">
+
+                <span class="legend-item">
+                    <i class="legend-swatch swatch-match"></i>
+                    Matching text
+                </span>
+
+                <span class="legend-item">
+                    <i class="legend-swatch swatch-change"></i>
+                    Added / Removed
+                </span>
+
+                <span class="legend-item">
+                    <i class="legend-swatch swatch-original"></i>
+                    Original document background
+                </span>
+
             </div>
 
-            <div class="legend-item">
-                <span class="legend-swatch white"></span>
-                Original document background
-            </div>
         </div>
 
-        <!-- SIDE BY SIDE VIEW -->
+        <!-- SIDE-BY-SIDE -->
+
         <div class="comparison-grid" id="comparisonGrid">
-            <div class="panel result-panel">
-                <div class="result-panel-header">
-                    <h3>Original Document</h3>
-                    <span class="panel-subtitle">Version 1</span>
-                </div>
-                <div class="result-content" id="result1">
-                    Comparison will appear here.
-                </div>
+
+            <div class="result-panel">
+                <h4>ORIGINAL DOCUMENT</h4>
+                <div class="result-content" id="result1"></div>
             </div>
 
-            <div class="panel result-panel">
-                <div class="result-panel-header">
-                    <h3>Modified Document</h3>
-                    <span class="panel-subtitle">Version 2</span>
-                </div>
-                <div class="result-content" id="result2">
-                    Comparison will appear here.
-                </div>
+            <div class="result-panel">
+                <h4>MODIFIED DOCUMENT</h4>
+                <div class="result-content" id="result2"></div>
             </div>
+
         </div>
 
-        <!-- UNIFIED VIEW -->
+        <!-- UNIFIED -->
+
         <div class="unified-panel" id="unifiedPanel">
-            <div class="unified-header">Combined comparison</div>
+            <h4>UNIFIED COMPARISON</h4>
             <div class="unified-content" id="unifiedContent"></div>
         </div>
 
         <!-- RESULT ACTIONS -->
+
         <div class="results-actions">
-            <button class="btn btn-primary" id="downloadReportBtn" type="button">
-                ↓ Download Report
+
+            <button class="primary-btn" id="downloadReportBtn" type="button">
+                DOWNLOAD HTML REPORT
             </button>
 
-            <button class="btn btn-secondary" id="copyModifiedBtn" type="button">
-                Copy Modified Text
+            <button class="secondary-btn" id="copyModifiedBtn" type="button">
+                COPY MODIFIED TEXT
             </button>
 
-           <button class="btn btn-secondary" id="downloadTextBtn" type="button">
-               Download Modified TXT
-         </button>
+            <button class="secondary-btn" id="downloadTextBtn" type="button">
+                DOWNLOAD MODIFIED TXT
+            </button>
+
         </div>
-    </section>
 
-    <!-- FOOTER -->
-    <footer class="site-footer">
-        <strong>Made with <span class="heart">♥</span> by SP-BE US Team</strong>
-        <span class="footer-subtitle">OFFICE TOOLS</span>
-    </footer>
+    </section>
 
 </main>
 
-   <!-- Theme is controlled locally on this page to avoid duplicate handlers from site.js. -->
-
-<script>
-/* =========================================
-   LOCAL FALLBACK DIFF ENGINE
-   Works even if the Diff.js CDN is blocked.
-========================================= */
-
-(function () {
-    if (window.Diff) return;
-
-    function tokenize(value, words) {
-        return words
-            ? (value.match(/\s+|[\w]+|[^\w\s]/gu) || [])
-            : value.split(/(?<=\n)/);
-    }
-
-    function diff(a, b, words) {
-        const A = tokenize(a, words);
-        const B = tokenize(b, words);
-
-        const n = A.length;
-        const m = B.length;
-
-        if (n * m > 1200000) {
-            let prefix = 0;
-
-            while (
-                prefix < n &&
-                prefix < m &&
-                A[prefix] === B[prefix]
-            ) {
-                prefix++;
-            }
-
-            let suffix = 0;
-
-            while (
-                suffix < n - prefix &&
-                suffix < m - prefix &&
-                A[n - 1 - suffix] === B[m - 1 - suffix]
-            ) {
-                suffix++;
-            }
-
-            const out = [];
-
-            if (prefix) {
-                out.push({
-                    value: A.slice(0, prefix).join(""),
-                    count: prefix
-                });
-            }
-
-            if (n - prefix - suffix) {
-                out.push({
-                    value: A.slice(prefix, n - suffix).join(""),
-                    removed: true
-                });
-            }
-
-            if (m - prefix - suffix) {
-                out.push({
-                    value: B.slice(prefix, m - suffix).join(""),
-                    added: true
-                });
-            }
-
-            if (suffix) {
-                out.push({
-                    value: A.slice(n - suffix).join(""),
-                    count: suffix
-                });
-            }
-
-            return out;
-        }
-
-        const dp = Array.from(
-            { length: n + 1 },
-            () => new Uint32Array(m + 1)
-        );
-
-        for (let i = n - 1; i >= 0; i--) {
-            for (let j = m - 1; j >= 0; j--) {
-                dp[i][j] = A[i] === B[j]
-                    ? dp[i + 1][j + 1] + 1
-                    : Math.max(
-                        dp[i + 1][j],
-                        dp[i][j + 1]
-                    );
-            }
-        }
-
-        const out = [];
-
-        function add(value, kind) {
-            if (!value) return;
-
-            const last = out[out.length - 1];
-
-            if (
-                last &&
-                !!last.added === (kind === "added") &&
-                !!last.removed === (kind === "removed")
-            ) {
-                last.value += value;
-            } else {
-                out.push({
-                    value,
-                    ...(kind ? { [kind]: true } : {})
-                });
-            }
-        }
-
-        let i = 0;
-        let j = 0;
-
-        while (i < n && j < m) {
-            if (A[i] === B[j]) {
-                add(A[i], "");
-                i++;
-                j++;
-            } else if (dp[i + 1][j] >= dp[i][j + 1]) {
-                add(A[i], "removed");
-                i++;
-            } else {
-                add(B[j], "added");
-                j++;
-            }
-        }
-
-        while (i < n) {
-            add(A[i++], "removed");
-        }
-
-        while (j < m) {
-            add(B[j++], "added");
-        }
-
-        return out;
-    }
-
-    window.Diff = {
-        diffWordsWithSpace: (a, b) => diff(a, b, true),
-        diffLines: (a, b) => diff(a, b, false)
-    };
-})();
-</script>
+<footer class="tc-footer">
+    Made with <span>♥</span> by SP-BE US Team
+</footer>
 
 <script>
 "use strict";
 
 /* =========================================
-   ELEMENT REFERENCES
+   ELEMENTS AND STATE
 ========================================= */
 
 const $ = id => document.getElementById(id);
 
-const text1 = $("text1");
-const text2 = $("text2");
-
-const file1 = $("file1");
-const file2 = $("file2");
-
-const statusMessage = $("statusMessage");
-
+let currentMode = "text";
+let currentDiff = [];
 let lastComparison = null;
-let lastDiff = null;
-let lastLineDiff = null;
+let currentView = "side";
+
+const elements = {
+    text1: $("text1"),
+    text2: $("text2"),
+    lineNumbers1: $("lineNumbers1"),
+    lineNumbers2: $("lineNumbers2"),
+    count1: $("count1"),
+    count2: $("count2"),
+    file1: $("file1"),
+    file2: $("file2"),
+    status: $("statusMessage"),
+    compare: $("compareBtn"),
+    results: $("resultsSection")
+};
 
 /* =========================================
-   PDF.JS CONFIGURATION
+   THEME
 ========================================= */
 
-if (window.pdfjsLib) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+function applyTheme() {
+    const savedTheme = localStorage.getItem("fitPlatformTheme");
+
+    document.body.classList.toggle("dark-mode", savedTheme === "dark");
+
+    $("themeToggle").textContent =
+        savedTheme === "dark" ? "☀️" : "🌙";
 }
 
-/* =========================================
-   THEME TOGGLE
-========================================= */
+$("themeToggle").addEventListener("click", () => {
+    const isDark = document.body.classList.toggle("dark-mode");
 
-const themeToggle = $("themeToggle");
-
-function applySavedTheme() {
-    let saved = "light";
-
-    try {
-        saved = localStorage.getItem("fitPlatformTheme") || "light";
-    } catch (e) {}
-
-    document.body.classList.toggle(
-        "dark-mode",
-        saved === "dark"
+    localStorage.setItem(
+        "fitPlatformTheme",
+        isDark ? "dark" : "light"
     );
 
-    updateThemeButton();
-}
-
-function updateThemeButton() {
-    const isDark =
-        document.body.classList.contains("dark-mode");
-
-    themeToggle.setAttribute(
-        "aria-pressed",
-        String(isDark)
-    );
-
-    themeToggle.setAttribute(
-        "aria-label",
-        isDark ? "Switch to light mode" : "Switch to dark mode"
-    );
-}
-
-themeToggle.addEventListener("click", () => {
-    const isDark =
-        !document.body.classList.contains("dark-mode");
-
-    document.body.classList.toggle("dark-mode", isDark);
-
-    try {
-        localStorage.setItem(
-            "fitPlatformTheme",
-            isDark ? "dark" : "light"
-        );
-    } catch (e) {}
-
-    updateThemeButton();
+    $("themeToggle").textContent = isDark ? "☀️" : "🌙";
 });
 
-applySavedTheme();
+applyTheme();
 
 /* =========================================
-   COMPARISON MODE SWITCH
+   MODE SWITCHING
 ========================================= */
-
-let currentMode = "text";
 
 function setMode(mode) {
     currentMode = mode;
 
-    document.body.classList.toggle(
-        "mode-text",
-        mode === "text"
-    );
+    document.body.classList.toggle("mode-text", mode === "text");
+    document.body.classList.toggle("mode-files", mode === "files");
 
-    document.body.classList.toggle(
-        "mode-files",
-        mode === "files"
-    );
+    $("textModeBtn").classList.toggle("active", mode === "text");
+    $("filesModeBtn").classList.toggle("active", mode === "files");
 
-    $("textModeBtn").classList.toggle(
-        "active",
-        mode === "text"
-    );
+    $("statusMessage").textContent = "";
 
-    $("filesModeBtn").classList.toggle(
-        "active",
-        mode === "files"
-    );
-
-    $("textModeBtn").setAttribute(
-        "aria-selected",
-        String(mode === "text")
-    );
-
-    $("filesModeBtn").setAttribute(
-        "aria-selected",
-        String(mode === "files")
-    );
-
-    $("compareBtn").textContent =
-        mode === "text" ? "⇄ Compare" : "⇄ Compare Files";
-
-    setStatus(
-        mode === "text"
-            ? "Paste text into both panels, then compare."
-            : "Upload one supported file in each panel, then compare."
-    );
+    $("ocrOption").style.display = mode === "files" ? "flex" : "none";
 }
 
-$("textModeBtn").addEventListener(
-    "click",
-    () => setMode("text")
-);
+$("textModeBtn").addEventListener("click", () => setMode("text"));
+$("filesModeBtn").addEventListener("click", () => setMode("files"));
 
-$("filesModeBtn").addEventListener(
-    "click",
-    () => setMode("files")
-);
+setMode("text");
 
 /* =========================================
-   CHARACTER COUNTS
+   LINE NUMBERS
 ========================================= */
 
-function updateCount(number) {
-    const textarea = number === 1 ? text1 : text2;
+function updateLineNumbers(number) {
+    const textarea = $("text" + number);
+    const lineNumbers = $("lineNumbers" + number);
 
-    const counter = number === 1
-        ? $("count1")
-        : $("count2");
+    const lineCount = Math.max(
+        1,
+        textarea.value.split("\n").length
+    );
 
-    counter.textContent =
-        textarea.value.length.toLocaleString() + " characters";
+    lineNumbers.textContent = Array.from(
+        { length: lineCount },
+        (_, index) => index + 1
+    ).join("\n");
+
+    syncLineScroll(number);
 }
 
-text1.addEventListener("input", () => updateCount(1));
-text2.addEventListener("input", () => updateCount(2));
+function syncLineScroll(number) {
+    $("lineNumbers" + number).scrollTop =
+        $("text" + number).scrollTop;
+}
+
+function updateCharacterCount(number) {
+    const value = $("text" + number).value;
+
+    $("count" + number).textContent =
+        value.length.toLocaleString() + " characters";
+
+    updateLineNumbers(number);
+}
+
+[1, 2].forEach(number => {
+    const textarea = $("text" + number);
+
+    textarea.addEventListener("input", () => {
+        updateCharacterCount(number);
+    });
+
+    textarea.addEventListener("scroll", () => {
+        syncLineScroll(number);
+    });
+
+    updateCharacterCount(number);
+});
 
 /* =========================================
-   STATUS AND PROGRESS
+   FALLBACK DIFF ENGINE
+   Used if the Diff.js CDN is unavailable.
 ========================================= */
 
-function setStatus(message, type = "") {
-    statusMessage.textContent = message;
-    statusMessage.className = "status-message";
+function fallbackDiff(oldText, newText) {
+    const oldWords = oldText.match(/\s+|[^\s]+/g) || [];
+    const newWords = newText.match(/\s+|[^\s]+/g) || [];
 
-    if (type) {
-        statusMessage.classList.add(type);
+    const n = oldWords.length;
+    const m = newWords.length;
+
+    if (n * m > 2000000) {
+        return fallbackLineDiff(oldText, newText);
     }
-}
 
-function showProgress(message, percentage = 0) {
-    $("progressWrap").classList.add("active");
-
-    $("progressText").textContent = message;
-
-    const safePercentage = Math.max(
-        0,
-        Math.min(100, percentage)
+    const dp = Array.from(
+        { length: n + 1 },
+        () => new Uint32Array(m + 1)
     );
 
-    $("progressFill").style.width =
-        safePercentage + "%";
+    for (let i = n - 1; i >= 0; i--) {
+        for (let j = m - 1; j >= 0; j--) {
+            dp[i][j] = oldWords[i] === newWords[j]
+                ? dp[i + 1][j + 1] + 1
+                : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+    }
 
-    $("progressPercent").textContent =
-        Math.round(safePercentage) + "%";
+    const parts = [];
+    let i = 0;
+    let j = 0;
+
+    while (i < n || j < m) {
+        if (
+            i < n &&
+            j < m &&
+            oldWords[i] === newWords[j]
+        ) {
+            parts.push({ value: oldWords[i], type: "same" });
+            i++;
+            j++;
+        } else if (
+            j < m &&
+            (i === n || dp[i][j + 1] >= dp[i + 1][j])
+        ) {
+            parts.push({ value: newWords[j], type: "added" });
+            j++;
+        } else {
+            parts.push({ value: oldWords[i], type: "removed" });
+            i++;
+        }
+    }
+
+    return mergeParts(parts);
+}
+
+function fallbackLineDiff(oldText, newText) {
+    const oldLines = oldText.split("\n");
+    const newLines = newText.split("\n");
+
+    const n = oldLines.length;
+    const m = newLines.length;
+
+    const dp = Array.from(
+        { length: n + 1 },
+        () => new Uint32Array(m + 1)
+    );
+
+    for (let i = n - 1; i >= 0; i--) {
+        for (let j = m - 1; j >= 0; j--) {
+            dp[i][j] = oldLines[i] === newLines[j]
+                ? dp[i + 1][j + 1] + 1
+                : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+    }
+
+    const parts = [];
+    let i = 0;
+    let j = 0;
+
+    while (i < n || j < m) {
+        if (
+            i < n &&
+            j < m &&
+            oldLines[i] === newLines[j]
+        ) {
+            parts.push({ value: oldLines[i] + "\n", type: "same" });
+            i++;
+            j++;
+        } else if (
+            j < m &&
+            (i === n || dp[i][j + 1] >= dp[i + 1][j])
+        ) {
+            parts.push({ value: newLines[j] + "\n", type: "added" });
+            j++;
+        } else {
+            parts.push({ value: oldLines[i] + "\n", type: "removed" });
+            i++;
+        }
+    }
+
+    return mergeParts(parts);
+}
+
+function mergeParts(parts) {
+    const merged = [];
+
+    parts.forEach(part => {
+        const last = merged[merged.length - 1];
+
+        if (last && last.type === part.type) {
+            last.value += part.value;
+        } else {
+            merged.push({ ...part });
+        }
+    });
+
+    return merged;
+}
+
+function getDiff(oldText, newText) {
+    if (window.Diff && typeof window.Diff.diffWordsWithSpace === "function") {
+        return window.Diff.diffWordsWithSpace(oldText, newText).map(part => ({
+            value: part.value,
+            type: part.added ? "added" : part.removed ? "removed" : "same"
+        }));
+    }
+
+    return fallbackDiff(oldText, newText);
+}
+
+/* =========================================
+   NORMALIZE TEXT
+========================================= */
+
+function normalizeText(text) {
+    let value = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+
+    if ($("ignoreSpaces").checked) {
+        value = value
+            .split("\n")
+            .map(line => line.replace(/[ \t]+/g, " ").trim())
+            .filter(line => line.length > 0)
+            .join("\n");
+    }
+
+    if (!$("caseSensitive").checked) {
+        value = value.toLowerCase();
+    }
+
+    return value;
+}
+
+/* =========================================
+   HTML ESCAPING
+========================================= */
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+/* =========================================
+   PROGRESS
+========================================= */
+
+function setProgress(percent, message) {
+    $("progressWrap").style.display = "block";
+    $("progressFill").style.width = percent + "%";
+    $("progressPercent").textContent = percent + "%";
+    $("progressText").textContent = message || "Processing...";
 }
 
 function hideProgress() {
-    $("progressWrap").classList.remove("active");
-}
-
-/* =========================================
-   FILE STATUS
-========================================= */
-
-function setFileStatus(number, message, type = "") {
-    const element = number === 1
-        ? $("fileStatus1")
-        : $("fileStatus2");
-
-    element.textContent = message;
-    element.className = "file-status";
-
-    if (type) {
-        element.classList.add(type);
-    }
+    $("progressWrap").style.display = "none";
+    $("progressFill").style.width = "0%";
 }
 
 /* =========================================
    FILE READING
 ========================================= */
 
-async function readTextFile(file) {
-    return await file.text();
+function readFileAsText(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Could not read file."));
+
+        reader.readAsText(file);
+    });
 }
 
-/* =========================================
-   HTML DOCUMENT EXTRACTION
-========================================= */
+function readFileAsArrayBuffer(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
 
-function extractHTMLText(html) {
-    const parser = new DOMParser();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Could not read file."));
 
-    const documentObject = parser.parseFromString(
-        html,
-        "text/html"
-    );
-
-    documentObject.querySelectorAll(
-        "script, style, noscript, head"
-    ).forEach(element => element.remove());
-
-    return documentObject.body
-        ? documentObject.body.innerText
-        : documentObject.documentElement.textContent;
-}
-
-/* =========================================
-   LAZY CDN FALLBACKS
-========================================= */
-
-const libraryLoads = {};
-
-function loadLibrary(globalName, urls) {
-    if (window[globalName]) {
-        return Promise.resolve(window[globalName]);
-    }
-
-    if (libraryLoads[globalName]) {
-        return libraryLoads[globalName];
-    }
-
-    libraryLoads[globalName] = (async () => {
-        for (const url of urls) {
-            try {
-                await new Promise((resolve, reject) => {
-                    const script = document.createElement("script");
-
-                    script.src = url;
-                    script.async = true;
-
-                    script.onload = resolve;
-
-                    script.onerror = () => {
-                        script.remove();
-                        reject(new Error("Could not load " + url));
-                    };
-
-                    document.head.appendChild(script);
-                });
-
-                if (window[globalName]) {
-                    return window[globalName];
-                }
-
-            } catch (e) {
-                console.warn("Library CDN failed:", url);
-            }
-        }
-
-        throw new Error(
-            "Unable to load " + globalName +
-            ". Check your connection or try again later."
-        );
-    })();
-
-    return libraryLoads[globalName];
+        reader.readAsArrayBuffer(file);
+    });
 }
 
 /* =========================================
@@ -1882,129 +1601,90 @@ function loadLibrary(globalName, urls) {
 
 async function extractDOCX(file) {
     if (!window.mammoth) {
-        await loadLibrary("mammoth", [
-            "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js",
-            "https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js",
-            "https://unpkg.com/mammoth@1.9.0/mammoth.browser.min.js"
-        ]);
+        throw new Error("Word document reader could not load. Check your internet connection.");
     }
 
-    const arrayBuffer = await file.arrayBuffer();
-
-    const result = await mammoth.extractRawText({
-        arrayBuffer
-    });
+    const buffer = await readFileAsArrayBuffer(file);
+    const result = await mammoth.extractRawText({ arrayBuffer: buffer });
 
     return result.value || "";
 }
 
 /* =========================================
-   PDF TEXT EXTRACTION
+   PDF EXTRACTION
 ========================================= */
 
 async function extractPDF(file) {
     if (!window.pdfjsLib) {
-        await loadLibrary("pdfjsLib", [
-            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
-            "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
-            "https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js"
-        ]);
+        throw new Error("PDF reader could not load. Check your internet connection.");
     }
 
-    if (pdfjsLib.GlobalWorkerOptions) {
-        pdfjsLib.GlobalWorkerOptions.workerSrc =
-            "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
-    }
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-    const arrayBuffer = await file.arrayBuffer();
+    const buffer = await readFileAsArrayBuffer(file);
+    const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
 
-    const loadingTask = pdfjsLib.getDocument({
-        data: arrayBuffer
-    });
+    let fullText = "";
+    let pagesWithText = 0;
 
-    const pdf = await loadingTask.promise;
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        setProgress(
+            Math.round((pageNumber / pdf.numPages) * 65),
+            "Extracting PDF page " + pageNumber + " of " + pdf.numPages
+        );
 
-    let completeText = "";
-
-    for (
-        let pageNumber = 1;
-        pageNumber <= pdf.numPages;
-        pageNumber++
-    ) {
         const page = await pdf.getPage(pageNumber);
-
         const content = await page.getTextContent();
 
         const pageText = content.items
             .map(item => item.str)
             .join(" ");
 
-        completeText += pageText + "\n\n";
+        if (pageText.trim()) {
+            pagesWithText++;
+        }
+
+        fullText += pageText + "\n\n";
     }
 
     return {
-        text: completeText.trim(),
+        text: fullText.trim(),
         pdf,
-        arrayBuffer
+        pagesWithText
     };
 }
 
 /* =========================================
-   OCR FOR SCANNED PDFS
+   OCR
 ========================================= */
 
-async function performPDFOCR(pdf) {
+async function extractOCR(pdf) {
     if (!window.Tesseract) {
-        await loadLibrary("Tesseract", [
-            "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
-            "https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"
-        ]);
+        throw new Error("OCR library could not load. Check your internet connection.");
     }
 
-    const worker = await Tesseract.createWorker(
-        "eng",
-        1,
-        {
-            logger: message => {
-                if (message.status === "recognizing text") {
-                    const percentage =
-                        message.progress * 100;
-
-                    showProgress(
-                        "Recognizing scanned PDF text...",
-                        percentage
-                    );
-                }
-            }
-        }
-    );
-
-    let extractedText = "";
+    let worker;
 
     try {
-        for (
-            let pageNumber = 1;
-            pageNumber <= pdf.numPages;
-            pageNumber++
-        ) {
-            showProgress(
-                "OCR: Processing PDF page " +
-                pageNumber + " of " + pdf.numPages,
-                ((pageNumber - 1) / pdf.numPages) * 100
+        worker = await Tesseract.createWorker("eng");
+
+        let text = "";
+
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+            setProgress(
+                Math.round((pageNumber / pdf.numPages) * 100),
+                "OCR processing page " + pageNumber + " of " + pdf.numPages
             );
 
             const page = await pdf.getPage(pageNumber);
 
-            const viewport = page.getViewport({
-                scale: 1.7
-            });
-
+            const viewport = page.getViewport({ scale: 1.8 });
             const canvas = document.createElement("canvas");
-
-            canvas.width = Math.ceil(viewport.width);
-            canvas.height = Math.ceil(viewport.height);
-
             const context = canvas.getContext("2d");
+
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
 
             await page.render({
                 canvasContext: context,
@@ -2012,432 +1692,288 @@ async function performPDFOCR(pdf) {
             }).promise;
 
             const result = await worker.recognize(canvas);
-
-            extractedText += result.data.text + "\n\n";
-
-            canvas.width = 0;
-            canvas.height = 0;
-
-            showProgress(
-                "OCR: Completed page " +
-                pageNumber + " of " + pdf.numPages,
-                (pageNumber / pdf.numPages) * 100
-            );
+            text += result.data.text + "\n\n";
         }
 
-    } finally {
-        await worker.terminate();
-    }
+        return text.trim();
 
-    return extractedText.trim();
+    } finally {
+        if (worker) {
+            await worker.terminate();
+        }
+    }
 }
 
 /* =========================================
-   UNIVERSAL DOCUMENT READER
+   FILE EXTRACTION ROUTER
 ========================================= */
 
-async function extractDocument(file) {
-    const fileName = file.name.toLowerCase();
+async function extractFile(file) {
+    if (!file) {
+        throw new Error("Please select a file first.");
+    }
 
-    if (fileName.endsWith(".docx")) {
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    if (extension === "docx") {
         return await extractDOCX(file);
     }
 
-    if (fileName.endsWith(".pdf")) {
+    if (extension === "pdf") {
         const pdfResult = await extractPDF(file);
 
-        let extractedText = pdfResult.text;
-
-        const shouldOCR = $("ocrEnabled").checked;
-
-        if (!extractedText.trim() && shouldOCR) {
-            extractedText = await performPDFOCR(
-                pdfResult.pdf
-            );
-
-        } else if (!extractedText.trim() && !shouldOCR) {
-            throw new Error(
-                "No selectable text was found in this PDF. Enable the OCR option and upload it again to extract text from scanned pages."
-            );
+        if (
+            $("ocrEnabled").checked &&
+            pdfResult.text.trim().length < 30
+        ) {
+            setProgress(0, "Scanned PDF detected. Starting OCR...");
+            return await extractOCR(pdfResult.pdf);
         }
 
-        return extractedText;
+        return pdfResult.text;
     }
 
     if (
-        fileName.endsWith(".html") ||
-        fileName.endsWith(".htm")
+        extension === "txt" ||
+        extension === "csv" ||
+        extension === "html" ||
+        extension === "htm"
     ) {
-        const html = await readTextFile(file);
-        return extractHTMLText(html);
+        const text = await readFileAsText(file);
+
+        if (extension === "html" || extension === "htm") {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(text, "text/html");
+
+            return doc.body ? doc.body.innerText : text;
+        }
+
+        return text;
     }
 
-    if (
-        fileName.endsWith(".txt") ||
-        fileName.endsWith(".csv")
-    ) {
-        return await readTextFile(file);
-    }
-
-    throw new Error(
-        "Unsupported file format. Please upload DOCX, PDF, TXT, CSV or HTML."
-    );
+    throw new Error("Unsupported file format: " + extension);
 }
 
 /* =========================================
-   LOAD FILE INTO TEXTAREA
+   FILE UPLOAD HANDLERS
 ========================================= */
 
 async function handleFile(file, number) {
     if (!file) return;
 
-    const validExtensions = [
-        ".docx", ".pdf", ".txt",
-        ".csv", ".html", ".htm"
-    ];
+    const allowed = /\.(docx|pdf|txt|csv|html|htm)$/i;
 
-    const lowerName = file.name.toLowerCase();
-
-    const valid = validExtensions.some(extension =>
-        lowerName.endsWith(extension)
-    );
-
-    if (!valid) {
-        setFileStatus(
-            number,
-            "Unsupported format. Please upload DOCX, PDF, TXT, CSV or HTML.",
-            "error"
-        );
+    if (!allowed.test(file.name)) {
+        $("fileStatus" + number).textContent = "Unsupported file format.";
         return;
     }
 
-    const textarea = number === 1 ? text1 : text2;
+    $("fileStatus" + number).textContent =
+        "Selected: " + file.name;
 
-    setFileStatus(
-        number,
-        "Reading " + file.name + "...",
-        ""
-    );
+    $("statusMessage").textContent =
+        "File selected. Click Compare Documents to extract and compare.";
 
-    showProgress("Extracting document text...", 5);
-
-    setStatus("Reading " + file.name + "...");
-
-    try {
-        const extractedText = await extractDocument(file);
-
-        textarea.value = extractedText;
-
-        updateCount(number);
-
-        setFileStatus(
-            number,
-            "Loaded: " + file.name,
-            "success"
-        );
-
-        setStatus(
-            file.name +
-            " successfully loaded. You can now compare the documents.",
-            "success"
-        );
-
-    } catch (error) {
-        console.error(error);
-
-        setFileStatus(
-            number,
-            error.message || "Unable to read this document.",
-            "error"
-        );
-
-        setStatus(
-            error.message || "Unable to read the document.",
-            "error"
-        );
-
-    } finally {
-        hideProgress();
+    if (number === 1) {
+        $("file1").dataset.fileName = file.name;
+    } else {
+        $("file2").dataset.fileName = file.name;
     }
 }
 
-/* =========================================
-   FILE INPUT EVENTS
-========================================= */
-
-file1.addEventListener("change", async event => {
-    await handleFile(event.target.files[0], 1);
-});
-
-file2.addEventListener("change", async event => {
-    await handleFile(event.target.files[0], 2);
+[1, 2].forEach(number => {
+    $("file" + number).addEventListener("change", event => {
+        const file = event.target.files[0];
+        handleFile(file, number);
+    });
 });
 
 /* =========================================
    DRAG AND DROP
 ========================================= */
 
-function setupDropArea(areaId, number) {
-    const area = $(areaId);
+[1, 2].forEach(number => {
+    const area = $("dropArea" + number);
 
-    ["dragenter", "dragover"].forEach(eventName => {
-        area.addEventListener(eventName, event => {
-            event.preventDefault();
-            area.classList.add("dragover");
-        });
+    area.addEventListener("dragover", event => {
+        event.preventDefault();
+        area.classList.add("drag-over");
     });
 
-    ["dragleave", "drop"].forEach(eventName => {
-        area.addEventListener(eventName, event => {
-            event.preventDefault();
-            area.classList.remove("dragover");
-        });
+    area.addEventListener("dragleave", () => {
+        area.classList.remove("drag-over");
     });
 
-    area.addEventListener("drop", async event => {
+    area.addEventListener("drop", event => {
+        event.preventDefault();
+        area.classList.remove("drag-over");
+
         const file = event.dataTransfer.files[0];
 
-        if (file) {
-            await handleFile(file, number);
+        if (!file) return;
+
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+
+        $("file" + number).files = transfer.files;
+
+        handleFile(file, number);
+    });
+});
+
+/* =========================================
+   COUNTS
+========================================= */
+
+function updateSummary(diff) {
+    let matches = 0;
+    let removed = 0;
+    let added = 0;
+
+    diff.forEach(part => {
+        if (part.type === "same" && part.value.trim()) {
+            matches++;
+        }
+
+        if (part.type === "removed" && part.value.trim()) {
+            removed++;
+        }
+
+        if (part.type === "added" && part.value.trim()) {
+            added++;
         }
     });
-}
 
-setupDropArea("dropArea1", 1);
-setupDropArea("dropArea2", 2);
-
-/* =========================================
-   NORMALIZE TEXT FOR COMPARISON
-========================================= */
-
-function normalizeText(value) {
-    let output = value.replace(/\r\n?/g, "\n");
-
-    if ($("ignoreSpaces").checked) {
-        output = output
-            .split("\n")
-            .map(line => line.replace(/[ \t]+/g, " ").trim())
-            .filter(line => line.length > 0)
-            .join("\n");
-    }
-
-    if (!$("caseSensitive").checked) {
-        output = output.toLowerCase();
-    }
-
-    return output;
+    $("matchCount").textContent = matches;
+    $("removedCount").textContent = removed;
+    $("addedCount").textContent = added;
+    $("lineChangeCount").textContent = removed + added;
 }
 
 /* =========================================
-   CREATE SAFE HIGHLIGHT SPANS
+   BUILD SIDE-BY-SIDE RESULTS
 ========================================= */
 
-function createDiffSpan(text, className) {
-    const span = document.createElement("span");
+function buildSideBySide(diff) {
+    let originalHTML = "";
+    let modifiedHTML = "";
 
-    span.className = className;
-    span.textContent = text;
+    diff.forEach(part => {
+        const safe = escapeHTML(part.value);
 
-    return span;
+        if (part.type === "same") {
+            originalHTML += `<span class="same">${safe}</span>`;
+            modifiedHTML += `<span class="same">${safe}</span>`;
+        }
+
+        if (part.type === "removed") {
+            originalHTML += `<span class="removed">${safe}</span>`;
+        }
+
+        if (part.type === "added") {
+            modifiedHTML += `<span class="added">${safe}</span>`;
+        }
+    });
+
+    $("result1").innerHTML = originalHTML || " ";
+    $("result2").innerHTML = modifiedHTML || " ";
 }
 
 /* =========================================
-   WORD-LEVEL COMPARISON
+   BUILD UNIFIED RESULTS
 ========================================= */
 
-function renderWordDiff(differences, side) {
-    const fragment = document.createDocumentFragment();
+function buildUnified(diff) {
+    let html = "";
 
-    let matchCount = 0;
-    let removedCount = 0;
-    let addedCount = 0;
+    diff.forEach(part => {
+        const safe = escapeHTML(part.value);
 
-    differences.forEach(part => {
-        if (part.added) {
-            addedCount++;
-
-            if (side === "right") {
-                fragment.appendChild(
-                    createDiffSpan(part.value, "diff-change")
-                );
-            }
-
-        } else if (part.removed) {
-            removedCount++;
-
-            if (side === "left") {
-                fragment.appendChild(
-                    createDiffSpan(part.value, "diff-change")
-                );
-            }
-
+        if (part.type === "same") {
+            html += `<span class="unified-line same">  ${safe}</span>`;
+        } else if (part.type === "removed") {
+            html += `<span class="unified-line removed">− ${safe}</span>`;
         } else {
-            matchCount++;
-
-            fragment.appendChild(
-                createDiffSpan(part.value, "diff-match")
-            );
+            html += `<span class="unified-line added">+ ${safe}</span>`;
         }
     });
 
-    return {
-        fragment,
-        matchCount,
-        removedCount,
-        addedCount
-    };
-}
-
-/* =========================================
-   LINE-LEVEL COMPARISON
-========================================= */
-
-function renderUnifiedDiff(differences) {
-    const fragment = document.createDocumentFragment();
-
-    differences.forEach(part => {
-        const span = document.createElement("span");
-
-        span.className = "unified-row";
-
-        if (part.added) {
-            span.classList.add("added");
-            span.textContent = "+ " + part.value;
-
-        } else if (part.removed) {
-            span.classList.add("removed");
-            span.textContent = "- " + part.value;
-
-        } else {
-            span.classList.add("unchanged");
-            span.textContent = "  " + part.value;
-        }
-
-        fragment.appendChild(span);
-    });
-
-    return fragment;
-}
-
-/* =========================================
-   COUNT LINE CHANGES
-========================================= */
-
-function countLineChanges(differences) {
-    let count = 0;
-
-    differences.forEach(part => {
-        if (part.added || part.removed) {
-            const lines = part.value
-                .split("\n")
-                .filter(line => line.length > 0);
-
-            count += lines.length;
-        }
-    });
-
-    return count;
+    $("unifiedContent").innerHTML = html || " ";
 }
 
 /* =========================================
    COMPARE DOCUMENTS
 ========================================= */
 
-function compareDocuments() {
-    const original = normalizeText(text1.value);
-    const modified = normalizeText(text2.value);
+async function compareDocuments() {
+    $("statusMessage").textContent = "";
+    $("resultsSection").classList.remove("show");
 
-    if (!original.trim() || !modified.trim()) {
-        setStatus(
-            "Please provide text or upload a document in both sections.",
-            "error"
-        );
+    let original = "";
+    let modified = "";
 
-        $("resultsSection").classList.remove("visible");
-        return;
-    }
-
-    setStatus("Comparing documents...");
+    $("compareBtn").disabled = true;
 
     try {
-        const wordDifferences = Diff.diffWordsWithSpace(
-            original,
-            modified
+        if (currentMode === "text") {
+            original = $("text1").value;
+            modified = $("text2").value;
+
+        } else {
+            const file1 = $("file1").files[0];
+            const file2 = $("file2").files[0];
+
+            if (!file1 || !file2) {
+                throw new Error("Please upload both documents before comparing.");
+            }
+
+            setProgress(5, "Reading original document...");
+            original = await extractFile(file1);
+
+            setProgress(50, "Reading modified document...");
+            modified = await extractFile(file2);
+
+            if (!original.trim() && !modified.trim()) {
+                throw new Error("No readable text was found in either document.");
+            }
+        }
+
+        if (!original.trim() && !modified.trim()) {
+            throw new Error("Please enter or upload text in both documents.");
+        }
+
+        setProgress(95, "Comparing documents...");
+
+        const normalizedOriginal = normalizeText(original);
+        const normalizedModified = normalizeText(modified);
+
+        const diff = getDiff(
+            normalizedOriginal,
+            normalizedModified
         );
 
-        const lineDifferences = Diff.diffLines(
-            original,
-            modified
-        );
-
-        const leftResult = renderWordDiff(
-            wordDifferences,
-            "left"
-        );
-
-        const rightResult = renderWordDiff(
-            wordDifferences,
-            "right"
-        );
-
-        $("result1").replaceChildren(
-            leftResult.fragment
-        );
-
-        $("result2").replaceChildren(
-            rightResult.fragment
-        );
-
-        $("unifiedContent").replaceChildren(
-            renderUnifiedDiff(lineDifferences)
-        );
-
-        const matches = wordDifferences
-            .filter(part => !part.added && !part.removed)
-            .reduce((total, part) => total + part.value.length, 0);
-
-        const removed = wordDifferences
-            .filter(part => part.removed)
-            .reduce((total, part) => total + part.value.length, 0);
-
-        const added = wordDifferences
-            .filter(part => part.added)
-            .reduce((total, part) => total + part.value.length, 0);
-
-        const lineChanges = countLineChanges(
-            lineDifferences
-        );
-
-        $("matchCount").textContent =
-            matches.toLocaleString();
-
-        $("removedCount").textContent =
-            removed.toLocaleString();
-
-        $("addedCount").textContent =
-            added.toLocaleString();
-
-        $("lineChangeCount").textContent =
-            lineChanges.toLocaleString();
+        currentDiff = diff;
 
         lastComparison = {
             original,
             modified,
-            matches,
-            removed,
-            added,
-            lineChanges
+            normalizedOriginal,
+            normalizedModified,
+            diff
         };
 
-        lastDiff = wordDifferences;
-        lastLineDiff = lineDifferences;
+        updateSummary(diff);
+        buildSideBySide(diff);
+        buildUnified(diff);
 
-        $("resultsSection").classList.add("visible");
+        $("resultsSection").classList.add("show");
 
-        setStatus(
-            "Comparison completed successfully.",
-            "success"
-        );
+        setProgress(100, "Comparison completed.");
+
+        $("statusMessage").textContent =
+            "Comparison completed successfully.";
+
+        setTimeout(hideProgress, 900);
 
         $("resultsSection").scrollIntoView({
             behavior: "smooth",
@@ -2445,356 +1981,164 @@ function compareDocuments() {
         });
 
     } catch (error) {
-        console.error(error);
+        hideProgress();
 
-        setStatus(
-            "An error occurred while comparing the documents.",
-            "error"
-        );
+        $("statusMessage").textContent =
+            error.message || "Something went wrong while comparing the documents.";
+
+    } finally {
+        $("compareBtn").disabled = false;
     }
 }
 
-$("compareBtn").addEventListener(
-    "click",
-    compareDocuments
-);
+$("compareBtn").addEventListener("click", compareDocuments);
 
 /* =========================================
    VIEW SWITCHING
 ========================================= */
 
 function setView(view) {
-    const sideBySide = view === "side";
+    currentView = view;
 
-    $("comparisonGrid").style.display =
-        sideBySide ? "grid" : "none";
+    const side = view === "side";
 
-    $("unifiedPanel").classList.toggle(
-        "visible",
-        !sideBySide
-    );
+    $("comparisonGrid").style.display = side ? "grid" : "none";
+    $("unifiedPanel").style.display = side ? "none" : "block";
 
-    $("sideViewBtn").classList.toggle(
-        "active",
-        sideBySide
-    );
-
-    $("unifiedViewBtn").classList.toggle(
-        "active",
-        !sideBySide
-    );
+    $("sideViewBtn").classList.toggle("active", side);
+    $("unifiedViewBtn").classList.toggle("active", !side);
 }
 
-$("sideViewBtn").addEventListener(
-    "click",
-    () => setView("side")
-);
-
-$("unifiedViewBtn").addEventListener(
-    "click",
-    () => setView("unified")
-);
+$("sideViewBtn").addEventListener("click", () => setView("side"));
+$("unifiedViewBtn").addEventListener("click", () => setView("unified"));
 
 /* =========================================
    COPY MODIFIED TEXT
 ========================================= */
 
 $("copyModifiedBtn").addEventListener("click", async () => {
-    const value = text2.value;
-
-    if (!value.trim()) {
-        setStatus(
-            "There is no modified text to copy.",
-            "error"
-        );
-        return;
-    }
+    if (!lastComparison) return;
 
     try {
-        await navigator.clipboard.writeText(value);
+        await navigator.clipboard.writeText(lastComparison.modified);
 
-        setStatus(
-            "Modified text copied to clipboard.",
-            "success"
-        );
+        $("statusMessage").textContent =
+            "Modified text copied to clipboard.";
 
-    } catch (error) {
-        text2.focus();
-        text2.select();
-
-        const copied = document.execCommand("copy");
-
-        if (copied) {
-            setStatus(
-                "Modified text copied to clipboard.",
-                "success"
-            );
-        } else {
-            setStatus(
-                "Copy was not successful. Please select and copy the text manually.",
-                "error"
-            );
-        }
+    } catch {
+        $("statusMessage").textContent =
+            "Clipboard access was blocked by your browser.";
     }
 });
 
 /* =========================================
-   DOWNLOAD HELPERS
+   DOWNLOAD MODIFIED TEXT
 ========================================= */
 
-function downloadBlob(blob, filename) {
+function downloadFile(content, filename, type) {
+    const blob = new Blob([content], { type });
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement("a");
-
     link.href = url;
     link.download = filename;
 
     document.body.appendChild(link);
-
     link.click();
     link.remove();
 
-    setTimeout(() => {
-        URL.revokeObjectURL(url);
-    }, 1000);
+    URL.revokeObjectURL(url);
 }
 
-/* =========================================
-   DOWNLOAD MODIFIED TXT
-========================================= */
-
 $("downloadTextBtn").addEventListener("click", () => {
-    if (!text2.value.trim()) {
-        setStatus(
-            "There is no modified text to download.",
-            "error"
-        );
-        return;
-    }
+    if (!lastComparison) return;
 
-    const blob = new Blob(
-        [text2.value],
-        { type: "text/plain;charset=utf-8" }
-    );
-
-    downloadBlob(
-        blob,
-        "modified-document.txt"
-    );
-
-    setStatus(
-        "Modified text downloaded.",
-        "success"
+    downloadFile(
+        lastComparison.modified,
+        "modified-document.txt",
+        "text/plain;charset=utf-8"
     );
 });
 
 /* =========================================
-   HTML REPORT GENERATION
-========================================= */
-
-function escapeHTML(value) {
-    return String(value)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-}
-
-function buildReportHTML() {
-    if (!lastDiff || !lastComparison) {
-        return null;
-    }
-
-    let leftHTML = "";
-    let rightHTML = "";
-    let unifiedHTML = "";
-
-    lastDiff.forEach(part => {
-        const safeText = escapeHTML(part.value)
-            .replace(/\n/g, "<br>");
-
-        if (part.added) {
-            rightHTML +=
-                '<span class="red">' +
-                safeText +
-                '</span>';
-
-        } else if (part.removed) {
-            leftHTML +=
-                '<span class="red">' +
-                safeText +
-                '</span>';
-
-        } else {
-            leftHTML +=
-                '<span class="green">' +
-                safeText +
-                '</span>';
-
-            rightHTML +=
-                '<span class="green">' +
-                safeText +
-                '</span>';
-        }
-    });
-
-    lastLineDiff.forEach(part => {
-        const safeText = escapeHTML(part.value)
-            .replace(/\n/g, "<br>");
-
-        if (part.added) {
-            unifiedHTML +=
-                '<div class="red">+ ' +
-                safeText +
-                '</div>';
-
-        } else if (part.removed) {
-            unifiedHTML +=
-                '<div class="red"><s>- ' +
-                safeText +
-                '</s></div>';
-
-        } else {
-            unifiedHTML +=
-                '<div class="green">  ' +
-                safeText +
-                '</div>';
-        }
-    });
-
-    const stats = lastComparison;
-
-    return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Document Comparison Report</title>
-<style>
-body {
-    margin: 0;
-    padding: 25px;
-    background: #F7FAFF;
-    color: #00129A;
-    font-family: "Century Gothic", Arial, sans-serif;
-}
-h1 { color: #00129A; }
-h2 { font-size: 18px; }
-.summary {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 20px 0;
-}
-.summary div {
-    padding: 14px;
-    background: white;
-    border: 1px solid #38BCF7;
-    border-radius: 9px;
-}
-.grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-}
-.panel {
-    min-width: 0;
-    background: white;
-    border: 1px solid #38BCF7;
-    border-radius: 10px;
-    padding: 15px;
-}
-.content {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    line-height: 1.8;
-    font-size: 13px;
-}
-.green {
-    background: #DDF8E9;
-    color: #168B50;
-}
-.red {
-    background: #FFE1E4;
-    color: #D92D3D;
-}
-.unified {
-    margin-top: 20px;
-    background: white;
-    border: 1px solid #38BCF7;
-    border-radius: 10px;
-    padding: 15px;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-}
-@media(max-width:700px) {
-    .grid { grid-template-columns: 1fr; }
-}
-</style>
-</head>
-<body>
-
-<h1>TEXT COMPARATOR</h1>
-<p>Document Comparison Report</p>
-
-<div class="summary">
-    <div><strong>Matching characters:</strong> ${stats.matches.toLocaleString()}</div>
-    <div><strong>Removed characters:</strong> ${stats.removed.toLocaleString()}</div>
-    <div><strong>Added characters:</strong> ${stats.added.toLocaleString()}</div>
-    <div><strong>Line changes:</strong> ${stats.lineChanges.toLocaleString()}</div>
-</div>
-
-<div class="grid">
-    <section class="panel">
-        <h2>Original Document</h2>
-        <div class="content">${leftHTML}</div>
-    </section>
-
-    <section class="panel">
-        <h2>Modified Document</h2>
-        <div class="content">${rightHTML}</div>
-    </section>
-</div>
-
-<section class="unified">
-    <h2>Unified Comparison</h2>
-    ${unifiedHTML}
-</section>
-
-</body>
-</html>`;
-}
-
-/* =========================================
-   DOWNLOAD REPORT
+   DOWNLOAD HTML REPORT
 ========================================= */
 
 $("downloadReportBtn").addEventListener("click", () => {
-    const report = buildReportHTML();
+    if (!lastComparison) return;
 
-    if (!report) {
-        setStatus(
-            "Please compare the documents before downloading the report.",
-            "error"
-        );
-        return;
-    }
+    const reportStyles = `
+        body {
+            font-family: Arial, sans-serif;
+            padding: 25px;
+            color: #17234b;
+        }
+        h1 { color: #00129A; }
+        .summary {
+            padding: 15px;
+            background: #f1f5ff;
+            margin-bottom: 20px;
+        }
+        .columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .panel {
+            border: 1px solid #ddd;
+            padding: 15px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .same { background: #d9f7e6; color: #16834a; }
+        .removed, .added { background: #ffe0e5; color: #c52c45; }
+        .removed { text-decoration: line-through; }
+        .added { font-weight: bold; }
+        @media(max-width:700px) {
+            .columns { grid-template-columns: 1fr; }
+        }
+    `;
 
-    const blob = new Blob(
-        [report],
-        { type: "text/html;charset=utf-8" }
-    );
+    const originalHTML = $("result1").innerHTML;
+    const modifiedHTML = $("result2").innerHTML;
 
-    downloadBlob(
-        blob,
-        "text-comparison-report.html"
-    );
+    const report = `
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Document Comparison Report</title>
+<style>${reportStyles}</style>
+</head>
+<body>
+<h1>Document Comparison Report</h1>
 
-    setStatus(
-        "Comparison report downloaded.",
-        "success"
+<div class="summary">
+    <strong>Matching segments:</strong> ${escapeHTML($("matchCount").textContent)}<br>
+    <strong>Removed segments:</strong> ${escapeHTML($("removedCount").textContent)}<br>
+    <strong>Added segments:</strong> ${escapeHTML($("addedCount").textContent)}<br>
+    <strong>Changes:</strong> ${escapeHTML($("lineChangeCount").textContent)}
+</div>
+
+<div class="columns">
+    <div class="panel">
+        <h3>Original Document</h3>
+        ${originalHTML}
+    </div>
+
+    <div class="panel">
+        <h3>Modified Document</h3>
+        ${modifiedHTML}
+    </div>
+</div>
+
+</body>
+</html>`;
+
+    downloadFile(
+        report,
+        "text-comparison-report.html",
+        "text/html;charset=utf-8"
     );
 });
 
@@ -2802,63 +2146,54 @@ $("downloadReportBtn").addEventListener("click", () => {
    CLEAR ALL
 ========================================= */
 
-$("clearBtn").addEventListener("click", () => {
-    const confirmed = confirm(
-        "Are you sure you want to clear both documents and the comparison results?"
-    );
+function clearAll() {
+    $("text1").value = "";
+    $("text2").value = "";
 
-    if (!confirmed) return;
+    $("file1").value = "";
+    $("file2").value = "";
 
-    text1.value = "";
-    text2.value = "";
+    $("fileStatus1").textContent = "No file selected";
+    $("fileStatus2").textContent = "No file selected";
 
-    file1.value = "";
-    file2.value = "";
+    $("count1").textContent = "0 characters";
+    $("count2").textContent = "0 characters";
 
-    updateCount(1);
-    updateCount(2);
+    $("matchCount").textContent = "0";
+    $("removedCount").textContent = "0";
+    $("addedCount").textContent = "0";
+    $("lineChangeCount").textContent = "0";
 
-    setFileStatus(
-        1,
-        "No file uploaded. You can paste text below."
-    );
+    $("result1").innerHTML = "";
+    $("result2").innerHTML = "";
+    $("unifiedContent").innerHTML = "";
 
-    setFileStatus(
-        2,
-        "No file uploaded. You can paste text below."
-    );
+    $("resultsSection").classList.remove("show");
 
-    $("resultsSection").classList.remove("visible");
+    $("statusMessage").textContent = "";
 
-    $("result1").textContent =
-        "Comparison will appear here.";
+    $("file1").dataset.fileName = "";
+    $("file2").dataset.fileName = "";
 
-    $("result2").textContent =
-        "Comparison will appear here.";
-
-    $("unifiedContent").textContent =
-        "Comparison will appear here.";
-
+    currentDiff = [];
     lastComparison = null;
-    lastDiff = null;
-    lastLineDiff = null;
 
-    setView("side");
-
-    setStatus(
-        "All documents and comparison results cleared."
-    );
+    updateLineNumbers(1);
+    updateLineNumbers(2);
 
     hideProgress();
-});
+
+    setView("side");
+}
+
+$("clearBtn").addEventListener("click", clearAll);
 
 /* =========================================
    INITIALIZATION
 ========================================= */
 
-updateCount(1);
-updateCount(2);
-setMode("text");
+updateLineNumbers(1);
+updateLineNumbers(2);
 setView("side");
 
 </script>
