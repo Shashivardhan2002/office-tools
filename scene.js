@@ -1,4 +1,3 @@
-
 "use strict";
 
 const $ = id => document.getElementById(id);
@@ -771,19 +770,51 @@ $("sceneImages").addEventListener("change", async e => {
 
 // --------------------------------------------------
 // CLEAR ALL SCENES
+// Capture the click before any legacy/inline handlers.
+// This action does not depend on Select All or on any
+// still being selected.
 // --------------------------------------------------
 
-$("clearScenes").addEventListener("click", () => {
-    if (autoRunning) return;
+document.addEventListener("click", event => {
+    const target = event.target;
+
+    const button = target && target.closest
+        ? target.closest("#clearScenes")
+        : null;
+
+    if (!button) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    if (autoRunning) {
+        $("imageStatus").textContent =
+            "Please wait until automatic capture has finished.";
+        return;
+    }
 
     revokeFrames();
-
     frames = [];
+
+    const storyboard = $("storyboard");
+
+    if (storyboard) {
+        storyboard.innerHTML = "";
+        storyboard.style.display = "";
+    }
+
+    storyboardGenerated = false;
 
     render();
 
     $("imageStatus").textContent = "All scenes cleared.";
-});
+
+    if ($("storyStatus")) {
+        $("storyStatus").textContent =
+            "Scenes cleared. Add stills or capture frames to begin again.";
+    }
+}, true);
 
 // --------------------------------------------------
 // SELECT ALL / DESELECT ALL
@@ -863,7 +894,8 @@ function render() {
     $("downloadAll").disabled = !frames.length;
 
     if ($("downloadSelected")) {
-        $("downloadSelected").disabled = getSelectedFrames().length === 0;
+        $("downloadSelected").disabled =
+            getSelectedFrames().length === 0;
     }
 
     $("clearScenes").disabled =
@@ -915,16 +947,24 @@ function render() {
 
         link.addEventListener("click", async event => {
             event.preventDefault();
+
             if (link.dataset.downloading === "true") return;
 
             link.dataset.downloading = "true";
 
             try {
                 const pngBlob = await frameToPNG(frame);
-                downloadBlob(pngBlob, getStillFilename(frame, index));
+
+                downloadBlob(
+                    pngBlob,
+                    getStillFilename(frame, index)
+                );
             } catch (error) {
                 console.error(error);
-                setStatus("Could not download scene: " + error.message);
+
+                setStatus(
+                    "Could not download scene: " + error.message
+                );
             } finally {
                 delete link.dataset.downloading;
             }
@@ -1130,7 +1170,6 @@ async function makeBoard(width = null) {
     let y = 0;
 
     for (const row of rows) {
-
         const offset =
             (cols - row.batch.length) * cellW / 2;
 
@@ -1149,7 +1188,6 @@ async function makeBoard(width = null) {
         y += row.h;
     }
 
-    // Export storyboard as JPG.
     return canvasToBlob(canvas, "image/jpeg", 0.94);
 }
 
@@ -1163,7 +1201,9 @@ function downloadBlob(blob, filename) {
 
     link.href = url;
     link.download = filename;
+
     document.body.appendChild(link);
+
     link.click();
     link.remove();
 
@@ -1246,7 +1286,11 @@ async function frameToPNG(frame) {
 // Selected scenes are renumbered from 1 in the selected ZIP.
 // --------------------------------------------------
 
-async function downloadFramesAsZip(framesToDownload, zipFilename, statusPrefix) {
+async function downloadFramesAsZip(
+    framesToDownload,
+    zipFilename,
+    statusPrefix
+) {
     if (!framesToDownload.length) return;
 
     if (!window.JSZip) {
@@ -1256,11 +1300,13 @@ async function downloadFramesAsZip(framesToDownload, zipFilename, statusPrefix) 
 
     const zip = new JSZip();
 
-    $("imageStatus").textContent = `Preparing ${statusPrefix} ZIP...`;
+    $("imageStatus").textContent =
+        `Preparing ${statusPrefix} ZIP...`;
 
     try {
         for (let i = 0; i < framesToDownload.length; i++) {
             const pngBlob = await frameToPNG(framesToDownload[i]);
+
             zip.file(`${i + 1}.png`, pngBlob);
         }
 
@@ -1278,6 +1324,7 @@ async function downloadFramesAsZip(framesToDownload, zipFilename, statusPrefix) 
             `${statusPrefix} downloaded successfully. PNG files are numbered from 1.`;
     } catch (error) {
         console.error(error);
+
         $("imageStatus").textContent =
             `Could not create ZIP: ${error.message}`;
     }
@@ -1296,21 +1343,41 @@ $("downloadAll").addEventListener("click", async () => {
 });
 
 // --------------------------------------------------
-// DOWNLOAD SELECTED STILLS
-// Numbering restarts from 1.png in the ZIP.
+// DOWNLOAD SELECTED STILLS - ZIP ONLY
+// Capture at document level so older button/inline handlers
+// cannot trigger individual still downloads as well.
 // --------------------------------------------------
 
-if ($("downloadSelected")) {
-    $("downloadSelected").addEventListener("click", async () => {
-        const selectedFrames = getSelectedFrames();
+document.addEventListener("click", async event => {
+    const target = event.target;
 
-        await downloadFramesAsZip(
-            selectedFrames,
-            "selected-stills.zip",
-            "Selected stills"
-        );
-    });
-}
+    const button = target && target.closest
+        ? target.closest("#downloadSelected")
+        : null;
+
+    if (!button) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    if (button.disabled) return;
+
+    const selectedFrames = getSelectedFrames();
+
+    if (!selectedFrames.length) {
+        $("imageStatus").textContent =
+            "Please select at least one still.";
+
+        return;
+    }
+
+    await downloadFramesAsZip(
+        selectedFrames,
+        "selected-stills.zip",
+        "Selected stills"
+    );
+}, true);
 
 // --------------------------------------------------
 // INITIAL STATE
