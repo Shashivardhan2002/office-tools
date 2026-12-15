@@ -10,6 +10,7 @@ let modeChosen = true;
 let autoRunning = false;
 let autoCancelled = false;
 let storyboardGenerated = false;
+let currentVideoName = null;
 
 const player = $("player");
 
@@ -79,6 +80,10 @@ function revokeFrames() {
 
 function updateSelectionControls() {
     const selectedCount = getSelectedFrames().length;
+
+    if ($("downloadSelected")) {
+        $("downloadSelected").disabled = selectedCount === 0;
+    }
 
     const allSelected =
         frames.length > 0 &&
@@ -254,6 +259,8 @@ $("videoFile").addEventListener("change", e => {
 
     if (!file) return;
 
+    currentVideoName = file.name;
+
     const validExtension = /\.(mp4|mov)$/i.test(file.name);
 
     const validType = [
@@ -348,9 +355,6 @@ function trimSideBars(canvas) {
         0, 0, w, h
     ).data;
 
-    // Check whether a column consists almost entirely
-    // of black pixels.
-
     function columnIsBlack(x) {
         let blackPixels = 0;
         let samples = 0;
@@ -382,10 +386,6 @@ function trimSideBars(canvas) {
     let left = 0;
     let right = w - 1;
 
-    // Search up to 45% from each side.
-    // This allows vertical video surrounded by
-    // substantial black space to be detected.
-
     const limit = Math.floor(w * 0.45);
 
     while (
@@ -405,9 +405,6 @@ function trimSideBars(canvas) {
     const leftBar = left;
     const rightBar = w - 1 - right;
 
-    // Do not crop if only one side appears black.
-    // This avoids accidentally cutting actual content.
-
     const minimumBar = Math.max(
         2,
         Math.floor(w * 0.015)
@@ -425,9 +422,6 @@ function trimSideBars(canvas) {
     if (newWidth < w * 0.08) {
         return canvas;
     }
-
-    // No vertical cropping.
-    // Original height is retained exactly.
 
     const output = document.createElement("canvas");
 
@@ -473,9 +467,6 @@ function captureCurrentFrame() {
         canvas.width,
         canvas.height
     );
-
-    // Remove side black space only.
-    // Never crop the top or bottom.
 
     const clean = trimSideBars(canvas);
 
@@ -852,22 +843,11 @@ function updateSingleSelection(index, checked) {
 
 // --------------------------------------------------
 // STILL DOWNLOAD FILENAME
+// Every individual scene is downloaded as sequential PNG.
 // --------------------------------------------------
 
 function getStillFilename(frame, index) {
-    const extensionMatch =
-        (frame.sourceName || "").match(/\.(jpg|jpeg|png|webp)$/i);
-
-    const extension = extensionMatch
-        ? extensionMatch[1].toLowerCase()
-        : "jpg";
-
-    return (
-        "office-tools-scene-" +
-        String(index + 1).padStart(2, "0") +
-        "." +
-        extension
-    );
+    return `${index + 1}.png`;
 }
 
 // --------------------------------------------------
@@ -881,6 +861,10 @@ function render() {
     );
 
     $("downloadAll").disabled = !frames.length;
+
+    if ($("downloadSelected")) {
+        $("downloadSelected").disabled = getSelectedFrames().length === 0;
+    }
 
     $("clearScenes").disabled =
         !frames.length || autoRunning;
@@ -923,11 +907,28 @@ function render() {
         const link = document.createElement("a");
 
         link.className = "dl still-download";
-        link.href = frame.url;
+        link.href = "#";
         link.download = getStillFilename(frame, index);
-        link.title = "Download still";
-        link.setAttribute("aria-label", "Download still");
+        link.title = "Download still as PNG";
+        link.setAttribute("aria-label", "Download still as PNG");
         link.textContent = "↓";
+
+        link.addEventListener("click", async event => {
+            event.preventDefault();
+            if (link.dataset.downloading === "true") return;
+
+            link.dataset.downloading = "true";
+
+            try {
+                const pngBlob = await frameToPNG(frame);
+                downloadBlob(pngBlob, getStillFilename(frame, index));
+            } catch (error) {
+                console.error(error);
+                setStatus("Could not download scene: " + error.message);
+            } finally {
+                delete link.dataset.downloading;
+            }
+        });
 
         item.append(img, checkbox, link);
 
@@ -977,9 +978,6 @@ function drawStoryboard() {
         const row = document.createElement("div");
 
         row.className = "story-row";
-
-        // FLEXBOX CENTRES INCOMPLETE ROWS PRECISELY.
-        // This fixes the 2-image final row in 3-column layouts.
 
         row.style.display = "flex";
         row.style.justifyContent = "center";
@@ -1133,10 +1131,6 @@ async function makeBoard(width = null) {
 
     for (const row of rows) {
 
-        // USE HALF-COLUMN OFFSETS.
-        // Math.floor() previously caused the 2-image
-        // final row to remain left-aligned in 3 columns.
-
         const offset =
             (cols - row.batch.length) * cellW / 2;
 
@@ -1155,7 +1149,31 @@ async function makeBoard(width = null) {
         y += row.h;
     }
 
-    return canvasToBlob(canvas);
+    // Export storyboard as JPG.
+    return canvasToBlob(canvas, "image/jpeg", 0.94);
+}
+
+// --------------------------------------------------
+// DOWNLOAD HELPERS AND STORYBOARD FILENAME
+// --------------------------------------------------
+
+function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function getStoryboardFilename() {
+    return currentVideoName
+        ? `${safeName(currentVideoName)}_sb.jpg`
+        : "storyboard.jpg";
 }
 
 // --------------------------------------------------
@@ -1181,15 +1199,7 @@ async function saveBoard(width, name) {
     try {
         const blob = await makeBoard(width);
 
-        const url = URL.createObjectURL(blob);
-
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = name;
-        link.click();
-
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        downloadBlob(blob, name);
 
         $("storyStatus").textContent =
             "Storyboard downloaded successfully.";
@@ -1202,14 +1212,14 @@ async function saveBoard(width, name) {
 $("downloadOriginal").addEventListener("click", () => {
     saveBoard(
         null,
-        "office-tools-storyboard-original.png"
+        getStoryboardFilename()
     );
 });
 
 $("download648").addEventListener("click", () => {
     saveBoard(
         648,
-        "office-tools-storyboard-648px.png"
+        getStoryboardFilename()
     );
 });
 
@@ -1231,63 +1241,76 @@ async function frameToPNG(frame) {
 }
 
 // --------------------------------------------------
-// DOWNLOAD ALL STILLS AS ZIP
+// DOWNLOAD STILLS AS PNG ZIP FILES
+// Both bulk options use sequential names starting at 1.png.
+// Selected scenes are renumbered from 1 in the selected ZIP.
 // --------------------------------------------------
 
-$("downloadAll").addEventListener("click", async () => {
-    if (!frames.length) return;
+async function downloadFramesAsZip(framesToDownload, zipFilename, statusPrefix) {
+    if (!framesToDownload.length) return;
 
     if (!window.JSZip) {
-        alert(
-            "ZIP library could not load. Check your internet connection."
-        );
+        alert("ZIP library could not load. Check your internet connection.");
         return;
     }
 
     const zip = new JSZip();
-    const folder = zip.folder("office-tools-stills");
 
-    $("imageStatus").textContent = "Preparing stills ZIP...";
+    $("imageStatus").textContent = `Preparing ${statusPrefix} ZIP...`;
 
     try {
-        for (let i = 0; i < frames.length; i++) {
-            const pngBlob = await frameToPNG(frames[i]);
-
-            folder.file(
-                `${String(i + 1).padStart(2, "0")}.png`,
-                pngBlob
-            );
+        for (let i = 0; i < framesToDownload.length; i++) {
+            const pngBlob = await frameToPNG(framesToDownload[i]);
+            zip.file(`${i + 1}.png`, pngBlob);
         }
 
         const zipBlob = await zip.generateAsync(
             { type: "blob" },
             metadata => {
                 $("imageStatus").textContent =
-                    "Creating ZIP... " +
-                    Math.round(metadata.percent) +
-                    "%";
+                    `Creating ${statusPrefix} ZIP... ${Math.round(metadata.percent)}%`;
             }
         );
 
-        const url = URL.createObjectURL(zipBlob);
-
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = "office-tools-stills.zip";
-        link.click();
-
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        downloadBlob(zipBlob, zipFilename);
 
         $("imageStatus").textContent =
-            "All stills downloaded successfully as PNG files.";
+            `${statusPrefix} downloaded successfully. PNG files are numbered from 1.`;
     } catch (error) {
         console.error(error);
-
         $("imageStatus").textContent =
-            "Could not create ZIP: " + error.message;
+            `Could not create ZIP: ${error.message}`;
     }
+}
+
+// --------------------------------------------------
+// DOWNLOAD ALL STILLS
+// --------------------------------------------------
+
+$("downloadAll").addEventListener("click", async () => {
+    await downloadFramesAsZip(
+        frames,
+        "office-tools-stills.zip",
+        "All stills"
+    );
 });
+
+// --------------------------------------------------
+// DOWNLOAD SELECTED STILLS
+// Numbering restarts from 1.png in the ZIP.
+// --------------------------------------------------
+
+if ($("downloadSelected")) {
+    $("downloadSelected").addEventListener("click", async () => {
+        const selectedFrames = getSelectedFrames();
+
+        await downloadFramesAsZip(
+            selectedFrames,
+            "selected-stills.zip",
+            "Selected stills"
+        );
+    });
+}
 
 // --------------------------------------------------
 // INITIAL STATE
