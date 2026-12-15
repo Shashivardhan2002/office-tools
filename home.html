@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -500,53 +499,15 @@ body.dark-mode .launch {
 
 /* TEXT COMPARE LOGO */
 
-.text-compare-logo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    width: 100%;
-    height: 100%;
+.third-party-logo.text-compare {
+    background: rgba(56,188,247,.08);
 }
 
-.compare-page {
-    position: relative;
-    width: 22px;
-    height: 34px;
-    border: 2px solid #00129A;
-    border-radius: 3px;
-    background: #FFFFFF;
-}
-
-.compare-page::before,
-.compare-page::after {
-    content: "";
-    position: absolute;
-    left: 4px;
-    height: 3px;
-    border-radius: 2px;
-}
-
-.compare-page::before {
-    top: 9px;
-    width: 11px;
-    background: #38BCF7;
-}
-
-.compare-page::after {
-    top: 17px;
-    width: 8px;
-    background: #F03783;
-}
-
-.compare-arrow {
-    color: #F03783;
-    font-size: 20px;
-    font-weight: 900;
-}
-
-body.dark-mode .compare-page {
-    border-color: #38BCF7;
+.third-party-logo.text-compare img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    image-rendering: auto;
 }
 
 /* ARRAYTHIS LOGO */
@@ -555,15 +516,11 @@ body.dark-mode .compare-page {
     background: rgba(56,188,247,.12);
 }
 
-.arraythis-logo {
-    color: #00129A;
-    font-size: 29px;
-    font-weight: 700;
-    letter-spacing: -3px;
-}
-
-body.dark-mode .arraythis-logo {
-    color: #38BCF7;
+.third-party-logo.arraythis img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    image-rendering: auto;
 }
 
 /* =========================================
@@ -878,12 +835,11 @@ body.dark-mode .site-footer strong {
                 aria-label="Open Text Compare"
             >
 
-                <div class="third-party-logo">
-                    <div class="text-compare-logo">
-                        <span class="compare-page"></span>
-                        <span class="compare-arrow">➜</span>
-                        <span class="compare-page"></span>
-                    </div>
+                <div class="third-party-logo text-compare">
+                    <img
+                        src="data:image/webp;base64,UklGRtgEAABXRUJQVlA4WAoAAAAwAAAAHwAAHwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                        alt="Text Compare logo"
+                    >
                 </div>
 
                 <div class="third-party-info">
@@ -982,7 +938,10 @@ body.dark-mode .site-footer strong {
             >
 
                 <div class="third-party-logo arraythis">
-                    <span class="arraythis-logo">[]</span>
+                    <img
+                        src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAYAAAByDd+UAAABc0lEQVR4AeyRMYqDUBRFXySBkBSpso4sI02agClmSO0CBFchuABrmWkEGzfiOqwsFImC88+HD45OOv9Uivf7vPe+d/HpiLpc1/16PB4vhcESXmSoKHEoNpvNh3rZKdi6d2SQ5ajCtZUynUsWK7X5ZdPMHYFT0ur7Grj4eteV/s9K+76Xqqo02rb9FTrWqMciXtM31Yxv9g8xns9nSZJEsiyT2+0mDKIB7XK5aB6NGg4ND154eplhNHSDWWBd1+L7vtBwOBzE8zzZbrfajxYEgcADajgtqgMvPL3MGGtK1vcsULMWj1ng8XiUKIqkLEsdG8exmNWghWEoTdNoUMNpozrwqofuZcZYgwezQNZH2PP5lOv1Knmey36/x6tXWxSF3O93DWr8iHjw0kMvM4yGbjALRMB4Op0EMAjOYKxRG54nXnrAVEMHfwYi2MIauPhm15VaWWm3+NT3AztnGIb0vb6sQpaTpumnKr7VaJtf2pFB1g8AAAD//zQMs4IAAAAGSURBVAMAHgzWQzcJwBUAAAAASUVORK5CYII="
+                        alt="ArrayThis logo"
+                    >
                 </div>
 
                 <div class="third-party-info">
