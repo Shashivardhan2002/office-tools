@@ -16,9 +16,7 @@
            VIDEO SCENE COLLECTOR PAGE STYLES
         ======================================== */
 
-        /* ----------------------------------------
-           VIDEO MODE CONTROLS
-        ---------------------------------------- */
+        /* VIDEO MODE CONTROLS */
 
         .mode-buttons,
         .capture-controls {
@@ -38,9 +36,7 @@
             min-width: 150px;
         }
 
-        /* ----------------------------------------
-           MODE DESCRIPTION
-        ---------------------------------------- */
+        /* MODE DESCRIPTION */
 
         .mode-description {
             margin-top: 10px;
@@ -52,9 +48,7 @@
             line-height: 1.5;
         }
 
-        /* ----------------------------------------
-           AUTOMATIC RATE CONTROL
-        ---------------------------------------- */
+        /* AUTOMATIC RATE CONTROL */
 
         .auto-rate-control {
             margin-top: 14px;
@@ -71,9 +65,7 @@
             display: none !important;
         }
 
-        /* ----------------------------------------
-           STILLS TOOLBAR
-        ---------------------------------------- */
+        /* STILLS TOOLBAR */
 
         .stills-toolbar {
             display: flex;
@@ -87,9 +79,7 @@
             min-width: 150px;
         }
 
-        /* ----------------------------------------
-           INDIVIDUAL STILL CARDS
-        ---------------------------------------- */
+        /* INDIVIDUAL STILL CARDS */
 
         .still,
         .still-card {
@@ -103,9 +93,7 @@
             display: block;
         }
 
-        /* ----------------------------------------
-           STILL CHECKBOX
-        ---------------------------------------- */
+        /* STILL CHECKBOX */
 
         .still-checkbox {
             position: absolute;
@@ -153,18 +141,14 @@
             outline-offset: 3px;
         }
 
-        /* ----------------------------------------
-           SELECTED STILL
-        ---------------------------------------- */
+        /* SELECTED STILL */
 
         .still.selected {
             border: 3px solid #F03783 !important;
             box-shadow: 0 0 0 2px rgba(240,55,131,.18);
         }
 
-        /* ----------------------------------------
-           INDIVIDUAL DOWNLOAD BUTTON
-        ---------------------------------------- */
+        /* INDIVIDUAL DOWNLOAD BUTTON */
 
         .still .dl {
             position: absolute;
@@ -207,9 +191,7 @@
             border-color: #38BCF7 !important;
         }
 
-        /* ----------------------------------------
-           STORYBOARD
-        ---------------------------------------- */
+        /* STORYBOARD */
 
         #generateStoryboard {
             margin: 14px 0;
@@ -227,9 +209,7 @@
             min-width: 190px;
         }
 
-        /* ----------------------------------------
-           AUTOMATIC PROGRESS
-        ---------------------------------------- */
+        /* AUTOMATIC PROGRESS */
 
         .auto-progress {
             width: 100%;
@@ -247,9 +227,7 @@
             transition: width 0.15s ease;
         }
 
-        /* ----------------------------------------
-           MOBILE
-        ---------------------------------------- */
+        /* MOBILE */
 
         @media (max-width: 600px) {
 
@@ -388,7 +366,6 @@
             </div>
 
             <!-- AUTOMATIC STILLS RATE -->
-            <!-- HIDDEN UNTIL AUTOMATIC MODE IS SELECTED -->
             <div
                 class="auto-rate-control"
                 id="autoRateControl"
@@ -505,18 +482,6 @@
                 Add existing scene images directly. They will be included with manually captured or automatically generated stills.
             </p>
 
-            <div class="row" style="margin-top:12px">
-
-                <button
-                    id="clearScenes"
-                    type="button"
-                    disabled
-                >
-                    Clear all scenes
-                </button>
-
-            </div>
-
             <p
                 id="imageStatus"
                 class="status"
@@ -541,7 +506,7 @@
             Select the checkbox on each still to include it in your storyboard. Each still can also be downloaded individually.
         </p>
 
-        <!-- DOWNLOAD ALL -->
+        <!-- DOWNLOAD ALL / SELECTED -->
         <div class="stills-toolbar">
 
             <button
@@ -552,9 +517,17 @@
                 Download All Stills
             </button>
 
+            <button
+                id="downloadSelected"
+                type="button"
+                disabled
+            >
+                Download Selected Stills
+            </button>
+
         </div>
 
-        <!-- SELECT / DESELECT ALL -->
+        <!-- SELECT / DESELECT / CLEAR ALL -->
         <div class="stills-toolbar">
 
             <button
@@ -571,6 +544,14 @@
                 disabled
             >
                 Deselect All
+            </button>
+
+            <button
+                id="clearScenes"
+                type="button"
+                disabled
+            >
+                Clear all scenes
             </button>
 
         </div>
@@ -702,6 +683,58 @@
 
 <!-- VIDEO SCENE COLLECTOR FUNCTIONALITY -->
 <script src="scene.js"></script>
+
+<!-- DOWNLOAD SELECTED STILLS -->
+<script>
+(() => {
+    const downloadSelected = document.getElementById("downloadSelected");
+    const stillsContainer = document.getElementById("stills");
+
+    if (!downloadSelected || !stillsContainer) return;
+
+    function updateSelectedDownloadButton() {
+        const selected = stillsContainer.querySelectorAll(
+            ".still-checkbox:checked"
+        );
+
+        downloadSelected.disabled = selected.length === 0;
+    }
+
+    stillsContainer.addEventListener("change", (event) => {
+        if (event.target.matches(".still-checkbox")) {
+            updateSelectedDownloadButton();
+        }
+    });
+
+    const observer = new MutationObserver(() => {
+        updateSelectedDownloadButton();
+    });
+
+    observer.observe(stillsContainer, {
+        childList: true,
+        subtree: true
+    });
+
+    downloadSelected.addEventListener("click", () => {
+        const selected = stillsContainer.querySelectorAll(
+            ".still-checkbox:checked"
+        );
+
+        selected.forEach((checkbox, index) => {
+            const still = checkbox.closest(".still, .still-card");
+            const downloadLink = still?.querySelector(".dl");
+
+            if (downloadLink) {
+                setTimeout(() => {
+                    downloadLink.click();
+                }, index * 300);
+            }
+        });
+    });
+
+    updateSelectedDownloadButton();
+})();
+</script>
 
 </body>
 </html>
