@@ -168,12 +168,9 @@ button, input, textarea, select {
 
     cursor: pointer;
     overflow: hidden;
-
     box-shadow: 0 3px 12px rgba(0,18,154,.14);
 
-    transition:
-        background .3s ease,
-        box-shadow .3s ease;
+    transition: background .3s ease, box-shadow .3s ease;
 }
 
 .theme-icon {
@@ -220,9 +217,7 @@ button, input, textarea, select {
 .thumb-moon {
     position: absolute;
     font-size: 23px;
-    transition:
-        opacity .25s ease,
-        transform .3s ease;
+    transition: opacity .25s ease, transform .3s ease;
 }
 
 .thumb-sun {
@@ -353,7 +348,7 @@ body.dark-mode .section-count {
 }
 
 /* =========================================
-   TOOL GRID
+   AVAILABLE TOOLS GRID
 ========================================= */
 
 .tool-grid {
@@ -380,9 +375,7 @@ body.dark-mode .section-count {
     text-decoration: none;
     color: var(--text);
 
-    transition:
-        transform .25s ease,
-        box-shadow .25s ease;
+    transition: transform .25s ease, box-shadow .25s ease;
 }
 
 .tool-card.available:hover {
@@ -435,9 +428,10 @@ body.dark-mode .launch {
 .third-party-card {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 16px;
+    min-width: 0;
     min-height: 112px;
-    padding: 19px 21px;
+    padding: 17px 19px;
 
     border: 1px solid transparent;
     border-radius: 14px;
@@ -446,92 +440,47 @@ body.dark-mode .launch {
         linear-gradient(var(--card), var(--card)) padding-box,
         var(--brand-gradient) border-box;
 
-    color: var(--text);
+    box-shadow: 0 8px 22px rgba(0,18,154,.06);
+
     text-decoration: none;
+    color: var(--text);
 
-    box-shadow: 0 7px 22px rgba(0,18,154,.06);
-
-    transition:
-        transform .22s ease,
-        box-shadow .22s ease;
+    transition: transform .22s ease, box-shadow .22s ease;
 }
 
 .third-party-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 13px 28px rgba(0,18,154,.13);
+    box-shadow: 0 13px 28px rgba(0,18,154,.12);
 }
 
 .third-party-logo {
-    width: 65px;
-    height: 65px;
-    flex: 0 0 65px;
-
+    width: 68px;
+    height: 68px;
+    flex: 0 0 68px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    border-radius: 12px;
+    background: rgba(56,188,247,.08);
 }
 
 .third-party-logo img {
+    display: block;
     max-width: 100%;
     max-height: 100%;
-    width: 100%;
-    height: 100%;
     object-fit: contain;
-}
-
-/* TEXT COMPARE LOGO */
-
-.third-party-logo.text-compare svg {
-    width: 65px;
-    height: 65px;
-    display: block;
-}
-
-/* FREECONVERT LOGO */
-
-.third-party-logo.freeconvert {
-    width: 112px;
-    flex-basis: 112px;
-}
-
-.third-party-logo.freeconvert img {
-    width: 112px;
-    height: auto;
-    max-height: 40px;
-    object-fit: contain;
-}
-
-/* EZGIF LOGO */
-
-.third-party-logo.ezgif {
-    width: 112px;
-    flex-basis: 112px;
-}
-
-.third-party-logo.ezgif img {
-    width: 112px;
-    height: auto;
-    max-height: 65px;
-    object-fit: contain;
-}
-
-/* HAPPY SCRIBE LOGO */
-
-.third-party-logo.happyscribe img {
-    width: 54px;
-    height: 54px;
 }
 
 .third-party-info {
-    min-width: 0;
     flex: 1;
+    min-width: 0;
 }
 
 .third-party-info h3 {
     margin: 0 0 6px;
     color: var(--text);
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.4;
 }
 
@@ -544,13 +493,77 @@ body.dark-mode .launch {
 
 .third-party-arrow {
     flex-shrink: 0;
-    color: var(--dark-blue);
-    font-size: 20px;
+    color: var(--pink);
+    font-size: 21px;
     font-weight: 700;
 }
 
-body.dark-mode .third-party-arrow {
-    color: var(--light-blue);
+/* TEXT COMPARE LOGO */
+
+.text-compare-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 100%;
+    height: 100%;
+}
+
+.compare-page {
+    position: relative;
+    width: 22px;
+    height: 34px;
+    border: 2px solid #00129A;
+    border-radius: 3px;
+    background: #FFFFFF;
+}
+
+.compare-page::before,
+.compare-page::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    height: 3px;
+    border-radius: 2px;
+}
+
+.compare-page::before {
+    top: 9px;
+    width: 11px;
+    background: #38BCF7;
+}
+
+.compare-page::after {
+    top: 17px;
+    width: 8px;
+    background: #F03783;
+}
+
+.compare-arrow {
+    color: #F03783;
+    font-size: 20px;
+    font-weight: 900;
+}
+
+body.dark-mode .compare-page {
+    border-color: #38BCF7;
+}
+
+/* ARRAYTHIS LOGO */
+
+.third-party-logo.arraythis {
+    background: rgba(56,188,247,.12);
+}
+
+.arraythis-logo {
+    color: #00129A;
+    font-size: 29px;
+    font-weight: 700;
+    letter-spacing: -3px;
+}
+
+body.dark-mode .arraythis-logo {
+    color: #38BCF7;
 }
 
 /* =========================================
@@ -596,7 +609,6 @@ body.dark-mode .third-party-arrow {
     text-align: center;
     color: var(--muted);
     font-size: 12px;
-
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -668,13 +680,12 @@ body.dark-mode .site-footer strong {
         min-height: 210px;
     }
 
-    .site-nav {
-        margin-bottom: 22px;
-    }
-
     .third-party-card {
         min-height: 100px;
-        padding: 16px;
+    }
+
+    .site-nav {
+        margin-bottom: 22px;
     }
 }
 </style>
@@ -732,13 +743,10 @@ body.dark-mode .site-footer strong {
 
     <!-- NAVIGATION -->
     <nav class="site-nav" aria-label="Main navigation">
-        <a href="home.html">Home</a>
+        <a href="home.html" aria-current="page">Home</a>
     </nav>
 
-    <!-- =====================================
-         AVAILABLE TOOLS
-    ====================================== -->
-
+    <!-- AVAILABLE TOOLS -->
     <section>
 
         <div class="section-heading">
@@ -853,16 +861,12 @@ body.dark-mode .site-footer strong {
 
     </section>
 
-    <!-- =====================================
-         THIRD-PARTY TOOLS
-         MOVED ABOVE COMING SOON
-    ====================================== -->
-
+    <!-- THIRD-PARTY TOOLS -->
     <section>
 
         <div class="section-heading">
-            <h2>OTHER USEFUL TOOLS</h2>
-            <span class="section-count">04 TOOLS</span>
+            <h2>THIRD-PARTY TOOLS</h2>
+            <span class="section-count">05 TOOLS</span>
         </div>
 
         <div class="third-party-grid">
@@ -870,124 +874,120 @@ body.dark-mode .site-footer strong {
             <!-- TEXT COMPARE -->
             <a
                 class="third-party-card"
-                href="https://text-compare.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open Text Compare in a new tab"
+                href="text-comparator.html"
+                aria-label="Open Text Compare"
             >
 
-                <div class="third-party-logo text-compare">
-
-                    <svg
-                        viewBox="0 0 100 100"
-                        xmlns="http://www.w3.org/2000/svg"
-                        role="img"
-                        aria-label="Text Compare TC logo"
-                    >
-                        <path
-                            d="M10 13 H88 Q94 13 94 20 V32 Q94 38 88 38 H60 V83 Q60 90 53 90 H42 Q35 90 35 83 V38 H10 Q4 38 4 32 V20 Q4 13 10 13Z"
-                            fill="#008F45"
-                        />
-
-                        <path
-                            d="M56 47 Q56 41 63 41 H82 Q96 41 96 56 V61 H81 V58 Q81 55 77 55 H73 Q69 55 69 59 V74 Q69 78 73 78 H77 Q81 78 81 75 V72 H96 V77 Q96 92 82 92 H63 Q56 92 56 85Z"
-                            fill="#00A651"
-                        />
-                    </svg>
-
+                <div class="third-party-logo">
+                    <div class="text-compare-logo">
+                        <span class="compare-page"></span>
+                        <span class="compare-arrow">➜</span>
+                        <span class="compare-page"></span>
+                    </div>
                 </div>
 
                 <div class="third-party-info">
                     <h3>Text Compare</h3>
-                    <p>Compare text online and identify differences.</p>
+                    <p>Compare text and documents to identify matching and different content.</p>
                 </div>
 
                 <span class="third-party-arrow">↗</span>
 
             </a>
 
-            <!-- FREECONVERT VIDEO COMPRESSOR -->
+            <!-- FREECONVERT -->
             <a
                 class="third-party-card"
-                href="https://www.freeconvert.com/video-compressor"
+                href="https://www.freeconvert.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Open FreeConvert Video Compressor in a new tab"
+                aria-label="Open FreeConvert in a new tab"
             >
 
-                <div class="third-party-logo freeconvert">
-
+                <div class="third-party-logo">
                     <img
                         src="https://cdn.freeconvert.com/logo_theme.svg"
                         alt="FreeConvert logo"
-                        width="152"
-                        height="25"
-                        loading="lazy"
                     >
-
                 </div>
 
                 <div class="third-party-info">
                     <h3>FreeConvert – Video Compressor</h3>
-                    <p>Compress video files online.</p>
+                    <p>Compress videos and convert files into different formats.</p>
                 </div>
 
                 <span class="third-party-arrow">↗</span>
 
             </a>
 
-            <!-- EZGIF CROP -->
+            <!-- EZGIF -->
             <a
                 class="third-party-card"
-                href="https://ezgif.com/crop"
+                href="https://ezgif.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Open EZGIF Crop in a new tab"
+                aria-label="Open EZGIF in a new tab"
             >
 
-                <div class="third-party-logo ezgif">
-
+                <div class="third-party-logo">
                     <img
                         src="https://ezgif.com/logo.svg?v3"
-                        alt="EZGIF – Animated GIFs Made Easy"
+                        alt="EZGIF logo"
                         width="225"
                         height="75"
-                        loading="lazy"
                     >
-
                 </div>
 
                 <div class="third-party-info">
                     <h3>EZGIF – Crop</h3>
-                    <p>Crop GIFs and video files online.</p>
+                    <p>Crop, resize, edit and convert GIFs and other images.</p>
                 </div>
 
                 <span class="third-party-arrow">↗</span>
 
             </a>
 
-            <!-- HAPPY SCRIBE MOV TO MP4 -->
+            <!-- HAPPY SCRIBE -->
             <a
                 class="third-party-card"
-                href="https://www.happyscribe.com/tools/convert-mov-to-mp4"
+                href="https://www.happyscribe.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Open Happy Scribe MOV to MP4 Converter in a new tab"
+                aria-label="Open Happy Scribe in a new tab"
             >
 
-                <div class="third-party-logo happyscribe">
-
+                <div class="third-party-logo">
                     <img
                         src="https://www.google.com/s2/favicons?domain=happyscribe.com&sz=128"
                         alt="Happy Scribe logo"
-                        loading="lazy"
                     >
-
                 </div>
 
                 <div class="third-party-info">
                     <h3>Happy Scribe – MOV to MP4</h3>
-                    <p>Convert MOV videos to MP4 online.</p>
+                    <p>Convert video files and work with audio and video transcription.</p>
+                </div>
+
+                <span class="third-party-arrow">↗</span>
+
+            </a>
+
+            <!-- ARRAYTHIS -->
+            <a
+                class="third-party-card"
+                href="https://arraythis.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open ArrayThis in a new tab"
+            >
+
+                <div class="third-party-logo arraythis">
+                    <span class="arraythis-logo">[]</span>
+                </div>
+
+                <div class="third-party-info">
+                    <h3>ArrayThis – Array Converter</h3>
+                    <p>Convert text lists into programming arrays.</p>
                 </div>
 
                 <span class="third-party-arrow">↗</span>
@@ -998,10 +998,7 @@ body.dark-mode .site-footer strong {
 
     </section>
 
-    <!-- =====================================
-         COMING SOON
-    ====================================== -->
-
+    <!-- COMING SOON -->
     <section>
 
         <div class="section-heading">
